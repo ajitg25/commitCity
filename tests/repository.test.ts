@@ -32,7 +32,7 @@ describe("SQLite Persistent Repository", () => {
 
     const firstSave = await repo.upsertDeveloperAndAssignTower(newDev);
     expect(firstSave.developer.assignedPlotCode).toBeTruthy();
-    expect(firstSave.tower.virtualHeight).toBeCloseTo(42.2, 1);
+    expect(firstSave.tower.virtualHeight).toBeCloseTo(27.8, 1);
 
     const fetched = await repo.getDeveloperByUsername("ajitg25");
     expect(fetched?.assignedPlotCode).toBe(firstSave.developer.assignedPlotCode);

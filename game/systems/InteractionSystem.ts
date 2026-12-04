@@ -23,6 +23,8 @@ export class InteractionSystem {
   private downX = 0;
   private downY = 0;
   private lastHoveredId: string | null = null;
+  private lastHoverEmitX = -999;
+  private lastHoverEmitY = -999;
 
   constructor(
     domElement: HTMLElement,
@@ -78,12 +80,24 @@ export class InteractionSystem {
     const { tower, screenX, screenY } = this.pickTower(event.clientX, event.clientY);
     this.domElement.style.cursor = tower ? "pointer" : "grab";
 
-    if (this.towerRenderer && tower?.id !== this.lastHoveredId) {
+    const nextId = tower?.id ?? null;
+    const idChanged = nextId !== this.lastHoveredId;
+
+    if (this.towerRenderer && idChanged) {
       this.towerRenderer.setHoveredTower(tower);
-      this.lastHoveredId = tower?.id ?? null;
+      this.lastHoveredId = nextId;
     }
 
-    this.callbacks.onTowerHover(tower ? { tower, screenX, screenY } : null);
+    // Throttle React hover state updates: emit on tower change or >14px movement while hovering
+    if (idChanged) {
+      this.lastHoverEmitX = screenX;
+      this.lastHoverEmitY = screenY;
+      this.callbacks.onTowerHover(tower ? { tower, screenX, screenY } : null);
+    } else if (tower && Math.hypot(screenX - this.lastHoverEmitX, screenY - this.lastHoverEmitY) > 14) {
+      this.lastHoverEmitX = screenX;
+      this.lastHoverEmitY = screenY;
+      this.callbacks.onTowerHover({ tower, screenX, screenY });
+    }
   };
 
   private handlePointerDown = (event: PointerEvent): void => {

@@ -170,6 +170,14 @@ export class Game {
     this.cameraManager.setMode(mode);
   }
 
+  setTouchFlightInput(input: {
+    forward?: number;
+    right?: number;
+    vertical?: number;
+  }): void {
+    this.cameraManager.setTouchFlightInput(input);
+  }
+
   resetCamera(): void {
     this.cameraManager.resetOverview();
   }

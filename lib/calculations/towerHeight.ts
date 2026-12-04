@@ -1,28 +1,31 @@
 export interface TowerHeightConfig {
   baseHeight: number;
   logScale: number;
+  exponent: number;
   sceneScale: number;
   minCommits: number;
 }
 
 export const DEFAULT_TOWER_HEIGHT_CONFIG: TowerHeightConfig = {
-  baseHeight: 6,
-  logScale: 18,
-  // Maps ~6m starter cottages (0 commits) up to ~74m+ supertall towers (5,000+ commits)
+  baseHeight: 5,
+  logScale: 7.2,
+  exponent: 1.65,
+  // Keeps 0-25 commit users as cozy 1-3 story cottages while 1,000-5,000+ soar
   sceneScale: 0.92,
   minCommits: 0,
 };
 
 /**
- * Computes the virtual tower height using the configurable CommitCity logarithmic formula:
- * H = baseHeight + logScale * log10(commits + 1)
+ * Computes the virtual tower height using a smooth power-log formula:
+ * H = baseHeight + logScale * (log10(commits + 1) ^ exponent)
  */
 export function calculateVirtualTowerHeight(
   commits: number,
   config: TowerHeightConfig = DEFAULT_TOWER_HEIGHT_CONFIG
 ): number {
   const safeCommits = Math.max(config.minCommits, Math.floor(commits));
-  const height = config.baseHeight + config.logScale * Math.log10(safeCommits + 1);
+  const logTerm = Math.log10(safeCommits + 1);
+  const height = config.baseHeight + config.logScale * Math.pow(logTerm, config.exponent);
   return Math.round(height * 10) / 10;
 }
 

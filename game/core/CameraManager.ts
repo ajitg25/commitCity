@@ -36,6 +36,7 @@ export class CameraManager {
   private flyPitch = -0.18;
   private flySpeed = 52;
   private flyVelocity = new THREE.Vector3();
+  private touchFlightInput = { forward: 0, right: 0, vertical: 0 };
   private isDraggingLook = false;
   private lastPointerX = 0;
   private lastPointerY = 0;
@@ -149,6 +150,16 @@ export class CameraManager {
     this.keysPressed.delete(event.key.toLowerCase());
   };
 
+  setTouchFlightInput(input: {
+    forward?: number;
+    right?: number;
+    vertical?: number;
+  }): void {
+    if (input.forward !== undefined) this.touchFlightInput.forward = input.forward;
+    if (input.right !== undefined) this.touchFlightInput.right = input.right;
+    if (input.vertical !== undefined) this.touchFlightInput.vertical = input.vertical;
+  }
+
   getMode(): CameraMode {
     return this.mode;
   }
@@ -160,6 +171,7 @@ export class CameraManager {
 
     if (nextMode === "fly") {
       this.controls.enabled = false;
+      this.touchFlightInput = { forward: 0, right: 0, vertical: 0 };
       // Extract current camera orientation cleanly so entering Fly Mode never jumps
       this.euler.setFromQuaternion(this.camera.quaternion, "YXZ");
       this.flyYaw = this.euler.y;
@@ -422,9 +434,9 @@ export class CameraManager {
     this.camera.getWorldDirection(this.forwardVec);
     this.rightVec.crossVectors(this.forwardVec, THREE.Object3D.DEFAULT_UP).normalize();
 
-    let forwardInput = 0;
-    let rightInput = 0;
-    let verticalInput = 0;
+    let forwardInput = this.touchFlightInput.forward;
+    let rightInput = this.touchFlightInput.right;
+    let verticalInput = this.touchFlightInput.vertical;
 
     if (this.keysPressed.has("w") || this.keysPressed.has("arrowup")) forwardInput += 1;
     if (this.keysPressed.has("s") || this.keysPressed.has("arrowdown")) forwardInput -= 1;
@@ -432,6 +444,10 @@ export class CameraManager {
     if (this.keysPressed.has("a") || this.keysPressed.has("arrowleft")) rightInput -= 1;
     if (this.keysPressed.has(" ")) verticalInput += 1;
     if (this.keysPressed.has("shift") || this.keysPressed.has("c")) verticalInput -= 1;
+
+    forwardInput = THREE.MathUtils.clamp(forwardInput, -1, 1);
+    rightInput = THREE.MathUtils.clamp(rightInput, -1, 1);
+    verticalInput = THREE.MathUtils.clamp(verticalInput, -1, 1);
 
     const desiredVel = this.moveDelta.set(0, 0, 0);
     desiredVel.addScaledVector(this.forwardVec, forwardInput * this.flySpeed);

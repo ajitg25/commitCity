@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowDown,
+  ArrowUp,
   Building2,
   Compass,
   Globe2,
@@ -167,6 +169,14 @@ export function WorldExplorer({
     [developers]
   );
 
+  const setFlightThruster = (input: {
+    forward?: number;
+    right?: number;
+    vertical?: number;
+  }) => {
+    canvasRef.current?.setTouchFlightInput(input);
+  };
+
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-[#070d1a]">
       {/* 3D WebGL Game Viewport */}
@@ -181,16 +191,16 @@ export function WorldExplorer({
       />
 
       {/* Top HUD Bar */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4">
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2.5 rounded-2xl border border-slate-400/20 bg-[#091224]/88 px-3 py-2 shadow-xl backdrop-blur-xl md:flex-nowrap">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-2.5 sm:p-4 md:flex-row md:items-center md:justify-between">
+        <div className="pointer-events-auto flex w-full items-center gap-2 rounded-2xl border border-slate-400/20 bg-[#091224]/88 px-2.5 py-2 shadow-xl backdrop-blur-xl md:w-auto md:px-3">
           <Link
             href="/"
-            className="flex items-center gap-2 pr-2 transition hover:opacity-85"
+            className="flex shrink-0 items-center gap-2 pr-1 transition hover:opacity-85"
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 text-slate-950">
               <Building2 className="h-4 w-4" />
             </div>
-            <div>
+            <div className="hidden sm:block">
               <span className="block text-sm font-bold leading-none text-white">
                 CommitCity
               </span>
@@ -201,19 +211,21 @@ export function WorldExplorer({
             </div>
           </Link>
 
-          <div className="h-5 w-px bg-slate-400/20" />
+          <div className="hidden h-5 w-px bg-slate-400/20 sm:block" />
 
-          <CitySearchBox
-            towers={worldData.towers}
-            onSelectTower={handleSelectTowerFromUI}
-            onLookupGitHub={handleLookupGitHub}
-            isLookingUp={isLookingUp}
-          />
+          <div className="min-w-0 flex-1">
+            <CitySearchBox
+              towers={worldData.towers}
+              onSelectTower={handleSelectTowerFromUI}
+              onLookupGitHub={handleLookupGitHub}
+              isLookingUp={isLookingUp}
+            />
+          </div>
         </div>
 
         {/* Right Top Controls */}
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1.5 shadow-xl backdrop-blur-xl">
+        <div className="pointer-events-auto flex w-full flex-wrap items-center justify-between gap-1.5 md:w-auto md:justify-end md:gap-2">
+          <div className="flex items-center gap-0.5 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1 shadow-xl backdrop-blur-xl sm:gap-1 sm:p-1.5">
             {(
               [
                 { id: "orbit", label: "Orbit", Icon: Orbit, hint: "Orbit Mode" },
@@ -226,7 +238,7 @@ export function WorldExplorer({
                 type="button"
                 title={hint}
                 onClick={() => handleCameraModeChange(id)}
-                className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`flex items-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition sm:gap-1.5 sm:px-2.5 sm:text-xs ${
                   cameraMode === id
                     ? "bg-amber-400 text-slate-950 shadow-sm"
                     : "text-slate-300 hover:bg-slate-800 hover:text-white"
@@ -238,7 +250,7 @@ export function WorldExplorer({
             ))}
           </div>
 
-          <div className="flex items-center gap-1 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1.5 shadow-xl backdrop-blur-xl">
+          <div className="flex items-center gap-0.5 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1 shadow-xl backdrop-blur-xl sm:gap-1 sm:p-1.5">
             {(
               [
                 { id: "day", label: "Day", Icon: Sun },
@@ -250,8 +262,10 @@ export function WorldExplorer({
               <button
                 key={id}
                 type="button"
+                title={label}
+                aria-label={`${label} lighting mode`}
                 onClick={() => handleTimeModeChange(id)}
-                className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-medium transition ${
+                className={`flex items-center gap-1 rounded-xl px-2 py-1.5 text-xs font-medium transition sm:px-2.5 ${
                   timeMode === id
                     ? "bg-sky-500 text-slate-950 shadow-sm"
                     : "text-slate-300 hover:bg-slate-800 hover:text-white"
@@ -265,9 +279,10 @@ export function WorldExplorer({
 
           <Link
             href="/leaderboard"
-            className="flex h-10 items-center gap-1.5 rounded-2xl border border-slate-400/20 bg-[#091224]/88 px-3.5 text-xs font-semibold text-amber-300 shadow-xl backdrop-blur-xl transition hover:bg-slate-800"
+            className="flex h-9 items-center gap-1.5 rounded-2xl border border-slate-400/20 bg-[#091224]/88 px-2.5 text-[11px] font-semibold text-amber-300 shadow-xl backdrop-blur-xl transition hover:bg-slate-800 sm:h-10 sm:px-3.5 sm:text-xs"
           >
-            <Trophy className="h-4 w-4" />
+            <Trophy className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span className="sm:hidden">Ranks</span>
             <span className="hidden sm:inline">Leaderboard</span>
           </Link>
         </div>
@@ -275,12 +290,12 @@ export function WorldExplorer({
 
       {/* Active Fly / Tour Telemetry Banner */}
       {cameraMode !== "orbit" && (
-        <div className="pointer-events-auto absolute left-1/2 top-20 z-20 flex -translate-x-1/2 items-center gap-3 rounded-full border border-amber-400/35 bg-[#091224]/90 px-4 py-1.5 text-xs shadow-xl backdrop-blur-xl">
+        <div className="pointer-events-auto absolute left-1/2 top-28 z-20 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-amber-400/35 bg-[#091224]/90 px-3.5 py-1.5 text-[11px] shadow-xl backdrop-blur-xl sm:top-20 sm:gap-3 sm:px-4 sm:text-xs">
           {cameraMode === "fly" ? (
             <>
-              <Plane className="h-3.5 w-3.5 text-amber-300" />
-              <span className="font-semibold text-amber-200">Free-Flight Mode</span>
-              <span className="hidden text-slate-300 sm:inline">
+              <Plane className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+              <span className="font-semibold text-amber-200">Free-Flight</span>
+              <span className="hidden text-slate-300 md:inline">
                 Drag: Steer • WASD: Fly • Space/Shift: Up/Down • Scroll: Speed
               </span>
               {telemetry && (
@@ -291,25 +306,77 @@ export function WorldExplorer({
             </>
           ) : (
             <>
-              <Navigation className="h-3.5 w-3.5 animate-pulse text-amber-300" />
+              <Navigation className="h-3.5 w-3.5 shrink-0 animate-pulse text-amber-300" />
               <span className="font-semibold text-amber-200">
-                Autopilot Skyline Tour
+                Skyline Tour
               </span>
               <button
                 type="button"
                 onClick={() => handleCameraModeChange("fly")}
                 className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-slate-950 hover:bg-amber-300"
               >
-                Take Controls (F)
+                Fly (F)
               </button>
             </>
           )}
         </div>
       )}
 
+      {/* Touch Flight Pad for Mobile/Touchscreens in Fly Mode */}
+      {cameraMode === "fly" && (
+        <div className="pointer-events-auto absolute bottom-32 right-3 z-20 flex items-center gap-1.5 rounded-2xl border border-amber-400/30 bg-[#091224]/90 p-2 shadow-xl backdrop-blur-xl md:hidden">
+          <button
+            type="button"
+            aria-label="Fly forward"
+            onPointerDown={() => setFlightThruster({ forward: 1 })}
+            onPointerUp={() => setFlightThruster({ forward: 0 })}
+            onPointerLeave={() => setFlightThruster({ forward: 0 })}
+            onPointerCancel={() => setFlightThruster({ forward: 0 })}
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/20 text-amber-200 active:bg-amber-400 active:text-slate-950"
+          >
+            <ArrowUp className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="Fly backward"
+            onPointerDown={() => setFlightThruster({ forward: -1 })}
+            onPointerUp={() => setFlightThruster({ forward: 0 })}
+            onPointerLeave={() => setFlightThruster({ forward: 0 })}
+            onPointerCancel={() => setFlightThruster({ forward: 0 })}
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 text-slate-200 active:bg-sky-500 active:text-slate-950"
+          >
+            <ArrowDown className="h-4 w-4" />
+          </button>
+          <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              aria-label="Ascend"
+              onPointerDown={() => setFlightThruster({ vertical: 1 })}
+              onPointerUp={() => setFlightThruster({ vertical: 0 })}
+              onPointerLeave={() => setFlightThruster({ vertical: 0 })}
+              onPointerCancel={() => setFlightThruster({ vertical: 0 })}
+              className="rounded-lg bg-slate-800 px-2.5 py-1 text-[10px] font-bold text-sky-300 active:bg-sky-500 active:text-slate-950"
+            >
+              UP
+            </button>
+            <button
+              type="button"
+              aria-label="Descend"
+              onPointerDown={() => setFlightThruster({ vertical: -1 })}
+              onPointerUp={() => setFlightThruster({ vertical: 0 })}
+              onPointerLeave={() => setFlightThruster({ vertical: 0 })}
+              onPointerCancel={() => setFlightThruster({ vertical: 0 })}
+              className="rounded-lg bg-slate-800 px-2.5 py-1 text-[10px] font-bold text-slate-300 active:bg-sky-500 active:text-slate-950"
+            >
+              DN
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Status Toast */}
       {statusMessage && (
-        <div className="pointer-events-auto absolute left-1/2 top-32 z-20 -translate-x-1/2 rounded-full border border-sky-400/30 bg-[#091224]/92 px-4 py-1.5 text-xs text-sky-200 shadow-lg backdrop-blur-md">
+        <div className="pointer-events-auto absolute left-1/2 top-36 z-20 max-w-[calc(100vw-2rem)] -translate-x-1/2 truncate rounded-full border border-sky-400/30 bg-[#091224]/92 px-4 py-1.5 text-xs text-sky-200 shadow-lg backdrop-blur-md sm:top-32">
           {statusMessage}
         </div>
       )}
@@ -350,108 +417,143 @@ export function WorldExplorer({
         }}
       />
 
-      {/* Bottom Left: District Quick-Jump & Global Ring Stats */}
-      <div className="pointer-events-none absolute bottom-4 left-4 z-20 flex flex-col gap-2">
-        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-2 shadow-xl backdrop-blur-xl">
-          <span className="flex items-center gap-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            <MapPin className="h-3.5 w-3.5 text-sky-400" />
-            Districts
-          </span>
-          {worldData.districts.map((district) => (
+      {/* Responsive Bottom HUD Wrapper (Zero Overlap on Mobile & Desktop) */}
+      <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-col gap-2 sm:inset-x-4 sm:bottom-4 sm:flex-row sm:items-end sm:justify-between">
+        {/* Bottom Left: District Quick-Jump & Global Ring Stats */}
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1.5 shadow-xl backdrop-blur-xl sm:flex-wrap sm:p-2">
+            <span className="flex shrink-0 items-center gap-1 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 sm:px-2 sm:text-[11px]">
+              <MapPin className="h-3 w-3 text-sky-400 sm:h-3.5 sm:w-3.5" />
+              <span className="hidden sm:inline">Districts</span>
+            </span>
+            {worldData.districts.map((district) => (
+              <button
+                key={district.id}
+                type="button"
+                onClick={() =>
+                  canvasRef.current?.focusDistrict(
+                    district.center.x,
+                    district.center.z
+                  )
+                }
+                className="flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:bg-slate-700 hover:text-white sm:text-xs"
+              >
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{
+                    backgroundColor: DISTRICT_SPECS[district.type].accentColor,
+                  }}
+                />
+                <span>{district.name}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <div className="pointer-events-auto flex flex-wrap items-center gap-2 rounded-2xl border border-slate-400/15 bg-[#091224]/82 px-3 py-2 text-[11px] text-slate-300 backdrop-blur-xl sm:gap-3 sm:px-3.5 sm:text-xs">
+              <span className="hidden font-semibold text-white sm:inline">
+                Global Metropolis
+              </span>
+              <span className="hidden text-slate-500 sm:inline">•</span>
+              <span>
+                <strong className="font-mono text-sky-300">
+                  {worldData.stats.towerCount}
+                </strong>{" "}
+                Towers
+              </span>
+              <span className="text-slate-500">•</span>
+              <span>
+                <strong className="font-mono text-emerald-300">
+                  {worldData.stats.totalPlots}
+                </strong>{" "}
+                Plots
+              </span>
+              <span className="text-slate-500">•</span>
+              <span>
+                <strong className="font-mono text-amber-300">
+                  {worldData.stats.ringCount}
+                </strong>{" "}
+                Rings
+              </span>
+            </div>
+
+            {/* Mobile-only inline Zoom/Overview buttons so nothing collides */}
+            <div className="pointer-events-auto flex shrink-0 items-center gap-1 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1 shadow-xl backdrop-blur-xl sm:hidden">
+              <button
+                type="button"
+                onClick={() => canvasRef.current?.zoomIn()}
+                aria-label="Zoom In"
+                className="rounded-xl p-1.5 text-slate-200 hover:bg-slate-800"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => canvasRef.current?.zoomOut()}
+                aria-label="Zoom Out"
+                className="rounded-xl p-1.5 text-slate-200 hover:bg-slate-800"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => canvasRef.current?.resetCamera()}
+                aria-label="Reset Camera Overview"
+                className="rounded-xl bg-slate-800/80 p-1.5 text-slate-100 hover:bg-slate-700"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Right (Desktop / Tablet): Radar Minimap, Camera Controls & Hint */}
+        <div className="hidden flex-col items-end gap-2 sm:flex">
+          <RadarMinimap
+            worldData={worldData}
+            telemetry={telemetry}
+            selectedTower={selectedTower}
+            onSelectTower={handleSelectTowerFromUI}
+          />
+
+          <div className="pointer-events-auto flex items-center gap-1 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1.5 shadow-xl backdrop-blur-xl">
             <button
-              key={district.id}
               type="button"
-              onClick={() =>
-                canvasRef.current?.focusDistrict(
-                  district.center.x,
-                  district.center.z
-                )
-              }
-              className="flex items-center gap-1.5 rounded-xl bg-slate-800/80 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:bg-slate-700 hover:text-white"
+              onClick={() => canvasRef.current?.zoomIn()}
+              title={cameraMode === "fly" ? "Increase Flight Speed" : "Zoom In (+)"}
+              aria-label="Zoom In"
+              className="rounded-xl p-2 text-slate-200 transition hover:bg-slate-800 hover:text-white"
             >
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{
-                  backgroundColor: DISTRICT_SPECS[district.type].accentColor,
-                }}
-              />
-              <span>{district.name}</span>
+              <Plus className="h-4 w-4" />
             </button>
-          ))}
-        </div>
+            <button
+              type="button"
+              onClick={() => canvasRef.current?.zoomOut()}
+              title={cameraMode === "fly" ? "Decrease Flight Speed" : "Zoom Out (-)"}
+              aria-label="Zoom Out"
+              className="rounded-xl p-2 text-slate-200 transition hover:bg-slate-800 hover:text-white"
+            >
+              <Minus className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => canvasRef.current?.resetCamera()}
+              title="Reset Camera Overview (R)"
+              aria-label="Reset Camera Overview"
+              className="flex items-center gap-1.5 rounded-xl bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-100 transition hover:bg-slate-700"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Overview</span>
+            </button>
+          </div>
 
-        <div className="pointer-events-auto flex flex-wrap items-center gap-3 rounded-2xl border border-slate-400/15 bg-[#091224]/82 px-3.5 py-2 text-xs text-slate-300 backdrop-blur-xl">
-          <span className="font-semibold text-white">Global Metropolis</span>
-          <span className="text-slate-500">•</span>
-          <span>
-            <strong className="font-mono text-sky-300">
-              {worldData.stats.towerCount}
-            </strong>{" "}
-            Towers
-          </span>
-          <span className="text-slate-500">•</span>
-          <span>
-            <strong className="font-mono text-emerald-300">
-              {worldData.stats.totalPlots}
-            </strong>{" "}
-            Plots
-          </span>
-          <span className="text-slate-500">•</span>
-          <span>
-            <strong className="font-mono text-amber-300">
-              {worldData.stats.ringCount}
-            </strong>{" "}
-            Rings
-          </span>
-        </div>
-      </div>
-
-      {/* Bottom Right: Radar Minimap, Camera Controls & Hint */}
-      <div className="pointer-events-none absolute bottom-4 right-4 z-20 flex flex-col items-end gap-2">
-        <RadarMinimap
-          worldData={worldData}
-          telemetry={telemetry}
-          selectedTower={selectedTower}
-          onSelectTower={handleSelectTowerFromUI}
-        />
-
-        <div className="pointer-events-auto flex items-center gap-1 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1.5 shadow-xl backdrop-blur-xl">
-          <button
-            type="button"
-            onClick={() => canvasRef.current?.zoomIn()}
-            title={cameraMode === "fly" ? "Increase Flight Speed" : "Zoom In (+)"}
-            aria-label="Zoom In"
-            className="rounded-xl p-2 text-slate-200 transition hover:bg-slate-800 hover:text-white"
-          >
-            <Plus className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => canvasRef.current?.zoomOut()}
-            title={cameraMode === "fly" ? "Decrease Flight Speed" : "Zoom Out (-)"}
-            aria-label="Zoom Out"
-            className="rounded-xl p-2 text-slate-200 transition hover:bg-slate-800 hover:text-white"
-          >
-            <Minus className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => canvasRef.current?.resetCamera()}
-            title="Reset Camera Overview (R)"
-            aria-label="Reset Camera Overview"
-            className="flex items-center gap-1.5 rounded-xl bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-100 transition hover:bg-slate-700"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Overview</span>
-          </button>
-        </div>
-
-        <div className="hidden items-center gap-2 rounded-xl border border-slate-400/15 bg-[#091224]/78 px-3 py-1.5 text-[11px] text-slate-400 backdrop-blur-md md:flex">
-          <Compass className="h-3.5 w-3.5 text-sky-400" />
-          <span>
-            F: Fly Drone • T: Skyline Tour • R: Overview • Click Tower: Fly &
-            Inspect
-          </span>
+          <div className="hidden items-center gap-2 rounded-xl border border-slate-400/15 bg-[#091224]/78 px-3 py-1.5 text-[11px] text-slate-400 backdrop-blur-md md:flex">
+            <Compass className="h-3.5 w-3.5 text-sky-400" />
+            <span>
+              F: Fly Drone • T: Skyline Tour • R: Overview • Click Tower: Fly &
+              Inspect
+            </span>
+          </div>
         </div>
       </div>
     </div>

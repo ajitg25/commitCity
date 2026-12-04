@@ -20,6 +20,11 @@ export interface CityCanvasHandle {
   selectTower: (tower: TowerData | null, moveCamera?: boolean) => void;
   focusDistrict: (centerX: number, centerZ: number) => void;
   setCameraMode: (mode: CameraMode) => void;
+  setTouchFlightInput: (input: {
+    forward?: number;
+    right?: number;
+    vertical?: number;
+  }) => void;
   resetCamera: () => void;
   zoomIn: () => void;
   zoomOut: () => void;
@@ -109,6 +114,9 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       },
       setCameraMode: (mode) => {
         gameRef.current?.setCameraMode(mode);
+      },
+      setTouchFlightInput: (input) => {
+        gameRef.current?.setTouchFlightInput(input);
       },
       resetCamera: () => {
         gameRef.current?.resetCamera();

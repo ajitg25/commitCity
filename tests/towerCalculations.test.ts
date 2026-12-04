@@ -6,16 +6,17 @@ import {
 } from "@/lib/calculations/towerHeight";
 
 describe("Tower height & tier calculations", () => {
-  it("computes the small-to-big logarithmic virtual height formula H = 6 + 18 * log10(commits + 1)", () => {
-    expect(calculateVirtualTowerHeight(0)).toBe(6);
-    expect(calculateVirtualTowerHeight(9)).toBe(24);
-    expect(calculateVirtualTowerHeight(99)).toBe(42);
-    expect(calculateVirtualTowerHeight(999)).toBe(60);
-    expect(calculateVirtualTowerHeight(5000)).toBeGreaterThan(72);
+  it("computes the softened power-log virtual height formula keeping low commits cottage-sized", () => {
+    expect(calculateVirtualTowerHeight(0)).toBe(5);
+    expect(calculateVirtualTowerHeight(5)).toBeLessThan(12);
+    expect(calculateVirtualTowerHeight(10)).toBeLessThan(15);
+    expect(calculateVirtualTowerHeight(99)).toBeCloseTo(27.6, 0);
+    expect(calculateVirtualTowerHeight(999)).toBeCloseTo(49.1, 0);
+    expect(calculateVirtualTowerHeight(5000)).toBeGreaterThan(65);
   });
 
   it("clamps negative commit counts safely to zero", () => {
-    expect(calculateVirtualTowerHeight(-42)).toBe(6);
+    expect(calculateVirtualTowerHeight(-42)).toBe(5);
     expect(calculateSceneTowerHeight(-10)).toBe(calculateSceneTowerHeight(0));
   });
 

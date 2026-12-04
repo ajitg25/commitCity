@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { ShareTowerActions } from "@/components/developer/ShareTowerActions";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
 import type { TowerData } from "@/types/developer";
@@ -151,7 +152,7 @@ export function TowerInspectorPanel({
                 <span className="font-mono text-slate-200">{tower.plotCode}</span>
               </div>
               <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
-                <span>Featured Repo</span>
+                <span>Latest Public Repo</span>
                 <span className="max-w-[180px] truncate font-mono text-slate-200">
                   {tower.developer.topRepo}
                 </span>
@@ -182,6 +183,9 @@ export function TowerInspectorPanel({
                       : "Sample 2026 city resident dataset for procedural world preview.")}
               </span>
             </div>
+
+            {/* Share Actions */}
+            <ShareTowerActions tower={tower} compact />
 
             {/* Action Buttons */}
             <div className="flex items-center gap-2 pt-1">

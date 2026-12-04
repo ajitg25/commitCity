@@ -67,8 +67,8 @@ describe("Procedural Global City Engine", () => {
     const minH = Math.min(...heights);
     const maxH = Math.max(...heights);
 
-    expect(minH).toBeLessThan(25);
-    expect(maxH).toBeGreaterThan(68);
-    expect(maxH / minH).toBeGreaterThan(3);
+    expect(minH).toBeLessThan(12);
+    expect(maxH).toBeGreaterThan(65);
+    expect(maxH / minH).toBeGreaterThan(5);
   });
 });
