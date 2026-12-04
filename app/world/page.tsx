@@ -10,7 +10,8 @@ interface WorldPageProps {
 
 export default async function WorldPage({ searchParams }: WorldPageProps) {
   const params = await searchParams;
-  const developers = getCommitCityRepository().listAllDevelopers();
+  const repo = getCommitCityRepository();
+  const developers = await repo.listAllDevelopers();
   const mode: CameraMode =
     params.mode === "fly" || params.mode === "tour" ? params.mode : "orbit";
 

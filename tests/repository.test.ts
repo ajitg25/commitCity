@@ -5,7 +5,7 @@ import type { DeveloperProfile } from "@/types/developer";
 describe("SQLite Persistent Repository", () => {
   it("seeds global residents, persists new GitHub developers, and locks their assigned plot on update", async () => {
     const repo = new CommitCityRepository(":memory:");
-    const initial = repo.listAllDevelopers();
+    const initial = await repo.listAllDevelopers();
     expect(initial.length).toBe(140);
 
     const newDev: DeveloperProfile = {
@@ -34,7 +34,7 @@ describe("SQLite Persistent Repository", () => {
     expect(firstSave.developer.assignedPlotCode).toBeTruthy();
     expect(firstSave.tower.virtualHeight).toBeCloseTo(42.2, 1);
 
-    const fetched = repo.getDeveloperByUsername("ajitg25");
+    const fetched = await repo.getDeveloperByUsername("ajitg25");
     expect(fetched?.assignedPlotCode).toBe(firstSave.developer.assignedPlotCode);
     expect(fetched?.publicCommits).toBe(102);
 

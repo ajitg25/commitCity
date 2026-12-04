@@ -50,8 +50,7 @@ export default async function DeveloperProfilePage({
   const { username } = await params;
   const decodedUsername = decodeURIComponent(username).replace(/^@/, "");
   const repo = getCommitCityRepository();
-
-  let matchedDev = repo.getDeveloperByUsername(decodedUsername);
+  let matchedDev = await repo.getDeveloperByUsername(decodedUsername);
   let lookupError: string | null = null;
 
   // Fetch & persist real GitHub user if not yet stored or stale (>15m)
@@ -105,7 +104,7 @@ export default async function DeveloperProfilePage({
     );
   }
 
-  const allDevelopers = repo.listAllDevelopers();
+  const allDevelopers = await repo.listAllDevelopers();
   const world = generateCityWorld({
     cityId: "global",
     developers: allDevelopers,

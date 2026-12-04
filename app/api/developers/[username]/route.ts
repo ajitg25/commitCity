@@ -14,7 +14,7 @@ export async function GET(
   const normalized = decodeURIComponent(username).trim().replace(/^@/, "");
 
   const repo = getCommitCityRepository();
-  let developer = repo.getDeveloperByUsername(normalized);
+  let developer = await repo.getDeveloperByUsername(normalized);
 
   if (!developer || (forceRefresh && developer.dataQuality !== "mock")) {
     const live = await lookupPublicGitHubDeveloper(normalized, "global");
@@ -31,7 +31,7 @@ export async function GET(
     }
   }
 
-  const allDevs = repo.listAllDevelopers();
+  const allDevs = await repo.listAllDevelopers();
   const world = generateCityWorld({ cityId: "global", developers: allDevs });
   const tower = world.towers.find(
     (t) => t.developer.username.toLowerCase() === developer!.username.toLowerCase()

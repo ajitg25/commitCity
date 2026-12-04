@@ -6,7 +6,7 @@ import { getCommitCityRepository } from "@/lib/db/repository";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const developers = getCommitCityRepository().listAllDevelopers();
+  const developers = await getCommitCityRepository().listAllDevelopers();
   const world = generateCityWorld({ cityId: "global", developers });
 
   return NextResponse.json({

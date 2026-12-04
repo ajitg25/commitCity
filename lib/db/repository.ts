@@ -3,7 +3,12 @@ import { getCityConfig } from "@/constants/cities";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getMockDevelopersForCity } from "@/lib/data/mockDevelopers";
 import { getSqliteDatabase } from "@/lib/db/sqliteStore";
-import { mirrorTowerRecordToSupabase } from "@/lib/db/supabaseMirror";
+import {
+  getDeveloperByUsernameFromSupabase,
+  isSupabaseConfigured,
+  listDevelopersFromSupabase,
+  upsertBatchToSupabase,
+} from "@/lib/db/supabaseStore";
 import type { PlotData } from "@/types/city";
 import type {
   ContributionDay,
@@ -66,16 +71,26 @@ function rowToProfile(row: DeveloperJoinRow): DeveloperProfile {
   };
 }
 
+/**
+ * Primary CommitCity database repository.
+ * - Uses Supabase PostgreSQL directly as the primary read/write database whenever
+ *   `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SECRET_KEY` are configured.
+ * - Falls back to local SQLite (`node:sqlite`) when Supabase is unconfigured or
+ *   when instantiated with a custom test DB path (`:memory:`).
+ */
 export class CommitCityRepository {
   private db: DatabaseSync;
-  private seeded = false;
+  private useRemoteSupabase: boolean;
+  private localSeeded = false;
+  private remoteSeedChecked = false;
 
   constructor(customDbPath?: string) {
     this.db = getSqliteDatabase(customDbPath);
+    this.useRemoteSupabase = !customDbPath && isSupabaseConfigured();
   }
 
-  private ensureSeeded(): void {
-    if (this.seeded) return;
+  private ensureLocalSeeded(): void {
+    if (this.localSeeded) return;
     const countRow = this.db
       .prepare("SELECT COUNT(*) as total FROM developers")
       .get() as { total: number };
@@ -86,13 +101,13 @@ export class CommitCityRepository {
         cityId: "global",
         developers: starterDevs,
       });
-      this.persistWorldBatch(initialWorld.towers, initialWorld.plots);
+      this.persistLocalBatch(initialWorld.towers, initialWorld.plots);
     }
 
-    this.seeded = true;
+    this.localSeeded = true;
   }
 
-  private persistWorldBatch(towers: TowerData[], plots: PlotData[]): void {
+  private persistLocalBatch(towers: TowerData[], plots: PlotData[]): void {
     const plotByCode = new Map(plots.map((p) => [p.plotCode, p]));
     const now = new Date().toISOString();
 
@@ -173,8 +188,31 @@ export class CommitCityRepository {
     }
   }
 
-  listAllDevelopers(): DeveloperProfile[] {
-    this.ensureSeeded();
+  async listAllDevelopers(): Promise<DeveloperProfile[]> {
+    if (this.useRemoteSupabase) {
+      try {
+        const remote = await listDevelopersFromSupabase();
+        if (remote && remote.length > 0) {
+          this.remoteSeedChecked = true;
+          return remote;
+        }
+        if (remote && remote.length === 0 && !this.remoteSeedChecked) {
+          this.remoteSeedChecked = true;
+          const starterDevs = getMockDevelopersForCity("global", 140);
+          const initialWorld = generateCityWorld({
+            cityId: "global",
+            developers: starterDevs,
+          });
+          await upsertBatchToSupabase(initialWorld.towers, initialWorld.plots);
+          const seeded = await listDevelopersFromSupabase();
+          if (seeded) return seeded;
+        }
+      } catch {
+        // Graceful fallback to local SQLite if Supabase is momentarily unreachable
+      }
+    }
+
+    this.ensureLocalSeeded();
     const rows = this.db
       .prepare(
         `
@@ -189,9 +227,25 @@ export class CommitCityRepository {
     return rows.map(rowToProfile);
   }
 
-  getDeveloperByUsername(username: string): DeveloperProfile | null {
-    this.ensureSeeded();
+  async getDeveloperByUsername(username: string): Promise<DeveloperProfile | null> {
     const cleaned = username.trim().replace(/^@/, "");
+
+    if (this.useRemoteSupabase) {
+      try {
+        const remote = await getDeveloperByUsernameFromSupabase(cleaned);
+        if (remote) return remote;
+        // If remote DB has 0 rows overall, bootstrap starter residents first
+        if (!this.remoteSeedChecked) {
+          await this.listAllDevelopers();
+          return await getDeveloperByUsernameFromSupabase(cleaned);
+        }
+        return null;
+      } catch {
+        // Fallback to local SQLite if Supabase is unreachable
+      }
+    }
+
+    this.ensureLocalSeeded();
     const row = this.db
       .prepare(
         `
@@ -209,21 +263,19 @@ export class CommitCityRepository {
 
   /**
    * Persists a 2026 developer, assigns/retains their permanent plot,
-   * stores their assigned tower details, and mirrors to Supabase if configured.
+   * and writes their tower directly to Supabase PostgreSQL (and local SQLite cache).
    */
   async upsertDeveloperAndAssignTower(
     incoming: DeveloperProfile
   ): Promise<{ developer: DeveloperProfile; tower: TowerData }> {
-    this.ensureSeeded();
-
-    const existing = this.getDeveloperByUsername(incoming.username);
+    const existing = await this.getDeveloperByUsername(incoming.username);
     const mergedDev: DeveloperProfile = {
       ...incoming,
       id: existing?.id ?? incoming.id,
       assignedPlotCode: existing?.assignedPlotCode ?? incoming.assignedPlotCode,
     };
 
-    const allDevs = this.listAllDevelopers();
+    const allDevs = await this.listAllDevelopers();
     const withoutSelf = allDevs.filter(
       (d) => d.username.toLowerCase() !== mergedDev.username.toLowerCase()
     );
@@ -251,9 +303,14 @@ export class CommitCityRepository {
     };
     tower.developer = persistedDev;
 
-    this.persistWorldBatch([tower], [plot]);
-    await mirrorTowerRecordToSupabase(persistedDev, tower, plot);
+    if (this.useRemoteSupabase) {
+      const result = await upsertBatchToSupabase([tower], [plot]);
+      if (!result.ok && result.error) {
+        throw new Error(`Supabase persistence failed: ${result.error}`);
+      }
+    }
 
+    this.persistLocalBatch([tower], [plot]);
     return { developer: persistedDev, tower };
   }
 }

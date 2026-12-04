@@ -17,9 +17,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Invalid query parameters" }, { status: 400 });
   }
 
-  const developers = getCommitCityRepository()
-    .listAllDevelopers()
-    .slice(0, parsed.data.limit);
+  const developers = (await getCommitCityRepository().listAllDevelopers()).slice(
+    0,
+    parsed.data.limit
+  );
 
   return NextResponse.json({ developers, count: developers.length });
 }

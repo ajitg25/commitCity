@@ -9,7 +9,8 @@ import { getCommitCityRepository } from "@/lib/db/repository";
 export const dynamic = "force-dynamic";
 
 export default async function LeaderboardPage() {
-  const developers = getCommitCityRepository().listAllDevelopers();
+  const repo = getCommitCityRepository();
+  const developers = await repo.listAllDevelopers();
   const world = generateCityWorld({ cityId: "global", developers });
 
   const rankedTowers = world.towers

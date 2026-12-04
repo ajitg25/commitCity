@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
   const cleaned = parsed.data.username.replace(/^@/, "");
   const forceRefresh = parsed.data.refresh === "1";
   const repo = getCommitCityRepository();
-  const existing = repo.getDeveloperByUsername(cleaned);
+  const existing = await repo.getDeveloperByUsername(cleaned);
 
   // Return stored resident or fresh-enough synced GitHub profile without re-hitting GitHub
   if (existing && !forceRefresh) {
@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
     if (existing.dataQuality === "mock" || ageMs < SYNC_TTL_MS) {
       const world = generateCityWorld({
         cityId: "global",
-        developers: repo.listAllDevelopers(),
+        developers: await repo.listAllDevelopers(),
       });
       const tower = world.towers.find(
         (t) => t.developer.username.toLowerCase() === existing.username.toLowerCase()

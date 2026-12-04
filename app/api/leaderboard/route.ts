@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Invalid leaderboard query" }, { status: 400 });
   }
 
-  const developers = getCommitCityRepository().listAllDevelopers();
+  const developers = await getCommitCityRepository().listAllDevelopers();
   const world = generateCityWorld({ cityId: "global", developers });
   const towers = world.towers
     .slice()
