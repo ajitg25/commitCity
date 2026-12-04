@@ -14,6 +14,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { ShareTowerActions } from "@/components/developer/ShareTowerActions";
+import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
@@ -177,10 +178,10 @@ export default async function DeveloperProfilePage({
   ];
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#070d1a] text-slate-100">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#070d1a] text-slate-100">
       <Navbar activeRoute="developer" />
 
-      <main className="mx-auto w-full max-w-5xl px-3 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-3 py-6 sm:px-6 sm:py-8">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
@@ -395,6 +396,7 @@ export default async function DeveloperProfilePage({
           </div>
         </section>
       </main>
+      <Footer />
     </div>
   );
 }

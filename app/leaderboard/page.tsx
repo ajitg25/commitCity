@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Building2, Compass, Globe2, Layers, Trophy } from "lucide-react";
+import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
@@ -22,10 +23,10 @@ export default async function LeaderboardPage() {
   const tallestHeight = rankedTowers[0]?.virtualHeight ?? 0;
 
   return (
-    <div className="min-h-screen bg-[#070d1a] text-slate-100">
+    <div className="flex min-h-screen flex-col bg-[#070d1a] text-slate-100">
       <Navbar activeRoute="leaderboard" />
 
-      <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
@@ -191,6 +192,7 @@ export default async function LeaderboardPage() {
           </div>
         </section>
       </main>
+      <Footer />
     </div>
   );
 }

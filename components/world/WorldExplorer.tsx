@@ -475,6 +475,18 @@ export function WorldExplorer({
                 </strong>{" "}
                 Rings
               </span>
+              <span className="hidden text-slate-500 md:inline">•</span>
+              <span className="hidden text-[11px] text-slate-400 md:inline">
+                © 2026 • Built by{" "}
+                <a
+                  href="https://x.com/unfiltered_ajit"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono font-semibold text-sky-300 hover:text-amber-300"
+                >
+                  @unfiltered_ajit
+                </a>
+              </span>
             </div>
 
             {/* Mobile-only inline Zoom/Overview buttons so nothing collides */}

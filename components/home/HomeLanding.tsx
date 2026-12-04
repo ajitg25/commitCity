@@ -15,6 +15,7 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
+import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import type { DeveloperProfile } from "@/types/developer";
@@ -213,6 +214,10 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
             </div>
           )}
         </main>
+
+        <div className="pointer-events-auto">
+          <Footer transparent />
+        </div>
       </div>
     </div>
   );
