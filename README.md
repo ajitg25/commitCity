@@ -2,47 +2,144 @@
 
 > **Your year in code. Your place in the city.**
 
-CommitCity is a unified, expanding global 3D developer metropolis powered by Three.js and Next.js. Every developer claims a persistent plot in one shared procedural world where their building's height and architectural tier scale with their 2026 public GitHub commits.
+CommitCity is an interactive 3D developer metropolis powered by Next.js, TypeScript, Three.js, and Supabase. Every GitHub developer gets a persistent plot inside one shared, procedurally generated global 3D city where their building's height, architectural tier, and skyline presence reflect their **2026 public GitHub commits**.
 
 ---
 
-## Architecture Overview
+## Core Product Idea & Principles
 
-- **Unified Global World & Outward Ring Expansion (`game/generation/`)**:
-  - Organizes city blocks around `(0, 0)` in concentric rings (`Ring 0`, `Ring 1`, `Ring 2`, ...) via [RoadGenerator.ts](file:///Users/ajit/Documents/Github/commitCity/game/generation/RoadGenerator.ts) and [CityGenerator.ts](file:///Users/ajit/Documents/Github/commitCity/game/generation/CityGenerator.ts).
-  - As more developers join, new perimeter rings generate automatically while inner-ring plots remain invariant.
-- **Small-to-Big Commit Skyline (`lib/calculations/`)**:
-  - Uses `H = 6 + 18 * log10(commits + 1)` so low-commit contributors appear as cozy 1–3 story workshops alongside towering Tier 5 supertall monuments.
-- **Database Persistence (`lib/db/`)**:
-  - Persists `developers`, `plots`, `towers`, `yearly_stats`, and `sync_jobs` in local SQLite (`node:sqlite` at `.data/commitcity.db`) out of the box, with automatic Supabase PostgreSQL mirroring when `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are configured.
-- **3D Engine & Flight Modes (`game/core/`, `game/rendering/`, `game/world/`)**:
-  - InstancedMesh rendering, gradient sky dome, surrounding coastal bay, drifting clouds, vehicles with headlights, pedestrians, Day/Dusk/Night/Cycle lighting, and **Orbit**, **Free-Flight Drone (`F`)**, and **Autopilot Skyline Tour (`T`)** camera modes.
-- **Server-Side GitHub Integration (`lib/github/`)**:
-  - Uses `GITHUB_TOKEN` (GraphQL `contributionsCollection`) for `verified` 2026 public commit counts, with public contribution calendar and Commit Search fallbacks when unauthenticated.
+- **The 3D World Is the Product**: CommitCity feels like an indie city-building game (inspired by Minecraft, SimCity, and stylized low-poly worlds) rather than a conventional analytics dashboard.
+- **One Unified Global Metropolis**: Every searched GitHub developer is placed into one shared global city organized into four distinct districts (`Downtown Core`, `Innovation District`, `Residential Quarter`, `Skyline Promenade`).
+- **Indefinite Outward Expansion**: The city grows concentrically outward in rings (`Ring 0`, `Ring 1`, `Ring 2`, ...) around `(0, 0)` as more developers join, without ever moving existing developers' plots.
+- **Plot Persistence Independent of Commit Rank**: A developer's plot is permanently locked in the database; when their 2026 commits increase, their tower grows taller in-place on the exact same plot.
+- **No Login Required**: Anyone can explore the 3D city, fly through the skyline, search any public GitHub username, inspect towers, and share their developer tower card on X.
+- **Transparent GitHub Data**: Strictly separates `verified` public commit totals (server-side GraphQL) from `estimated` (unauthenticated public fallback) and `mock` (starter city residents), and excludes private repository commit counts from tower heights.
 
 ---
 
-## Local Setup
+## Technical Stack
+
+- **Frontend & Framework**: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Framer Motion, Lucide React
+- **3D Game Engine**: Three.js (imperative engine decoupled from React UI via `InstancedMesh`, `OrbitControls`, custom GLSL sky shader, procedural `CanvasTexture` window facades, and `ResourceManager` GPU cleanup)
+- **Backend & Persistence**: Next.js Route Handlers, Zod validation, Supabase PostgreSQL (`developers`, `plots`, `towers` with Row Level Security), and local SQLite (`node:sqlite`) fallback for zero-config offline/test execution
+- **GitHub Integration**: Server-side GitHub GraphQL (`contributionsCollection`) + public contribution calendar & Commit Search fallbacks
+- **Social Sharing & OG**: Dynamic `1200×630` PNG cards via `next/og` (`ImageResponse`) + X (`twitter:card = summary_large_image`) metadata + clipboard image copy & mobile Web Share
+- **Testing**: Vitest
+
+---
+
+## Tower Height & Architectural Tiers
+
+### Height Formula
+Virtual height (`virtualHeight` in meters) is computed in [towerHeight.ts](file:///Users/ajit/Documents/Github/commitCity/lib/calculations/towerHeight.ts) using a softened power-log curve so low-commit contributors appear as cozy 1–3 story workshops while high-commit contributors soar as skyscrapers:
+
+$$H = 5 + 7.2 \times \left(\log_{10}(\text{commits} + 1)\right)^{1.65}$$
+
+Scene world height uses `sceneScale = 0.92`.
+
+| Tier | Name | 2026 Public Commits | Visual Architecture |
+| :--- | :--- | :--- | :--- |
+| **1** | Starter Cottage | `0 – 39` | Compact footprint (`~0.62×`), low podium, cozy 1–3 story block |
+| **2** | Modern Studio | `40 – 199` | Mid-rise block with stepped upper terrace |
+| **3** | Tech Skyscraper | `200 – 799` | Chamfered octagonal glass or stepped tower + rooftop spire |
+| **4** | Elite Landmark | `800 – 1,999` | High-rise landmark with illuminated halo ring & spire |
+| **5** | Skyline Monument | `2,000+` | Supertall spire with glowing crown, halo band & landmark label |
+
+---
+
+## Procedural City & Outward Ring Architecture
+
+- **Deterministic Generation** ([SeededRandom.ts](file:///Users/ajit/Documents/Github/commitCity/game/core/SeededRandom.ts)): Mulberry32 PRNG + FNV-1a string hashing ensures identical seeds and usernames always yield identical city layouts, colors, and tower variants.
+- **Concentric Ring Grid** ([RoadGenerator.ts](file:///Users/ajit/Documents/Github/commitCity/game/generation/RoadGenerator.ts), [PlotGenerator.ts](file:///Users/ajit/Documents/Github/commitCity/game/generation/PlotGenerator.ts), [CityGenerator.ts](file:///Users/ajit/Documents/Github/commitCity/game/generation/CityGenerator.ts)):
+  - Blocks sit on fixed origin-centered `(bx, bz)` coordinates (`(bx + 0.5) * cellPitch`).
+  - `Ring 0` forms the central `4×4` blocks around the civic plaza fountain; `Ring 1`, `Ring 2`, `Ring 3`, ... expand outward as needed (`plots.length >= developers.length + 12`).
+  - Plot IDs follow `GLB-R<ring>-<DISTRICT>-<number>` (e.g. `GLB-R02-INNOVATION-000048`).
+- **3D Rendering & Simulation** (`game/`):
+  - **Batched Instancing**: Roads, lane stripes, zebra crosswalks, streetlights, trees, filler buildings, vehicles (with headlights), pedestrians, and multi-layer towers are rendered via `InstancedMesh`.
+  - **Environment** ([Environment.ts](file:///Users/ajit/Documents/Github/commitCity/game/world/Environment.ts)): Gradient sky dome shader, night starfield, surrounding ocean bay, coastal seawall, low-poly horizon hills, and drifting voxel clouds.
+  - **Lighting** ([LightingSystem.ts](file:///Users/ajit/Documents/Github/commitCity/game/systems/LightingSystem.ts)): `Day`, `Dusk`, `Night`, and `Auto Cycle` modes adjusting sun arc, sky colors, fog, streetlights, vehicle headlights, and window emissive glow.
+  - **Camera Modes** ([CameraManager.ts](file:///Users/ajit/Documents/Github/commitCity/game/core/CameraManager.ts)):
+    - **Orbit**: Damped `OrbitControls`, `WASD`/Arrow panning, zoom, and curved parabolic fly-to transitions.
+    - **Fly (`F`)**: Free-flight drone camera (`Drag` to steer, `WASD` to fly, `Space`/`Shift` to ascend/descend, scroll wheel speed `16–160 m/s`, plus mobile touch thrusters).
+    - **Tour (`T`)**: Closed `CatmullRomCurve3` autopilot skyline tour.
+
+---
+
+## Database Schema (PostgreSQL / Supabase & SQLite)
+
+Defined in [001_initial_schema.sql](file:///Users/ajit/Documents/Github/commitCity/supabase/migrations/001_initial_schema.sql) with Row Level Security enabled (public read-only `SELECT`, server-only writes via `SUPABASE_SECRET_KEY`):
+
+1. **`developers`** — Public GitHub identity & 2026 commit stats (`id`, `github_user_id`, `github_username`, `display_name`, `avatar_url`, `profile_url`, `bio`, `primary_language`, `top_repo`, `public_commits`, `streak_days`, `data_quality`, `data_note`, `calendar`, `last_synced_at`, timestamps).
+2. **`plots`** — Persistent virtual land slots (`id`, `ring`, `district_type`, `plot_number`, `position_x`, `position_z`, `is_occupied`).
+3. **`towers`** — Assigned 2026 tower per developer & plot (`id`, `developer_id`, `plot_id`, `virtual_height`, `scene_height`, `building_tier`, `appearance_seed`, timestamps).
+
+[repository.ts](file:///Users/ajit/Documents/Github/commitCity/lib/db/repository.ts) uses Supabase PostgreSQL ([supabaseStore.ts](file:///Users/ajit/Documents/Github/commitCity/lib/db/supabaseStore.ts)) as the primary read/write database when configured, and falls back to local SQLite ([sqliteStore.ts](file:///Users/ajit/Documents/Github/commitCity/lib/db/sqliteStore.ts)) for local/offline tests.
+
+---
+
+## Pages & API Endpoints
+
+### Pages
+- `/` — Landing experience with live interactive 3D world background, search, and global stats
+- `/world` — Fullscreen 3D World Explorer (`?focus=<username>`, `?mode=fly|tour`), City Radar Minimap, district jumps, and slide-over Tower Inspector
+- `/developer/[username]` — Developer profile, 2026 public commit breakdown, persistent plot code, activity heatmap, and `1200×630` share card preview
+- `/leaderboard` — Global ranking of persisted developer towers with direct `Fly` links
+
+### API Routes
+- `GET /api/world` — Generated world payload from persisted developers
+- `GET /api/cities` — Global world configuration and stats
+- `GET /api/developers` — Persisted developer roster
+- `GET /api/developers/[username]` — Lookup/sync developer + assigned tower (`?refresh=1` supported)
+- `GET /api/github/search?username=...` — Rate-limited GitHub lookup + persistent plot/tower assignment
+- `GET /api/leaderboard` — Ranked towers by 2026 commits
+- `GET /api/og/[username]` — Dynamic `1200×630` PNG tower share card (`?download=1` for attachment download)
+
+---
+
+## Project Structure
+
+```text
+commitCity/
+├── app/                   # Next.js App Router pages, OG/icon routes & API handlers
+├── components/            # React UI, HUD, search, share actions & dynamic 3D canvas wrapper
+├── config/                # Game & camera constants
+├── constants/             # Global city & district specifications
+├── game/                  # Decoupled Three.js engine (core, world, generation, rendering, systems, entities)
+├── lib/                   # Height/tier formulas, GitHub integration, SQLite/Supabase DB, cache, OG renderer
+├── supabase/migrations/   # PostgreSQL schema & RLS policies
+├── tests/                 # Vitest unit & persistence test suites
+└── types/                 # Shared TypeScript interfaces
+```
+
+---
+
+## Local Setup & Environment Variables
 
 1. Install dependencies:
    ```bash
    npm install
    ```
-2. Add `.env` (gitignored) with your server-side GitHub token:
+2. Create `.env` (see [.env.example](file:///Users/ajit/Documents/Github/commitCity/.env.example)):
    ```env
    GITHUB_TOKEN=your_github_token
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
+   SUPABASE_SECRET_KEY=your_secret_key
+   NEXT_PUBLIC_SITE_URL=http://localhost:3000
    ```
-3. Run development server:
+3. Apply [001_initial_schema.sql](file:///Users/ajit/Documents/Github/commitCity/supabase/migrations/001_initial_schema.sql) in your Supabase SQL Editor.
+4. Start the development server:
    ```bash
    npm run dev
    ```
-4. Open [http://localhost:3000](http://localhost:3000) or [http://localhost:3000/world](http://localhost:3000/world).
+5. Open [http://localhost:3000](http://localhost:3000) or [http://localhost:3000/world](http://localhost:3000/world).
 
 ---
 
 ## Scripts
 
 - `npm run dev` — Start Next.js development server
-- `npm run build` — Production build
-- `npm run typecheck` — Run TypeScript compiler check
-- `npm test` — Run Vitest unit & persistence tests
+- `npm run build` — Production build (`next build`)
+- `npm run start` — Start production server
+- `npm run typecheck` — Run TypeScript type checking (`tsc --noEmit`)
+- `npm test` — Run Vitest test suite (`vitest run`)
