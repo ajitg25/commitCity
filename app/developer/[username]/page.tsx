@@ -13,17 +13,17 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Navbar } from "@/components/navigation/Navbar";
-import { getCityConfig } from "@/constants/cities";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
-import { getAllMockDevelopers } from "@/lib/data/mockDevelopers";
+import { getCommitCityRepository } from "@/lib/db/repository";
 import { lookupPublicGitHubDeveloper } from "@/lib/github/service";
+
+export const dynamic = "force-dynamic";
 
 interface DeveloperPageProps {
   params: Promise<{ username: string }>;
-  searchParams: Promise<{ city?: string }>;
 }
 
 function buildHeatmapWeeks(seedKey: string, totalCommits: number): number[][] {
@@ -46,36 +46,29 @@ function buildHeatmapWeeks(seedKey: string, totalCommits: number): number[][] {
 
 export default async function DeveloperProfilePage({
   params,
-  searchParams,
 }: DeveloperPageProps) {
   const { username } = await params;
-  const query = await searchParams;
   const decodedUsername = decodeURIComponent(username).replace(/^@/, "");
-  const preferredCity = getCityConfig(query.city ?? "bengaluru");
+  const repo = getCommitCityRepository();
 
-  // 1. Check existing mock/curated city residents first
-  const allMock = getAllMockDevelopers();
-  let matchedDev =
-    allMock.find(
-      (d) =>
-        d.username.toLowerCase() === decodedUsername.toLowerCase() &&
-        (!query.city || d.cityId === preferredCity.id)
-    ) ??
-    allMock.find(
-      (d) => d.username.toLowerCase() === decodedUsername.toLowerCase()
-    ) ??
-    null;
-
-  // 2. Otherwise try public GitHub lookup on the server
+  let matchedDev = repo.getDeveloperByUsername(decodedUsername);
   let lookupError: string | null = null;
-  if (!matchedDev) {
+
+  // Fetch & persist real GitHub user if not yet stored or stale (>15m)
+  const needsLiveSync =
+    !matchedDev ||
+    (matchedDev.dataQuality !== "mock" &&
+      Date.now() - Date.parse(matchedDev.lastSyncedAt) > 1000 * 60 * 15);
+
+  if (needsLiveSync) {
     const liveResult = await lookupPublicGitHubDeveloper(
       decodedUsername,
-      preferredCity.id
+      "global"
     );
     if (liveResult.developer) {
-      matchedDev = liveResult.developer;
-    } else {
+      const saved = await repo.upsertDeveloperAndAssignTower(liveResult.developer);
+      matchedDev = saved.developer;
+    } else if (!matchedDev) {
       lookupError = liveResult.error ?? "Developer not found on GitHub.";
     }
   }
@@ -96,7 +89,7 @@ export default async function DeveloperProfilePage({
                 className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-sky-400"
               >
                 <Compass className="h-4 w-4" />
-                <span>Explore City World</span>
+                <span>Explore Global World</span>
               </Link>
               <Link
                 href="/"
@@ -112,13 +105,10 @@ export default async function DeveloperProfilePage({
     );
   }
 
-  const cityDevelopers = allMock.filter((d) => d.cityId === matchedDev!.cityId);
-  const existsInBase = cityDevelopers.some(
-    (d) => d.username.toLowerCase() === matchedDev!.username.toLowerCase()
-  );
+  const allDevelopers = repo.listAllDevelopers();
   const world = generateCityWorld({
-    cityId: matchedDev.cityId,
-    developers: existsInBase ? cityDevelopers : [...cityDevelopers, matchedDev],
+    cityId: "global",
+    developers: allDevelopers,
   });
 
   const tower = world.towers.find(
@@ -126,7 +116,6 @@ export default async function DeveloperProfilePage({
   )!;
   const tierInfo = getBuildingTier(matchedDev.publicCommits);
 
-  // Use real 2026 GitHub calendar weeks when available, else illustrative preview for mock residents
   const realWeeks: Array<Array<{ date?: string; count?: number; level: number }>> = [];
   if (matchedDev.calendar && matchedDev.calendar.length > 0) {
     for (let i = 0; i < matchedDev.calendar.length; i += 7) {
@@ -161,13 +150,11 @@ export default async function DeveloperProfilePage({
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <Link
-            href={`/world?city=${encodeURIComponent(
-              matchedDev.cityId
-            )}&focus=${encodeURIComponent(matchedDev.username)}`}
+            href={`/world?focus=${encodeURIComponent(matchedDev.username)}`}
             className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-300"
           >
             <Compass className="h-4 w-4" />
-            <span>Fly to Tower in {matchedDev.cityName}</span>
+            <span>Fly to Tower in Global World</span>
           </Link>
 
           <a
@@ -181,7 +168,6 @@ export default async function DeveloperProfilePage({
           </a>
         </div>
 
-        {/* Hero Card */}
         <section className="overflow-hidden rounded-3xl border border-slate-400/20 bg-[#0b1428] shadow-2xl">
           <div
             className="border-b border-slate-400/15 p-6 sm:p-8"
@@ -214,7 +200,7 @@ export default async function DeveloperProfilePage({
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2.5 py-0.5 text-xs text-slate-300">
                       <MapPin className="h-3.5 w-3.5 text-sky-400" />
-                      {matchedDev.cityName}, {matchedDev.country}
+                      {DISTRICT_SPECS[tower.districtType].label} • Ring {tower.ring}
                     </span>
                   </div>
                 </div>
@@ -222,7 +208,7 @@ export default async function DeveloperProfilePage({
 
               <div className="rounded-2xl border border-slate-400/20 bg-slate-950/60 px-5 py-3.5 text-right">
                 <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                  Persistent Plot Code
+                  Persistent Plot Code (Ring {tower.ring})
                 </span>
                 <p className="mt-1 font-mono text-sm font-bold text-amber-300">
                   {tower.plotCode}
@@ -258,7 +244,7 @@ export default async function DeveloperProfilePage({
                 {tower.virtualHeight.toFixed(1)}m
               </p>
               <p className="mt-1 font-mono text-[10px] text-slate-400">
-                20 + 12·log10({matchedDev.publicCommits} + 1)
+                6 + 18·log10({matchedDev.publicCommits} + 1)
               </p>
             </div>
 
@@ -288,7 +274,6 @@ export default async function DeveloperProfilePage({
             </div>
           </div>
 
-          {/* Data quality disclosure */}
           <div className="border-t border-slate-400/15 px-6 py-4 sm:px-8">
             <div
               className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-xs ${
@@ -310,12 +295,11 @@ export default async function DeveloperProfilePage({
                     ? "Verified via server-side GitHub GraphQL contributionsCollection for 2026."
                     : matchedDev.dataQuality === "estimated"
                       ? "2026 public GitHub contribution graph data."
-                      : "Sample 2026 city resident profile. Search any real GitHub username in the World Explorer or Home search to inspect live public profiles.")}
+                      : "Sample 2026 global resident profile persisted in database.")}
               </span>
             </div>
           </div>
 
-          {/* Activity Rhythm */}
           <div className="border-t border-slate-400/15 px-6 py-6 sm:px-8">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-bold text-white">

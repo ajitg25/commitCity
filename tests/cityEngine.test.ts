@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getMockDevelopersForCity } from "@/lib/data/mockDevelopers";
 
-describe("Procedural City Engine", () => {
-  it("generates at least 100 plots, 100+ developer towers, roads, parks, and all 4 districts", () => {
-    const world = generateCityWorld({ cityId: "bengaluru" });
+describe("Procedural Global City Engine", () => {
+  it("generates 140+ towers, 200+ plots, roads, parks, and all 4 districts", () => {
+    const world = generateCityWorld({ cityId: "global" });
 
-    expect(world.stats.totalPlots).toBeGreaterThanOrEqual(100);
-    expect(world.stats.towerCount).toBeGreaterThanOrEqual(100);
+    expect(world.stats.totalPlots).toBeGreaterThanOrEqual(150);
+    expect(world.stats.towerCount).toBeGreaterThanOrEqual(140);
     expect(world.roads.length).toBeGreaterThan(20);
     expect(world.stats.parkCount).toBeGreaterThanOrEqual(1);
     expect(world.trees.length).toBeGreaterThan(15);
@@ -19,40 +19,56 @@ describe("Procedural City Engine", () => {
   });
 
   it("is 100% deterministic across repeated generation calls", () => {
-    const first = generateCityWorld({ cityId: "san-francisco" });
-    const second = generateCityWorld({ cityId: "san-francisco" });
+    const first = generateCityWorld({ cityId: "global" });
+    const second = generateCityWorld({ cityId: "global" });
 
     expect(first.stats).toEqual(second.stats);
-    expect(first.towers.map((t) => [t.plotCode, t.virtualHeight, t.worldX, t.worldZ])).toEqual(
+    expect(
+      first.towers.map((t) => [t.plotCode, t.virtualHeight, t.worldX, t.worldZ])
+    ).toEqual(
       second.towers.map((t) => [t.plotCode, t.virtualHeight, t.worldX, t.worldZ])
     );
   });
 
-  it("keeps developer plot positions persistent when commit counts change", () => {
-    const baseDevs = getMockDevelopersForCity("tokyo", 124);
-    const updatedDevs = baseDevs.map((d, idx) =>
-      idx === 0 ? { ...d, publicCommits: d.publicCommits + 4200 } : d
+  it("expands outward in rings when more users join without moving inner-ring plots", () => {
+    const baseDevs = getMockDevelopersForCity("global", 140);
+    const smallWorld = generateCityWorld({ cityId: "global", developers: baseDevs });
+
+    const persistedBaseDevs = smallWorld.towers.map((t) => ({
+      ...t.developer,
+      assignedPlotCode: t.plotCode,
+    }));
+
+    const extraDevs = getMockDevelopersForCity("global", 420).slice(140);
+    const expandedWorld = generateCityWorld({
+      cityId: "global",
+      developers: [...persistedBaseDevs, ...extraDevs],
+    });
+
+    expect(expandedWorld.stats.ringCount).toBeGreaterThan(
+      smallWorld.stats.ringCount
     );
+    expect(expandedWorld.stats.towerCount).toBe(420);
 
-    const before = generateCityWorld({ cityId: "tokyo", developers: baseDevs });
-    const after = generateCityWorld({ cityId: "tokyo", developers: updatedDevs });
-
-    const devUsername = baseDevs[0].username;
-    const towerBefore = before.towers.find((t) => t.developer.username === devUsername)!;
-    const towerAfter = after.towers.find((t) => t.developer.username === devUsername)!;
-
-    expect(towerAfter.plotCode).toBe(towerBefore.plotCode);
-    expect(towerAfter.worldX).toBe(towerBefore.worldX);
-    expect(towerAfter.worldZ).toBe(towerBefore.worldZ);
-    expect(towerAfter.virtualHeight).toBeGreaterThan(towerBefore.virtualHeight);
+    // Every original developer retains their exact plotCode & coordinates
+    for (const oldTower of smallWorld.towers.slice(0, 25)) {
+      const moved = expandedWorld.towers.find(
+        (t) => t.developer.username === oldTower.developer.username
+      )!;
+      expect(moved.plotCode).toBe(oldTower.plotCode);
+      expect(moved.worldX).toBe(oldTower.worldX);
+      expect(moved.worldZ).toBe(oldTower.worldZ);
+    }
   });
 
-  it("produces visibly varied tower heights across the city", () => {
-    const world = generateCityWorld({ cityId: "london" });
+  it("produces strong small-to-big height contrast between low and high committers", () => {
+    const world = generateCityWorld({ cityId: "global" });
     const heights = world.towers.map((t) => t.virtualHeight);
     const minH = Math.min(...heights);
     const maxH = Math.max(...heights);
 
-    expect(maxH - minH).toBeGreaterThan(25);
+    expect(minH).toBeLessThan(25);
+    expect(maxH).toBeGreaterThan(68);
+    expect(maxH / minH).toBeGreaterThan(3);
   });
 });

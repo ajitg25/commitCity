@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Building2,
   Compass,
+  Globe2,
   MapPin,
   Minus,
   Moon,
@@ -23,10 +24,8 @@ import { TowerInspectorPanel } from "@/components/developer/TowerInspectorPanel"
 import { CitySearchBox } from "@/components/search/CitySearchBox";
 import type { CityCanvasHandle } from "@/components/world/CityCanvas";
 import { RadarMinimap } from "@/components/world/RadarMinimap";
-import { CITIES } from "@/constants/cities";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
-import { getMockDevelopersForCity } from "@/lib/data/mockDevelopers";
 import type { DeveloperProfile, TowerData } from "@/types/developer";
 import type {
   CameraMode,
@@ -45,7 +44,7 @@ const DynamicCityCanvas = dynamic(
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
           <p className="text-sm font-medium tracking-wide">
-            Building procedural 3D city...
+            Loading Global CommitCity World...
           </p>
         </div>
       </div>
@@ -54,24 +53,21 @@ const DynamicCityCanvas = dynamic(
 );
 
 interface WorldExplorerProps {
-  initialCityId?: string;
+  initialDevelopers: DeveloperProfile[];
   initialFocusUsername?: string;
   initialCameraMode?: CameraMode;
 }
 
 export function WorldExplorer({
-  initialCityId = "bengaluru",
+  initialDevelopers,
   initialFocusUsername,
   initialCameraMode = "orbit",
 }: WorldExplorerProps) {
   const canvasRef = useRef<CityCanvasHandle | null>(null);
   const handledInitialFocusRef = useRef<string | null>(null);
 
-  const [cityId, setCityId] = useState(initialCityId);
   const [engineReady, setEngineReady] = useState(false);
-  const [customDevelopers, setCustomDevelopers] = useState<
-    Record<string, DeveloperProfile[]>
-  >({});
+  const [developers, setDevelopers] = useState<DeveloperProfile[]>(initialDevelopers);
   const [selectedTower, setSelectedTower] = useState<TowerData | null>(null);
   const [hoveredInfo, setHoveredInfo] = useState<HoveredTowerInfo | null>(null);
   const [timeMode, setTimeMode] = useState<TimeOfDayMode>("day");
@@ -80,23 +76,11 @@ export function WorldExplorer({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isLookingUp, setIsLookingUp] = useState(false);
 
-  const worldData = useMemo(() => {
-    const baseDevs = getMockDevelopersForCity(cityId, 124);
-    const extras = customDevelopers[cityId] ?? [];
-    const mergedMap = new Map<string, DeveloperProfile>();
-    for (const dev of baseDevs) {
-      mergedMap.set(dev.username.toLowerCase(), dev);
-    }
-    for (const dev of extras) {
-      mergedMap.set(dev.username.toLowerCase(), dev);
-    }
-    return generateCityWorld({
-      cityId,
-      developers: Array.from(mergedMap.values()),
-    });
-  }, [cityId, customDevelopers]);
+  const worldData = useMemo(
+    () => generateCityWorld({ cityId: "global", developers }),
+    [developers]
+  );
 
-  // Apply initial camera mode (e.g. fly or tour) if requested via URL
   useEffect(() => {
     if (!engineReady || initialFocusUsername) return;
     if (initialCameraMode !== "orbit") {
@@ -104,30 +88,20 @@ export function WorldExplorer({
     }
   }, [engineReady, initialCameraMode, initialFocusUsername]);
 
-  // Reliably fly to requested tower once the WebGL engine finishes mounting
   useEffect(() => {
     if (!engineReady || !initialFocusUsername) return;
-    const focusKey = `${cityId}:${initialFocusUsername.toLowerCase()}`;
+    const focusKey = initialFocusUsername.toLowerCase();
     if (handledInitialFocusRef.current === focusKey) return;
 
     const match = worldData.towers.find(
-      (t) =>
-        t.developer.username.toLowerCase() ===
-        initialFocusUsername.toLowerCase()
+      (t) => t.developer.username.toLowerCase() === focusKey
     );
     if (match && canvasRef.current) {
       handledInitialFocusRef.current = focusKey;
       canvasRef.current.selectTower(match, true);
       setSelectedTower(match);
     }
-  }, [engineReady, initialFocusUsername, cityId, worldData]);
-
-  const handleCityChange = useCallback((nextCityId: string) => {
-    setCityId(nextCityId);
-    setSelectedTower(null);
-    setHoveredInfo(null);
-    setStatusMessage(null);
-  }, []);
+  }, [engineReady, initialFocusUsername, worldData]);
 
   const handleTimeModeChange = useCallback((mode: TimeOfDayMode) => {
     setTimeMode(mode);
@@ -150,9 +124,7 @@ export function WorldExplorer({
       setStatusMessage(null);
       try {
         const res = await fetch(
-          `/api/github/search?username=${encodeURIComponent(
-            username
-          )}&city=${encodeURIComponent(cityId)}`
+          `/api/github/search?username=${encodeURIComponent(username)}`
         );
         const data = await res.json();
         if (!res.ok || !data.developer) {
@@ -162,38 +134,37 @@ export function WorldExplorer({
           return;
         }
         const dev: DeveloperProfile = data.developer;
-        setCustomDevelopers((prev) => ({
-          ...prev,
-          [cityId]: [...(prev[cityId] ?? []), dev],
-        }));
+        const nextDevelopers = [
+          ...developers.filter(
+            (d) => d.username.toLowerCase() !== dev.username.toLowerCase()
+          ),
+          dev,
+        ];
+        setDevelopers(nextDevelopers);
         setStatusMessage(
-          `Placed @${dev.username} (${dev.publicCommits.toLocaleString()} commits, ${dev.dataQuality}) in ${worldData.config.name}.`
+          `Saved @${dev.username} (${dev.publicCommits.toLocaleString()} commits, ${dev.dataQuality}) at ${dev.assignedPlotCode ?? "new plot"}.`
         );
-        setTimeout(() => {
-          const updatedWorld = generateCityWorld({
-            cityId,
-            developers: [
-              ...getMockDevelopersForCity(cityId, 124),
-              ...(customDevelopers[cityId] ?? []),
-              dev,
-            ],
-          });
-          const placed = updatedWorld.towers.find(
-            (t) =>
-              t.developer.username.toLowerCase() === dev.username.toLowerCase()
-          );
-          if (placed) {
+
+        const nextWorld = generateCityWorld({
+          cityId: "global",
+          developers: nextDevelopers,
+        });
+        const placed = nextWorld.towers.find(
+          (t) => t.developer.username.toLowerCase() === dev.username.toLowerCase()
+        );
+        if (placed) {
+          setTimeout(() => {
             setSelectedTower(placed);
             canvasRef.current?.selectTower(placed, true);
-          }
-        }, 120);
+          }, 80);
+        }
       } catch {
         setStatusMessage("Network unavailable for live GitHub lookup.");
       } finally {
         setIsLookingUp(false);
       }
     },
-    [cityId, customDevelopers, worldData.config.name]
+    [developers]
   );
 
   return (
@@ -219,33 +190,18 @@ export function WorldExplorer({
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 text-slate-950">
               <Building2 className="h-4 w-4" />
             </div>
-            <div className="hidden sm:block">
+            <div>
               <span className="block text-sm font-bold leading-none text-white">
                 CommitCity
               </span>
-              <span className="text-[10px] font-medium text-sky-300">
-                2026 World
+              <span className="flex items-center gap-1 text-[10px] font-medium text-sky-300">
+                <Globe2 className="h-2.5 w-2.5" />
+                Global 2026
               </span>
             </div>
           </Link>
 
           <div className="h-5 w-px bg-slate-400/20" />
-
-          <label className="sr-only" htmlFor="city-select">
-            Select City
-          </label>
-          <select
-            id="city-select"
-            value={cityId}
-            onChange={(e) => handleCityChange(e.target.value)}
-            className="h-8 rounded-lg border border-slate-400/20 bg-slate-900/90 px-2.5 text-xs font-semibold text-white focus:border-sky-400 focus:outline-none"
-          >
-            {CITIES.map((city) => (
-              <option key={city.id} value={city.id}>
-                {city.name}, {city.countryCode}
-              </option>
-            ))}
-          </select>
 
           <CitySearchBox
             towers={worldData.towers}
@@ -255,9 +211,8 @@ export function WorldExplorer({
           />
         </div>
 
-        {/* Right Top Controls: Camera Modes, Time of Day & Leaderboard */}
+        {/* Right Top Controls */}
         <div className="pointer-events-auto flex flex-wrap items-center gap-2">
-          {/* Camera Mode Switcher */}
           <div className="flex items-center gap-1 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1.5 shadow-xl backdrop-blur-xl">
             {(
               [
@@ -381,7 +336,7 @@ export function WorldExplorer({
             </span>
           </div>
           <p className="mt-0.5 text-[10px] text-slate-400">
-            {hoveredInfo.tower.tierName} • Click to fly & inspect
+            {hoveredInfo.tower.tierName} • Ring {hoveredInfo.tower.ring}
           </p>
         </div>
       )}
@@ -395,7 +350,7 @@ export function WorldExplorer({
         }}
       />
 
-      {/* Bottom Left: District Quick-Jump & City Stats */}
+      {/* Bottom Left: District Quick-Jump & Global Ring Stats */}
       <div className="pointer-events-none absolute bottom-4 left-4 z-20 flex flex-col gap-2">
         <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-2 shadow-xl backdrop-blur-xl">
           <span className="flex items-center gap-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -426,9 +381,7 @@ export function WorldExplorer({
         </div>
 
         <div className="pointer-events-auto flex flex-wrap items-center gap-3 rounded-2xl border border-slate-400/15 bg-[#091224]/82 px-3.5 py-2 text-xs text-slate-300 backdrop-blur-xl">
-          <span className="font-semibold text-white">
-            {worldData.config.name}
-          </span>
+          <span className="font-semibold text-white">Global Metropolis</span>
           <span className="text-slate-500">•</span>
           <span>
             <strong className="font-mono text-sky-300">
@@ -443,12 +396,12 @@ export function WorldExplorer({
             </strong>{" "}
             Plots
           </span>
-          <span className="hidden text-slate-500 sm:inline">•</span>
-          <span className="hidden sm:inline">
+          <span className="text-slate-500">•</span>
+          <span>
             <strong className="font-mono text-amber-300">
-              {worldData.stats.parkCount}
+              {worldData.stats.ringCount}
             </strong>{" "}
-            Parks
+            Rings
           </span>
         </div>
       </div>

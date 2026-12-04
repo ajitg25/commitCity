@@ -9,8 +9,10 @@ import type {
 import type { RoadNetworkResult } from "./RoadGenerator";
 
 /**
- * Converts grid blocks into CityBlock entities (marking parks and public squares)
- * and subdivides buildable blocks into deterministic PlotData cells.
+ * Generates blocks (including parks and the central civic plaza) and subdivides
+ * buildable blocks into immutable, ring-ordered PlotData cells.
+ * Decisions are keyed strictly by `(config.seed, blockX, blockZ)` so outer ring
+ * expansion never mutates earlier plots.
  */
 export function generateBlocksAndPlots(
   config: CityConfig,
@@ -21,26 +23,23 @@ export function generateBlocksAndPlots(
   plots: PlotData[];
   parkCount: number;
 } {
-  const rng = new SeededRandom(hashString(`blocks:${config.id}:${config.seed}`));
   const blocks: CityBlock[] = [];
   const plots: PlotData[] = [];
-  const centerBlock = Math.floor(config.gridSize / 2);
-
-  // Track plot numbering per district so codes look like IND-BLR-DOWNTOWN-000014
   const districtPlotCounters = new Map<string, number>();
   let parkCount = 0;
 
   for (const origin of roadNetwork.blockOrigins) {
     const district = resolveDistrictForBlock(origin.blockX, origin.blockZ);
     const spec = DISTRICT_SPECS[district.type];
+    const blockRng = new SeededRandom(
+      hashString(`block:${config.seed}:${origin.blockX}:${origin.blockZ}`)
+    );
 
-    // Reserve the exact central block as a signature public square/park, plus seeded parks
-    const isCenterSquare =
-      origin.blockX === centerBlock && origin.blockZ === centerBlock;
+    const isCenterSquare = origin.blockX === 0 && origin.blockZ === 0;
     const isPark =
       isCenterSquare ||
-      (rng.chance(spec.parkProbability) &&
-        !(origin.blockX === 0 && origin.blockZ === 0));
+      (blockRng.chance(spec.parkProbability) &&
+        !(origin.blockX === -1 && origin.blockZ === -1));
 
     if (isPark) {
       parkCount += 1;
@@ -48,6 +47,7 @@ export function generateBlocksAndPlots(
 
     const block: CityBlock = {
       id: `block-${origin.blockX}-${origin.blockZ}`,
+      ring: origin.ring,
       blockX: origin.blockX,
       blockZ: origin.blockZ,
       x: origin.centerX,
@@ -78,14 +78,16 @@ export function generateBlocksAndPlots(
         const worldZ =
           origin.centerZ - halfSpan + config.plotSize * (pz + 0.5);
 
-        const plotCode = `${config.countryCode}-${config.code}-${spec.code}-${String(
-          nextNum
-        ).padStart(6, "0")}`;
+        const plotCode = `${config.countryCode}-R${String(origin.ring).padStart(
+          2,
+          "0"
+        )}-${spec.code}-${String(nextNum).padStart(6, "0")}`;
 
         plots.push({
           id: plotCode,
           plotCode,
           cityId: config.id,
+          ring: origin.ring,
           districtId: district.id,
           districtType: district.type,
           blockId: block.id,

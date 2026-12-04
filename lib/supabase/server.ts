@@ -1,17 +1,22 @@
 /**
  * Server-only Supabase configuration helper.
- * Never expose `SUPABASE_SERVICE_ROLE_KEY` to the browser.
+ * Supports both legacy `SUPABASE_SERVICE_ROLE_KEY` and Supabase's newer
+ * `SUPABASE_SECRET_KEY` naming. Never expose these keys to the browser.
  */
 export interface SupabaseServerConfig {
   url: string;
-  serviceRoleKey: string;
+  secretKey: string;
 }
 
 export function getSupabaseServerConfig(): SupabaseServerConfig | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceRoleKey) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const secretKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY
+  )?.trim();
+
+  if (!url || !secretKey) {
     return null;
   }
-  return { url, serviceRoleKey };
+  return { url, secretKey };
 }

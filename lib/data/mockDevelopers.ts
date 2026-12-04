@@ -1,4 +1,4 @@
-import { CITIES } from "@/constants/cities";
+import { getCityConfig } from "@/constants/cities";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
 import type { DeveloperProfile } from "@/types/developer";
 
@@ -52,10 +52,6 @@ const AVATAR_PALETTES = [
   ["#451a03", "#fb923c", "#fde047"],
 ] as const;
 
-/**
- * Creates a crisp, deterministic inline SVG data-URI avatar so mock developer
- * cards always render reliably offline without network errors.
- */
 export function createAvatarDataUri(username: string): string {
   const rng = new SeededRandom(hashString(`avatar:${username}`));
   const [bg, c1, c2] = rng.pick(AVATAR_PALETTES);
@@ -72,42 +68,37 @@ export function createAvatarDataUri(username: string): string {
 }
 
 /**
- * Generates a deterministic distribution of commit counts spanning all 5 tiers:
- * - ~25% Tier 1 (8 - 74 commits)
- * - ~28% Tier 2 (75 - 299 commits)
- * - ~25% Tier 3 (300 - 999 commits)
- * - ~14% Tier 4 (1000 - 2499 commits)
- * - ~8%  Tier 5 (2500 - 7800 commits)
+ * Generates a realistic city skyline commit distribution:
+ * - ~32% Tier 1 cottages (1 - 39 commits)
+ * - ~28% Tier 2 studios (40 - 199 commits)
+ * - ~22% Tier 3 high-rises (200 - 799 commits)
+ * - ~12% Tier 4 landmarks (800 - 1,999 commits)
+ * - ~6%  Tier 5 supertall monuments (2,000 - 6,500 commits)
  */
 function sampleCommitCount(rng: SeededRandom, index: number): number {
-  if (index === 0) return rng.int(5200, 7400);
-  if (index === 1) return rng.int(3400, 4900);
-  if (index === 2) return rng.int(2600, 3300);
+  if (index === 0) return rng.int(4800, 6500);
+  if (index === 1) return rng.int(3100, 4400);
+  if (index === 2) return rng.int(2200, 2900);
 
   const roll = rng.next();
-  if (roll < 0.25) return rng.int(8, 74);
-  if (roll < 0.53) return rng.int(75, 299);
-  if (roll < 0.78) return rng.int(300, 999);
-  if (roll < 0.92) return rng.int(1000, 2499);
-  return rng.int(2500, 6200);
+  if (roll < 0.32) return rng.int(1, 38);
+  if (roll < 0.6) return rng.int(40, 199);
+  if (roll < 0.82) return rng.int(200, 799);
+  if (roll < 0.94) return rng.int(800, 1999);
+  return rng.int(2000, 5200);
 }
 
-const developerCache = new Map<string, DeveloperProfile[]>();
+const developerCache = new Map<number, DeveloperProfile[]>();
 
-/**
- * Returns 124 deterministic sample developers for the requested city.
- * All records are explicitly tagged `dataQuality: "mock"`.
- */
 export function getMockDevelopersForCity(
-  cityId: string,
-  count = 124
+  _cityId = "global",
+  count = 140
 ): DeveloperProfile[] {
-  const cacheKey = `${cityId}:${count}`;
-  const cached = developerCache.get(cacheKey);
+  const cached = developerCache.get(count);
   if (cached) return cached;
 
-  const city = CITIES.find((c) => c.id === cityId) ?? CITIES[0];
-  const rng = new SeededRandom(hashString(`mock-devs:${city.id}:${city.seed}`));
+  const world = getCityConfig("global");
+  const rng = new SeededRandom(hashString(`mock-global-devs:${world.seed}`));
   const usedUsernames = new Set<string>();
   const developers: DeveloperProfile[] = [];
 
@@ -133,19 +124,23 @@ export function getMockDevelopersForCity(
     const publicCommits = sampleCommitCount(rng, i);
     const primaryLanguage = rng.pick(LANGUAGES);
     const topRepo = `${username}/${rng.pick(REPO_NOUNS)}`;
-    const streakDays = Math.min(365, Math.max(2, Math.floor(Math.sqrt(publicCommits) * 1.9 + rng.int(1, 14))));
+    const streakDays = Math.min(
+      365,
+      Math.max(1, Math.floor(Math.sqrt(publicCommits) * 1.6 + rng.int(1, 8)))
+    );
 
     developers.push({
-      id: `dev-${city.code.toLowerCase()}-${String(i + 1).padStart(4, "0")}`,
-      githubUserId: 10_000_000 + hashString(username) % 89_000_000,
+      id: `dev-glb-${String(i + 1).padStart(4, "0")}`,
+      githubUserId: 10_000_000 + (hashString(username) % 89_000_000),
       username,
       displayName: displayName || username,
       avatarUrl: createAvatarDataUri(username),
       profileUrl: `https://github.com/${username}`,
       bio: rng.pick(BIOS),
-      cityId: city.id,
-      cityName: city.name,
-      country: city.country,
+      location: "CommitCity Global",
+      cityId: world.id,
+      cityName: world.name,
+      country: "Global",
       year: 2026,
       publicCommits,
       dataQuality: "mock",
@@ -156,10 +151,10 @@ export function getMockDevelopersForCity(
     });
   }
 
-  developerCache.set(cacheKey, developers);
+  developerCache.set(count, developers);
   return developers;
 }
 
 export function getAllMockDevelopers(): DeveloperProfile[] {
-  return CITIES.flatMap((city) => getMockDevelopersForCity(city.id, 124));
+  return getMockDevelopersForCity("global", 140);
 }

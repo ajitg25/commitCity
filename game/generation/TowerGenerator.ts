@@ -61,8 +61,17 @@ export function generateTowers(assignments: PlotAssignment[]): TowerData[] {
     const palettePool = DISTRICT_PALETTES[plot.districtType];
     const palette = rng.pick(palettePool);
     const districtAccent = DISTRICT_SPECS[plot.districtType].accentColor;
-    const widthFactor = rng.range(0.75, 0.9);
-    const depthFactor = rng.range(0.75, 0.9);
+    // Scale building footprint subtly by tier so starter cottages look compact beside monuments
+    const tierFootprintBase =
+      tierInfo.tier === 1
+        ? 0.62
+        : tierInfo.tier === 2
+          ? 0.74
+          : tierInfo.tier >= 4
+            ? 0.88
+            : 0.82;
+    const widthFactor = rng.range(tierFootprintBase - 0.05, tierFootprintBase + 0.06);
+    const depthFactor = rng.range(tierFootprintBase - 0.05, tierFootprintBase + 0.06);
 
     return {
       id: `tower-${developer.id}`,
@@ -70,6 +79,7 @@ export function generateTowers(assignments: PlotAssignment[]): TowerData[] {
       developer,
       plotId: plot.id,
       plotCode: plot.plotCode,
+      ring: plot.ring,
       districtId: plot.districtId,
       districtType: plot.districtType,
       year: developer.year,

@@ -1,15 +1,20 @@
 import { NextResponse } from "next/server";
-import { CITIES } from "@/constants/cities";
+import { GLOBAL_CITY_CONFIG } from "@/constants/cities";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
+import { getCommitCityRepository } from "@/lib/db/repository";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const summaries = CITIES.map((city) => {
-    const world = generateCityWorld({ cityId: city.id });
-    return {
-      ...city,
-      stats: world.stats,
-    };
-  });
+  const developers = getCommitCityRepository().listAllDevelopers();
+  const world = generateCityWorld({ cityId: "global", developers });
 
-  return NextResponse.json({ cities: summaries });
+  return NextResponse.json({
+    cities: [
+      {
+        ...GLOBAL_CITY_CONFIG,
+        stats: world.stats,
+      },
+    ],
+  });
 }

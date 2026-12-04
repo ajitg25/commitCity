@@ -140,8 +140,10 @@ export function TowerInspectorPanel({
               <div className="flex items-center justify-between text-slate-300">
                 <span className="flex items-center gap-1.5 font-medium">
                   <MapPin className="h-3.5 w-3.5 text-sky-400" />
-                  {tower.developer.cityName} •{" "}
                   {DISTRICT_SPECS[tower.districtType].label}
+                </span>
+                <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">
+                  Ring {tower.ring}
                 </span>
               </div>
               <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
@@ -186,7 +188,7 @@ export function TowerInspectorPanel({
               <Link
                 href={`/developer/${encodeURIComponent(
                   tower.developer.username
-                )}?city=${encodeURIComponent(tower.developer.cityId)}`}
+                )}`}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
               >
                 <span>Open Developer Profile</span>

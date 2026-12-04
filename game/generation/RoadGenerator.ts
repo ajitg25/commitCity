@@ -5,47 +5,64 @@ import type {
   StreetlightData,
 } from "@/types/city";
 
+export interface BlockOrigin {
+  ring: number;
+  blockX: number;
+  blockZ: number;
+  centerX: number;
+  centerZ: number;
+}
+
 export interface RoadNetworkResult {
+  ringCount: number;
+  maxRing: number;
   worldSize: number;
   blockSpan: number;
   cellPitch: number;
   roads: RoadSegment[];
   intersections: IntersectionData[];
   streetlights: StreetlightData[];
-  blockOrigins: Array<{ blockX: number; blockZ: number; centerX: number; centerZ: number }>;
-  roadAxisCoords: number[];
+  blockOrigins: BlockOrigin[];
+}
+
+export function getBlockRing(blockX: number, blockZ: number): number {
+  const rx = blockX < 0 ? -blockX - 2 : blockX - 1;
+  const rz = blockZ < 0 ? -blockZ - 2 : blockZ - 1;
+  return Math.max(0, rx, rz);
 }
 
 /**
- * Computes a clean Manhattan-style city grid of blocks separated by roads and avenues.
- * Every block holds `plotsPerBlockSide x plotsPerBlockSide` plots plus sidewalk margin.
+ * Generates an origin-centered Manhattan road grid organized in concentric rings.
+ * Because block `(bx, bz)` maps to fixed world coordinates `(bx + 0.5) * cellPitch`,
+ * adding outer rings `k+1, k+2, ...` never shifts any existing block or plot.
  */
-export function generateRoadNetwork(config: CityConfig): RoadNetworkResult {
+export function generateRoadNetwork(
+  config: CityConfig,
+  ringCount = 3
+): RoadNetworkResult {
+  const safeRings = Math.max(1, ringCount);
+  const maxRing = safeRings - 1;
+  const minBlock = -(maxRing + 2);
+  const maxBlock = maxRing + 1;
+  const axisBlocks = maxBlock - minBlock + 1;
+
   const sidewalkPadding = 2.0;
   const blockSpan = config.plotSize * config.plotsPerBlockSide + sidewalkPadding * 2;
   const cellPitch = blockSpan + config.roadWidth;
-  // N blocks require N+1 perimeter & internal road lines
-  const gridCount = config.gridSize;
-  const worldSize = gridCount * blockSpan + (gridCount + 1) * config.roadWidth;
-  const startCoord = -worldSize / 2;
+  const worldSize = axisBlocks * blockSpan + (axisBlocks + 1) * config.roadWidth;
 
-  const roadAxisCoords: number[] = [];
-  for (let i = 0; i <= gridCount; i += 1) {
-    roadAxisCoords.push(startCoord + config.roadWidth / 2 + i * cellPitch);
-  }
-
+  // Road lines sit at `(k) * cellPitch` for k = minBlock .. maxBlock + 1
+  //Wait: block (bx, bz) has center (bx + 0.5) * cellPitch, so its road borders sit at bx * cellPitch and (bx + 1) * cellPitch!
   const roads: RoadSegment[] = [];
   const intersections: IntersectionData[] = [];
   const streetlights: StreetlightData[] = [];
-  const midAxis = Math.floor(gridCount / 2);
 
-  // Horizontal & vertical road segments between intersections so roads & intersections don't z-fight
-  for (let r = 0; r <= gridCount; r += 1) {
-    const zCoord = roadAxisCoords[r];
-    const isAvenue = r === midAxis || r === midAxis + 1;
+  for (let r = minBlock; r <= maxBlock + 1; r += 1) {
+    const zCoord = r * cellPitch;
+    const isAvenue = r === 0;
 
-    for (let c = 0; c < gridCount; c += 1) {
-      const segX = roadAxisCoords[c] + cellPitch / 2;
+    for (let c = minBlock; c <= maxBlock; c += 1) {
+      const segX = (c + 0.5) * cellPitch;
       roads.push({
         id: `road-h-${r}-${c}`,
         x: segX,
@@ -56,9 +73,8 @@ export function generateRoadNetwork(config: CityConfig): RoadNetworkResult {
         isAvenue,
       });
 
-      // Streetlights along alternating sides of road segments
       const lightOffset = config.roadWidth / 2 + 0.55;
-      if ((r + c) % 2 === 0) {
+      if (Math.abs(r + c) % 2 === 0) {
         streetlights.push({
           id: `light-h-${r}-${c}-a`,
           x: segX - blockSpan * 0.25,
@@ -75,12 +91,12 @@ export function generateRoadNetwork(config: CityConfig): RoadNetworkResult {
     }
   }
 
-  for (let c = 0; c <= gridCount; c += 1) {
-    const xCoord = roadAxisCoords[c];
-    const isAvenue = c === midAxis || c === midAxis + 1;
+  for (let c = minBlock; c <= maxBlock + 1; c += 1) {
+    const xCoord = c * cellPitch;
+    const isAvenue = c === 0;
 
-    for (let r = 0; r < gridCount; r += 1) {
-      const segZ = roadAxisCoords[r] + cellPitch / 2;
+    for (let r = minBlock; r <= maxBlock; r += 1) {
+      const segZ = (r + 0.5) * cellPitch;
       roads.push({
         id: `road-v-${c}-${r}`,
         x: xCoord,
@@ -92,7 +108,7 @@ export function generateRoadNetwork(config: CityConfig): RoadNetworkResult {
       });
 
       const lightOffset = config.roadWidth / 2 + 0.55;
-      if ((c + r) % 2 === 1) {
+      if (Math.abs(c + r) % 2 === 1) {
         streetlights.push({
           id: `light-v-${c}-${r}-a`,
           x: xCoord - lightOffset,
@@ -109,31 +125,42 @@ export function generateRoadNetwork(config: CityConfig): RoadNetworkResult {
     }
   }
 
-  for (let r = 0; r <= gridCount; r += 1) {
-    for (let c = 0; c <= gridCount; c += 1) {
+  for (let r = minBlock; r <= maxBlock + 1; r += 1) {
+    for (let c = minBlock; c <= maxBlock + 1; c += 1) {
       intersections.push({
         id: `int-${r}-${c}`,
-        x: roadAxisCoords[c],
-        z: roadAxisCoords[r],
+        x: c * cellPitch,
+        z: r * cellPitch,
         size: config.roadWidth,
-        hasCrosswalk: r > 0 && r < gridCount && c > 0 && c < gridCount,
+        hasCrosswalk:
+          r > minBlock && r <= maxBlock && c > minBlock && c <= maxBlock,
       });
     }
   }
 
-  const blockOrigins: RoadNetworkResult["blockOrigins"] = [];
-  for (let bz = 0; bz < gridCount; bz += 1) {
-    for (let bx = 0; bx < gridCount; bx += 1) {
+  const blockOrigins: BlockOrigin[] = [];
+  for (let bz = minBlock; bz <= maxBlock; bz += 1) {
+    for (let bx = minBlock; bx <= maxBlock; bx += 1) {
       blockOrigins.push({
+        ring: getBlockRing(bx, bz),
         blockX: bx,
         blockZ: bz,
-        centerX: roadAxisCoords[bx] + cellPitch / 2,
-        centerZ: roadAxisCoords[bz] + cellPitch / 2,
+        centerX: (bx + 0.5) * cellPitch,
+        centerZ: (bz + 0.5) * cellPitch,
       });
     }
   }
 
+  // Order blocks deterministically from Ring 0 outward so inner ring indices stay stable
+  blockOrigins.sort((a, b) => {
+    if (a.ring !== b.ring) return a.ring - b.ring;
+    if (a.blockZ !== b.blockZ) return a.blockZ - b.blockZ;
+    return a.blockX - b.blockX;
+  });
+
   return {
+    ringCount: safeRings,
+    maxRing,
     worldSize,
     blockSpan,
     cellPitch,
@@ -141,6 +168,5 @@ export function generateRoadNetwork(config: CityConfig): RoadNetworkResult {
     intersections,
     streetlights,
     blockOrigins,
-    roadAxisCoords,
   };
 }

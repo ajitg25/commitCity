@@ -1,19 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getCityConfig } from "@/constants/cities";
-import { getAllMockDevelopers } from "@/lib/data/mockDevelopers";
+import { generateCityWorld } from "@/game/generation/CityGenerator";
+import { getCommitCityRepository } from "@/lib/db/repository";
 import { lookupPublicGitHubDeveloper } from "@/lib/github/service";
 import { checkRateLimit } from "@/lib/validation/rateLimit";
 
+export const dynamic = "force-dynamic";
+
 const searchSchema = z.object({
   username: z.string().trim().min(1).max(40),
-  city: z.string().trim().min(1).max(64).default("bengaluru"),
+  refresh: z.string().optional(),
 });
+
+const SYNC_TTL_MS = 1000 * 60 * 15;
 
 export async function GET(request: NextRequest) {
   const clientIp =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  const rate = checkRateLimit(`gh-search:${clientIp}`, 25, 60_000);
+  const rate = checkRateLimit(`gh-search:${clientIp}`, 30, 60_000);
 
   if (!rate.allowed) {
     return NextResponse.json(
@@ -24,7 +28,7 @@ export async function GET(request: NextRequest) {
 
   const parsed = searchSchema.safeParse({
     username: request.nextUrl.searchParams.get("username") ?? "",
-    city: request.nextUrl.searchParams.get("city") ?? "bengaluru",
+    refresh: request.nextUrl.searchParams.get("refresh") ?? undefined,
   });
 
   if (!parsed.success) {
@@ -35,25 +39,40 @@ export async function GET(request: NextRequest) {
   }
 
   const cleaned = parsed.data.username.replace(/^@/, "");
-  const city = getCityConfig(parsed.data.city);
+  const forceRefresh = parsed.data.refresh === "1";
+  const repo = getCommitCityRepository();
+  const existing = repo.getDeveloperByUsername(cleaned);
 
-  // Check mock dataset first if exact match exists in that city
-  const existing = getAllMockDevelopers().find(
-    (d) =>
-      d.username.toLowerCase() === cleaned.toLowerCase() &&
-      d.cityId === city.id
-  );
-  if (existing) {
-    return NextResponse.json({ developer: existing });
+  // Return stored resident or fresh-enough synced GitHub profile without re-hitting GitHub
+  if (existing && !forceRefresh) {
+    const ageMs = Date.now() - Date.parse(existing.lastSyncedAt);
+    if (existing.dataQuality === "mock" || ageMs < SYNC_TTL_MS) {
+      const world = generateCityWorld({
+        cityId: "global",
+        developers: repo.listAllDevelopers(),
+      });
+      const tower = world.towers.find(
+        (t) => t.developer.username.toLowerCase() === existing.username.toLowerCase()
+      );
+      return NextResponse.json({ developer: existing, tower, persisted: true });
+    }
   }
 
-  const result = await lookupPublicGitHubDeveloper(cleaned, city.id);
+  const result = await lookupPublicGitHubDeveloper(cleaned, "global");
   if (!result.developer) {
+    if (existing) {
+      return NextResponse.json({ developer: existing, persisted: true });
+    }
     return NextResponse.json(
       { error: result.error ?? "Developer not found" },
       { status: 404 }
     );
   }
 
-  return NextResponse.json({ developer: result.developer });
+  const saved = await repo.upsertDeveloperAndAssignTower(result.developer);
+  return NextResponse.json({
+    developer: saved.developer,
+    tower: saved.tower,
+    persisted: true,
+  });
 }

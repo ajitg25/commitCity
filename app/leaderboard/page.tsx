@@ -1,41 +1,24 @@
 import Link from "next/link";
-import { Building2, Compass, Globe2, Trophy } from "lucide-react";
+import { Building2, Compass, Globe2, Layers, Trophy } from "lucide-react";
 import { Navbar } from "@/components/navigation/Navbar";
-import { CITIES } from "@/constants/cities";
+import { DISTRICT_SPECS } from "@/constants/districts";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
-import type { TowerData } from "@/types/developer";
+import { getCommitCityRepository } from "@/lib/db/repository";
 
-interface LeaderboardPageProps {
-  searchParams: Promise<{ city?: string }>;
-}
+export const dynamic = "force-dynamic";
 
-export default async function LeaderboardPage({
-  searchParams,
-}: LeaderboardPageProps) {
-  const params = await searchParams;
-  const selectedCity = params.city ?? "all";
+export default async function LeaderboardPage() {
+  const developers = getCommitCityRepository().listAllDevelopers();
+  const world = generateCityWorld({ cityId: "global", developers });
 
-  const worlds = CITIES.map((city) => generateCityWorld({ cityId: city.id }));
-  const allTowers: TowerData[] = worlds.flatMap((w) => w.towers);
-
-  const filteredTowers = (
-    selectedCity === "all"
-      ? allTowers
-      : allTowers.filter((t) => t.developer.cityId === selectedCity)
-  )
+  const rankedTowers = world.towers
     .slice()
     .sort((a, b) => b.developer.publicCommits - a.developer.publicCommits)
-    .slice(0, 50);
+    .slice(0, 75);
 
-  const cityRankings = worlds
-    .map((w) => ({
-      city: w.config,
-      towers: w.stats.towerCount,
-      commits: w.stats.totalCommits,
-      tallest: Math.max(...w.towers.map((t) => t.virtualHeight)),
-    }))
-    .sort((a, b) => b.commits - a.commits);
+  const realCount = developers.filter((d) => d.dataQuality !== "mock").length;
+  const tallestHeight = rankedTowers[0]?.virtualHeight ?? 0;
 
   return (
     <div className="min-h-screen bg-[#070d1a] text-slate-100">
@@ -46,69 +29,67 @@ export default async function LeaderboardPage({
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
               <Trophy className="h-3.5 w-3.5" />
-              <span>2026 CommitCity Rankings</span>
+              <span>2026 Global CommitCity Rankings</span>
             </div>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white">
-              Tallest Towers & Top Cities
+              Global Skyline Leaderboard
             </h1>
             <p className="mt-1 text-sm text-slate-400">
-              Ranked by 2026 public commit volume and logarithmic virtual tower
-              height (sample city dataset).
+              Every searched GitHub developer and starter resident persisted in
+              one expanding global 3D metropolis.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            <Link
-              href="/leaderboard"
-              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                selectedCity === "all"
-                  ? "bg-sky-500 text-slate-950"
-                  : "bg-slate-900 text-slate-300 hover:bg-slate-800"
-              }`}
-            >
-              All Cities
-            </Link>
-            {CITIES.map((city) => (
-              <Link
-                key={city.id}
-                href={`/leaderboard?city=${city.id}`}
-                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                  selectedCity === city.id
-                    ? "bg-sky-500 text-slate-950"
-                    : "bg-slate-900 text-slate-300 hover:bg-slate-800"
-                }`}
-              >
-                {city.name}
-              </Link>
-            ))}
-          </div>
+          <Link
+            href="/world"
+            className="inline-flex items-center gap-2 self-start rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-amber-300"
+          >
+            <Compass className="h-4 w-4" />
+            <span>Explore Global World</span>
+          </Link>
         </div>
 
-        {/* City Cards */}
+        {/* Summary Cards */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {cityRankings.map((entry, idx) => (
-            <Link
-              key={entry.city.id}
-              href={`/world?city=${entry.city.id}`}
-              className="group rounded-2xl border border-slate-400/15 bg-[#0b1428] p-4 transition hover:border-sky-400/40 hover:bg-[#0e1a33]"
-            >
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-300">
-                  <Globe2 className="h-3.5 w-3.5" />
-                  #{idx + 1} {entry.city.countryCode}
-                </span>
-                <span className="font-mono text-xs text-amber-300">
-                  Max {entry.tallest.toFixed(1)}m
-                </span>
-              </div>
-              <h2 className="mt-2 text-lg font-bold text-white group-hover:text-sky-300">
-                {entry.city.name}
-              </h2>
-              <p className="mt-1 font-mono text-xs text-slate-400">
-                {entry.commits.toLocaleString()} commits • {entry.towers} towers
-              </p>
-            </Link>
-          ))}
+          <div className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-4">
+            <span className="flex items-center gap-1.5 text-xs text-slate-400">
+              <Globe2 className="h-3.5 w-3.5 text-sky-400" />
+              Total Persisted Towers
+            </span>
+            <p className="mt-2 font-mono text-2xl font-extrabold text-white">
+              {world.stats.towerCount.toLocaleString()}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-4">
+            <span className="flex items-center gap-1.5 text-xs text-slate-400">
+              <Building2 className="h-3.5 w-3.5 text-emerald-400" />
+              Verified / Synced GitHub Users
+            </span>
+            <p className="mt-2 font-mono text-2xl font-extrabold text-emerald-300">
+              {realCount.toLocaleString()}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-4">
+            <span className="flex items-center gap-1.5 text-xs text-slate-400">
+              <Layers className="h-3.5 w-3.5 text-amber-400" />
+              Active City Rings
+            </span>
+            <p className="mt-2 font-mono text-2xl font-extrabold text-amber-300">
+              {world.stats.ringCount} ({world.stats.totalPlots} plots)
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-4">
+            <span className="flex items-center gap-1.5 text-xs text-slate-400">
+              <Trophy className="h-3.5 w-3.5 text-purple-400" />
+              Tallest Monument
+            </span>
+            <p className="mt-2 font-mono text-2xl font-extrabold text-purple-300">
+              {tallestHeight.toFixed(1)}m
+            </p>
+          </div>
         </section>
 
         {/* Developer Tower Table */}
@@ -119,7 +100,7 @@ export default async function LeaderboardPage({
                 <tr>
                   <th className="px-4 py-3.5">Rank</th>
                   <th className="px-4 py-3.5">Developer</th>
-                  <th className="px-4 py-3.5">City & Plot</th>
+                  <th className="px-4 py-3.5">District & Plot</th>
                   <th className="px-4 py-3.5">Tier</th>
                   <th className="px-4 py-3.5 text-right">2026 Commits</th>
                   <th className="px-4 py-3.5 text-right">Height</th>
@@ -127,7 +108,7 @@ export default async function LeaderboardPage({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-400/10">
-                {filteredTowers.map((tower, idx) => {
+                {rankedTowers.map((tower, idx) => {
                   const tier = getBuildingTier(tower.developer.publicCommits);
                   return (
                     <tr
@@ -141,7 +122,7 @@ export default async function LeaderboardPage({
                         <Link
                           href={`/developer/${encodeURIComponent(
                             tower.developer.username
-                          )}?city=${encodeURIComponent(tower.developer.cityId)}`}
+                          )}`}
                           className="flex items-center gap-3 hover:text-sky-300"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -151,18 +132,25 @@ export default async function LeaderboardPage({
                             className="h-9 w-9 rounded-xl border border-white/10 bg-slate-900"
                           />
                           <div>
-                            <p className="font-semibold text-white">
-                              {tower.developer.displayName}
-                            </p>
+                            <div className="flex items-center gap-1.5">
+                              <p className="font-semibold text-white">
+                                {tower.developer.displayName}
+                              </p>
+                              {tower.developer.dataQuality !== "mock" && (
+                                <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">
+                                  {tower.developer.dataQuality}
+                                </span>
+                              )}
+                            </div>
                             <p className="font-mono text-xs text-sky-300">
-                              @{tower.developer.username}
+                              @{tower.developer.username} • {tower.developer.primaryLanguage}
                             </p>
                           </div>
                         </Link>
                       </td>
                       <td className="px-4 py-3">
                         <p className="text-xs font-medium text-slate-200">
-                          {tower.developer.cityName}
+                          {DISTRICT_SPECS[tower.districtType].label} (Ring {tower.ring})
                         </p>
                         <p className="font-mono text-[11px] text-slate-400">
                           {tower.plotCode}
@@ -185,9 +173,7 @@ export default async function LeaderboardPage({
                       </td>
                       <td className="px-4 py-3 text-right">
                         <Link
-                          href={`/world?city=${encodeURIComponent(
-                            tower.developer.cityId
-                          )}&focus=${encodeURIComponent(
+                          href={`/world?focus=${encodeURIComponent(
                             tower.developer.username
                           )}`}
                           className="inline-flex items-center gap-1 rounded-lg bg-sky-500/15 px-2.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/25"

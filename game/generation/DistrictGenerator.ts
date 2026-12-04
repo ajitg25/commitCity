@@ -3,9 +3,8 @@ import { SeededRandom, hashString } from "@/game/core/SeededRandom";
 import type { CityConfig, DistrictData, DistrictType } from "@/types/city";
 
 /**
- * Generates deterministic districts across the city footprint.
- * Uses a seeded quadrant assignment with shuffled district types so each city
- * has its own spatial character while remaining 100% deterministic.
+ * Generates four stable quadrant-based districts anchored around `(0, 0)`
+ * so outer expansion rings inherit the exact same district sectors.
  */
 export function generateDistricts(
   config: CityConfig,
@@ -23,30 +22,22 @@ export function generateDistricts(
   ]);
 
   const half = worldSize / 2;
-  // Slightly offset the district split lines deterministically for organic city sectors
-  const splitBlockX = Math.floor(config.gridSize / 2) + rng.int(-1, 1);
-  const splitBlockZ = Math.floor(config.gridSize / 2) + rng.int(-1, 1);
-
   const quadrantDefs = [
     {
-      index: 0,
       bounds: { minX: -half, maxX: 0, minZ: -half, maxZ: 0 },
-      center: { x: -half * 0.5, z: -half * 0.5 },
+      center: { x: -half * 0.45, z: -half * 0.45 },
     },
     {
-      index: 1,
       bounds: { minX: 0, maxX: half, minZ: -half, maxZ: 0 },
-      center: { x: half * 0.5, z: -half * 0.5 },
+      center: { x: half * 0.45, z: -half * 0.45 },
     },
     {
-      index: 2,
       bounds: { minX: -half, maxX: 0, minZ: 0, maxZ: half },
-      center: { x: -half * 0.5, z: half * 0.5 },
+      center: { x: -half * 0.45, z: half * 0.45 },
     },
     {
-      index: 3,
       bounds: { minX: 0, maxX: half, minZ: 0, maxZ: half },
-      center: { x: half * 0.5, z: half * 0.5 },
+      center: { x: half * 0.45, z: half * 0.45 },
     },
   ];
 
@@ -68,8 +59,8 @@ export function generateDistricts(
   });
 
   const resolveDistrictForBlock = (blockX: number, blockZ: number): DistrictData => {
-    const east = blockX >= splitBlockX;
-    const south = blockZ >= splitBlockZ;
+    const east = blockX >= 0;
+    const south = blockZ >= 0;
     const quadrantIndex = (south ? 2 : 0) + (east ? 1 : 0);
     return districts[quadrantIndex];
   };

@@ -11,38 +11,38 @@ export interface TierDefinition {
 export const BUILDING_TIERS: readonly TierDefinition[] = [
   {
     tier: 1,
-    name: "Residential Loft",
+    name: "Starter Cottage",
     minCommits: 0,
     badgeColor: "#60a5fa",
-    description: "Cozy starter block for emerging contributors.",
+    description: "Cozy 1–3 story workshop for emerging contributors.",
   },
   {
     tier: 2,
     name: "Modern Studio",
-    minCommits: 75,
+    minCommits: 40,
     badgeColor: "#34d399",
-    description: "Active builder workspace with stepped terraces.",
+    description: "Mid-rise builder studio with stepped upper terraces.",
   },
   {
     tier: 3,
     name: "Tech Skyscraper",
-    minCommits: 300,
+    minCommits: 200,
     badgeColor: "#fbbf24",
     description: "High-output glass and steel developer high-rise.",
   },
   {
     tier: 4,
     name: "Elite Landmark",
-    minCommits: 1000,
+    minCommits: 800,
     badgeColor: "#f97316",
     description: "Tapered landmark tower with illuminated crown.",
   },
   {
     tier: 5,
     name: "Skyline Monument",
-    minCommits: 2500,
+    minCommits: 2000,
     badgeColor: "#a855f7",
-    description: "Signature spire reserved for prolific 2026 committers.",
+    description: "Soaring signature spire for prolific 2026 committers.",
   },
 ] as const;
 

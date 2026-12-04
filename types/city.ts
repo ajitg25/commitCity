@@ -61,6 +61,7 @@ export interface IntersectionData {
 
 export interface CityBlock {
   id: string;
+  ring: number;
   blockX: number;
   blockZ: number;
   x: number;
@@ -77,6 +78,7 @@ export interface PlotData {
   id: string;
   plotCode: string;
   cityId: string;
+  ring: number;
   districtId: string;
   districtType: DistrictType;
   blockId: string;

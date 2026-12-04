@@ -42,6 +42,7 @@ export interface CityWorldData {
     occupiedPlots: number;
     parkCount: number;
     towerCount: number;
+    ringCount: number;
     totalCommits: number;
   };
 }

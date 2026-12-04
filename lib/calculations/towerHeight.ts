@@ -6,10 +6,10 @@ export interface TowerHeightConfig {
 }
 
 export const DEFAULT_TOWER_HEIGHT_CONFIG: TowerHeightConfig = {
-  baseHeight: 20,
-  logScale: 12,
-  // Converts logical meters (20m - 72m) into dramatic 3D skyline units
-  sceneScale: 0.85,
+  baseHeight: 6,
+  logScale: 18,
+  // Maps ~6m starter cottages (0 commits) up to ~74m+ supertall towers (5,000+ commits)
+  sceneScale: 0.92,
   minCommits: 0,
 };
 
@@ -27,7 +27,7 @@ export function calculateVirtualTowerHeight(
 }
 
 /**
- * Converts virtual height into 3D scene world units while preserving visual hierarchy.
+ * Converts virtual height into 3D scene world units with clear small-to-big skyline contrast.
  */
 export function calculateSceneTowerHeight(
   commits: number,

@@ -13,15 +13,15 @@ export interface GitHubLookupResult {
 
 export async function lookupPublicGitHubDeveloper(
   rawUsername: string,
-  cityId = "bengaluru"
+  _cityId = "global"
 ): Promise<GitHubLookupResult> {
   const username = rawUsername.trim().replace(/^@/, "");
   if (!/^[a-zA-Z0-9-]{1,39}$/.test(username)) {
     return { developer: null, error: "Invalid GitHub username format." };
   }
 
-  const city = getCityConfig(cityId);
-  const cacheKey = `${username.toLowerCase()}:${city.id}`;
+  const city = getCityConfig("global");
+  const cacheKey = `${username.toLowerCase()}:global`;
   const cached = profileCache.get(cacheKey);
   if (cached) {
     return { developer: cached };
@@ -43,6 +43,7 @@ export async function lookupPublicGitHubDeveloper(
 
   const user = userRes.data;
   const summary = await collectPublicCommitsForYear(user);
+  const userLocation = user.location?.trim() || "Earth";
 
   const developer: DeveloperProfile = {
     id: `gh-${user.id}`,
@@ -52,9 +53,10 @@ export async function lookupPublicGitHubDeveloper(
     avatarUrl: user.avatar_url,
     profileUrl: user.html_url,
     bio: user.bio?.trim() || summary.note,
+    location: userLocation,
     cityId: city.id,
-    cityName: city.name,
-    country: city.country,
+    cityName: userLocation,
+    country: userLocation.split(",").pop()?.trim() || "Earth",
     year: 2026,
     publicCommits: summary.publicCommits,
     dataQuality: summary.dataQuality,

@@ -254,11 +254,11 @@ export class TowerRenderer {
     const dummy = this.dummy;
 
     const getBodyAndUpper = (tower: TowerData) => {
-      const h = Math.max(2.5, tower.sceneHeight * growth);
-      const podiumH = Math.min(3.4, Math.max(1.4, h * 0.13));
-      const bodyRatio = tower.tier === 1 ? 0.72 : tower.tier === 2 ? 0.54 : 0.56;
-      const bodyH = Math.max(1.6, (h - podiumH) * bodyRatio);
-      const upperH = Math.max(1.1, h - podiumH - bodyH);
+      const h = Math.max(2.2, tower.sceneHeight * growth);
+      const podiumH = Math.min(3.4, Math.max(0.65, h * 0.13));
+      const bodyRatio = tower.tier === 1 ? 0.72 : tower.tier === 2 ? 0.56 : 0.56;
+      const bodyH = Math.max(0.9, (h - podiumH) * bodyRatio);
+      const upperH = Math.max(0.55, h - podiumH - bodyH);
       return { h, podiumH, bodyH, upperH };
     };
 

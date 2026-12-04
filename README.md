@@ -2,21 +2,23 @@
 
 > **Your year in code. Your place in the city.**
 
-CommitCity is an interactive 3D developer city-building world powered by Three.js and Next.js. Every developer has a persistent plot inside a procedurally generated metropolis where their building's height and architectural tier reflect their 2026 public GitHub commits.
+CommitCity is a unified, expanding global 3D developer metropolis powered by Three.js and Next.js. Every developer claims a persistent plot in one shared procedural world where their building's height and architectural tier scale with their 2026 public GitHub commits.
 
 ---
 
 ## Architecture Overview
 
-CommitCity separates the **Three.js 3D game engine** (`game/`) from the **Next.js React UI & HUD** (`app/`, `components/`):
-
-- **`game/core/`**: `Game.ts` (main loop & lifecycle), `SceneManager.ts`, `CameraManager.ts` (OrbitControls, smooth fly-to transitions, WASD/Arrow panning), `ResourceManager.ts` (GPU disposal), `SeededRandom.ts` (Mulberry32 + FNV-1a).
-- **`game/generation/`**: Deterministic 10-step city builder (`CityGenerator.ts`, `DistrictGenerator.ts`, `RoadGenerator.ts`, `PlotGenerator.ts`, `BuildingGenerator.ts`, `TowerGenerator.ts`, `TreeGenerator.ts`).
-- **`game/systems/`**: `PlotAllocationSystem.ts` (persistent plot assignment independent of commit rank), `InteractionSystem.ts` (instanced raycasting with drag vs click guard), `LightingSystem.ts` (day/sunset/night/auto cycle + night window & streetlight glow).
-- **`game/rendering/`**: High-performance `InstancedMesh` batching (`TowerRenderer.ts`, `InstancedBuildings.ts`, `InstancedTrees.ts`, `Materials.ts` with procedural CanvasTexture window maps).
-- **`game/entities/`**: Lightweight instanced `Vehicle.ts` and `Pedestrian.ts` simulation along city roads and blocks.
-- **`lib/`**: Logarithmic height formula (`H = 20 + 12 * log10(commits + 1)`), 5-tier building classification, deterministic sample dataset, server-side GitHub REST/GraphQL lookup, memory cache, and rate limiting.
-- **`supabase/migrations/`**: PostgreSQL + PostGIS schema for persistent developers, cities, districts, plots, towers, yearly stats, and sync jobs.
+- **Unified Global World & Outward Ring Expansion (`game/generation/`)**:
+  - Organizes city blocks around `(0, 0)` in concentric rings (`Ring 0`, `Ring 1`, `Ring 2`, ...) via [RoadGenerator.ts](file:///Users/ajit/Documents/Github/commitCity/game/generation/RoadGenerator.ts) and [CityGenerator.ts](file:///Users/ajit/Documents/Github/commitCity/game/generation/CityGenerator.ts).
+  - As more developers join, new perimeter rings generate automatically while inner-ring plots remain invariant.
+- **Small-to-Big Commit Skyline (`lib/calculations/`)**:
+  - Uses `H = 6 + 18 * log10(commits + 1)` so low-commit contributors appear as cozy 1–3 story workshops alongside towering Tier 5 supertall monuments.
+- **Database Persistence (`lib/db/`)**:
+  - Persists `developers`, `plots`, `towers`, `yearly_stats`, and `sync_jobs` in local SQLite (`node:sqlite` at `.data/commitcity.db`) out of the box, with automatic Supabase PostgreSQL mirroring when `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are configured.
+- **3D Engine & Flight Modes (`game/core/`, `game/rendering/`, `game/world/`)**:
+  - InstancedMesh rendering, gradient sky dome, surrounding coastal bay, drifting clouds, vehicles with headlights, pedestrians, Day/Dusk/Night/Cycle lighting, and **Orbit**, **Free-Flight Drone (`F`)**, and **Autopilot Skyline Tour (`T`)** camera modes.
+- **Server-Side GitHub Integration (`lib/github/`)**:
+  - Uses `GITHUB_TOKEN` (GraphQL `contributionsCollection`) for `verified` 2026 public commit counts, with public contribution calendar and Commit Search fallbacks when unauthenticated.
 
 ---
 
@@ -26,11 +28,9 @@ CommitCity separates the **Three.js 3D game engine** (`game/`) from the **Next.j
    ```bash
    npm install
    ```
-2. (Optional) Configure server environment variables in `.env.local` for live GitHub GraphQL contribution verification and Supabase persistence:
+2. Add `.env` (gitignored) with your server-side GitHub token:
    ```env
-   GITHUB_TOKEN=ghp_your_server_token
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-   SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+   GITHUB_TOKEN=your_github_token
    ```
 3. Run development server:
    ```bash
@@ -45,4 +45,4 @@ CommitCity separates the **Three.js 3D game engine** (`game/`) from the **Next.j
 - `npm run dev` — Start Next.js development server
 - `npm run build` — Production build
 - `npm run typecheck` — Run TypeScript compiler check
-- `npm test` — Run Vitest unit & engine tests
+- `npm test` — Run Vitest unit & persistence tests

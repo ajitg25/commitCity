@@ -18,9 +18,11 @@ export interface DeveloperProfile {
   avatarUrl: string;
   profileUrl: string;
   bio: string;
+  location: string;
   cityId: string;
   cityName: string;
   country: string;
+  assignedPlotCode?: string;
   year: number;
   publicCommits: number;
   dataQuality: DataQuality;
@@ -38,6 +40,7 @@ export interface TowerData {
   developer: DeveloperProfile;
   plotId: string;
   plotCode: string;
+  ring: number;
   districtId: string;
   districtType: DistrictType;
   year: number;

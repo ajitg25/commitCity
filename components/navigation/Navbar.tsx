@@ -58,11 +58,11 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
           })}
 
           <Link
-            href="/world?city=bengaluru"
+            href="/world"
             className="ml-1 hidden items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-1.5 text-sm font-semibold text-slate-950 shadow-md shadow-amber-500/20 transition hover:bg-amber-300 sm:flex"
           >
             <Globe2 className="h-4 w-4" />
-            <span>Enter City</span>
+            <span>Enter World</span>
           </Link>
         </nav>
       </div>

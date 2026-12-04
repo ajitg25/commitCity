@@ -1,20 +1,22 @@
 import { WorldExplorer } from "@/components/world/WorldExplorer";
-import { getCityConfig } from "@/constants/cities";
+import { getCommitCityRepository } from "@/lib/db/repository";
 import type { CameraMode } from "@/types/game";
 
+export const dynamic = "force-dynamic";
+
 interface WorldPageProps {
-  searchParams: Promise<{ city?: string; focus?: string; mode?: string }>;
+  searchParams: Promise<{ focus?: string; mode?: string }>;
 }
 
 export default async function WorldPage({ searchParams }: WorldPageProps) {
   const params = await searchParams;
-  const city = getCityConfig(params.city ?? "bengaluru");
+  const developers = getCommitCityRepository().listAllDevelopers();
   const mode: CameraMode =
     params.mode === "fly" || params.mode === "tour" ? params.mode : "orbit";
 
   return (
     <WorldExplorer
-      initialCityId={city.id}
+      initialDevelopers={developers}
       initialFocusUsername={params.focus}
       initialCameraMode={mode}
     />

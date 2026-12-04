@@ -5,37 +5,24 @@
 - [x] Configure modular directory structure (`app/`, `components/`, `game/`, `lib/`, `types/`, `constants/`, `config/`, `supabase/`, `tests/`)
 - [x] Set up dark-navy HUD design system and navigation bar
 
-## Phase 2: Procedural City Engine
+## Phase 2 & 3: Global Procedural Ring Engine & Small-to-Big Towers
 - [x] Deterministic PRNG (`SeededRandom`)
-- [x] Ground plane & city road grid (`RoadGenerator`)
-- [x] Four district sectors (`downtown`, `innovation`, `residential`, `skyline`)
-- [x] City blocks, parks, central public square & fountain (`PlotGenerator`)
-- [x] 180+ generated plots per city (`gridSize = 8`, `2x2` plots per block minus parks)
-- [x] Procedural trees & background filler buildings (`TreeGenerator`, `BuildingGenerator`)
+- [x] Origin-centered concentric ring grid (`RoadGenerator`, `PlotGenerator`, `CityGenerator`) that expands indefinitely without moving existing plots
+- [x] Four district sectors (`downtown`, `innovation`, `residential`, `skyline`), parks, central civic plaza, and trees
+- [x] Small-to-big logarithmic height curve `H = 6 + 18 * log10(commits + 1)` with 5 architectural tiers and compact-to-monument footprints
+- [x] Batched `InstancedMesh` rendering (`TowerRenderer`, `InstancedBuildings`, `InstancedTrees`)
 
-## Phase 3: Tower Engine
-- [x] Configurable logarithmic height formula `H = 20 + 12 * log10(commits + 1)`
-- [x] Five architectural building tiers + deterministic style variants (`TowerGenerator`)
-- [x] Persistent deterministic plot allocation independent of commit rank (`PlotAllocationSystem`)
-- [x] Batched `InstancedMesh` rendering (`TowerRenderer`)
-- [x] 124+ sample developer towers per city with varied commit counts
-- [x] Hover tooltip & click-to-inspect developer panel
+## Phase 4: Game Experience & Flight Modes
+- [x] Multi-mode camera controller: Orbit, Free-Flight Drone (`F`), and Autopilot Skyline Tour (`T`)
+- [x] Curved Fly-To transitions from search and leaderboard
+- [x] Atmospheric sky dome, coastal ocean & hills, clouds, Day/Dusk/Night/Cycle lighting, vehicles with headlights, pedestrians, 3D landmark labels, and City Radar Minimap
 
-## Phase 4: Game Experience
-- [x] Smooth `OrbitControls` with zoom, pan, keyboard WASD/Arrows, and fly-to transitions
-- [x] Day / Dusk / Night / Auto-Cycle lighting with glowing windows and streetlights
-- [x] Instanced vehicles and pedestrians moving through the city
-- [x] Construction rise-in animation on city load
-
-## Phase 5 & 6: Backend & GitHub Integration
+## Phase 5 & 6: Database Persistence & GitHub Integration
 - [x] PostgreSQL + PostGIS migration schema (`supabase/migrations/001_initial_schema.sql`)
-- [x] Next.js API routes (`/api/cities`, `/api/world`, `/api/developers`, `/api/developers/[username]`, `/api/leaderboard`, `/api/github/search`)
-- [x] Server-side GitHub public profile & 2026 commit collection with transparent `verified` / `estimated` / `mock` data quality tagging
-- [x] Input validation (Zod), TTL caching, and rate limiting
+- [x] Persistent SQL repository (`lib/db/sqliteStore.ts`, `lib/db/repository.ts`, `lib/db/supabaseMirror.ts`) storing `developers`, `plots`, `towers`, `yearly_stats`, and `sync_jobs`
+- [x] Server-side GitHub GraphQL (`GITHUB_TOKEN`) + public contribution calendar + Commit Search integration
+- [x] Input validation (Zod), caching, and rate limiting
 
 ## Phase 7: Pages & Verification
-- [x] Home landing page with live 3D city preview (`/`)
-- [x] Fullscreen World Explorer (`/world`)
-- [x] Developer Profile page (`/developer/[username]`)
-- [x] Global & City Leaderboard (`/leaderboard`)
-- [x] Automated unit tests (`tests/towerCalculations.test.ts`, `tests/cityEngine.test.ts`)
+- [x] Unified Global World UI (`/`, `/world`, `/developer/[username]`, `/leaderboard`)
+- [x] Automated unit & persistence tests (`tests/`)
