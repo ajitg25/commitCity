@@ -1,0 +1,250 @@
+import * as THREE from "three";
+import { GAME_CONFIG } from "@/config/game";
+import { CameraManager } from "@/game/core/CameraManager";
+import { SceneManager } from "@/game/core/SceneManager";
+import { InteractionSystem } from "@/game/systems/InteractionSystem";
+import { LightingSystem } from "@/game/systems/LightingSystem";
+import { World } from "@/game/world/World";
+import type { TowerData } from "@/types/developer";
+import type {
+  CameraMode,
+  CameraTelemetry,
+  CityWorldData,
+  HoveredTowerInfo,
+  TimeOfDayMode,
+} from "@/types/game";
+
+export interface GameCallbacks {
+  onTowerSelect?: (tower: TowerData | null) => void;
+  onTowerHover?: (info: HoveredTowerInfo | null) => void;
+  onTimeOfDayChange?: (timeOfDay: number) => void;
+  onCameraModeChange?: (mode: CameraMode) => void;
+  onTelemetry?: (telemetry: CameraTelemetry) => void;
+}
+
+const TIME_MODE_VALUES: Record<Exclude<TimeOfDayMode, "cycle">, number> = {
+  day: 0.46,
+  sunset: 0.74,
+  night: 0.96,
+};
+
+/**
+ * Main CommitCity 3D game engine coordinator.
+ * Completely independent of React rendering; mounts into a DOM element and
+ * communicates with UI HUD layers via clean callbacks.
+ */
+export class Game {
+  private container: HTMLElement;
+  private sceneManager: SceneManager;
+  private cameraManager: CameraManager;
+  private lightingSystem: LightingSystem;
+  private interactionSystem: InteractionSystem;
+  private activeWorld: World | null = null;
+  private callbacks: GameCallbacks;
+
+  private rafId: number | null = null;
+  private clock = new THREE.Clock();
+  private resizeObserver: ResizeObserver;
+  private telemetryAccumulator = 0;
+
+  private timeMode: TimeOfDayMode = GAME_CONFIG.initialTimeMode;
+  private timeOfDay: number = GAME_CONFIG.initialTimeOfDay;
+  private disposed = false;
+
+  constructor(
+    container: HTMLElement,
+    initialWorld: CityWorldData,
+    callbacks: GameCallbacks = {}
+  ) {
+    this.container = container;
+    this.callbacks = callbacks;
+
+    this.sceneManager = new SceneManager(container);
+    const aspect =
+      (container.clientWidth || 1) / Math.max(1, container.clientHeight || 1);
+
+    this.cameraManager = new CameraManager(
+      this.sceneManager.renderer.domElement,
+      aspect,
+      initialWorld.worldSize,
+      (mode) => this.callbacks.onCameraModeChange?.(mode)
+    );
+
+    this.lightingSystem = new LightingSystem(
+      this.sceneManager.scene,
+      initialWorld.worldSize
+    );
+
+    this.interactionSystem = new InteractionSystem(
+      this.sceneManager.renderer.domElement,
+      this.cameraManager.camera,
+      {
+        onTowerHover: (info) => this.callbacks.onTowerHover?.(info),
+        onTowerSelect: (tower) => {
+          if (tower) {
+            this.cameraManager.focusOnTower(tower);
+          }
+          this.callbacks.onTowerSelect?.(tower);
+        },
+      }
+    );
+
+    this.loadWorld(initialWorld);
+
+    this.resizeObserver = new ResizeObserver(() => {
+      const { width, height } = this.sceneManager.resize();
+      this.cameraManager.resize(width, height);
+    });
+    this.resizeObserver.observe(container);
+
+    window.addEventListener("keydown", this.handleGlobalShortcut);
+    this.startLoop();
+  }
+
+  private handleGlobalShortcut = (event: KeyboardEvent): void => {
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+
+    const key = event.key.toLowerCase();
+    if (event.key === "Escape") {
+      this.selectTower(null, false);
+      if (this.cameraManager.getMode() !== "orbit") {
+        this.setCameraMode("orbit");
+      }
+    } else if (key === "r") {
+      this.resetCamera();
+    } else if (key === "f") {
+      const next = this.cameraManager.getMode() === "fly" ? "orbit" : "fly";
+      this.setCameraMode(next);
+    } else if (key === "t") {
+      const next = this.cameraManager.getMode() === "tour" ? "orbit" : "tour";
+      this.setCameraMode(next);
+    }
+  };
+
+  loadWorld(worldData: CityWorldData): void {
+    if (this.activeWorld) {
+      this.sceneManager.scene.remove(this.activeWorld.root);
+      this.activeWorld.dispose();
+      this.activeWorld = null;
+    }
+
+    const nextWorld = new World(worldData);
+    this.activeWorld = nextWorld;
+    this.sceneManager.scene.add(nextWorld.root);
+    this.interactionSystem.setTowerRenderer(nextWorld.towerRenderer);
+    this.cameraManager.setWorldSize(worldData.worldSize);
+    this.cameraManager.configureTourFromWorld(worldData.worldSize, worldData.towers);
+    this.cameraManager.resetOverview();
+
+    this.lightingSystem.applyTimeOfDay(
+      this.timeOfDay,
+      this.sceneManager.scene,
+      nextWorld.materials,
+      nextWorld.environment
+    );
+  }
+
+  selectTower(tower: TowerData | null, moveCamera = true): void {
+    if (this.activeWorld) {
+      this.activeWorld.towerRenderer.setSelectedTower(tower);
+    }
+    if (tower && moveCamera) {
+      this.cameraManager.focusOnTower(tower);
+    }
+    this.callbacks.onTowerSelect?.(tower);
+  }
+
+  focusDistrict(centerX: number, centerZ: number): void {
+    this.cameraManager.focusOnDistrict(centerX, centerZ);
+  }
+
+  setCameraMode(mode: CameraMode): void {
+    this.cameraManager.setMode(mode);
+  }
+
+  resetCamera(): void {
+    this.cameraManager.resetOverview();
+  }
+
+  zoomIn(): void {
+    this.cameraManager.zoomStep(0.82);
+  }
+
+  zoomOut(): void {
+    this.cameraManager.zoomStep(1.22);
+  }
+
+  setTimeMode(mode: TimeOfDayMode): void {
+    this.timeMode = mode;
+    if (mode !== "cycle") {
+      this.timeOfDay = TIME_MODE_VALUES[mode];
+      if (this.activeWorld) {
+        this.lightingSystem.applyTimeOfDay(
+          this.timeOfDay,
+          this.sceneManager.scene,
+          this.activeWorld.materials,
+          this.activeWorld.environment
+        );
+      }
+      this.callbacks.onTimeOfDayChange?.(this.timeOfDay);
+    }
+  }
+
+  private startLoop(): void {
+    const tick = () => {
+      if (this.disposed) return;
+      this.rafId = requestAnimationFrame(tick);
+
+      const delta = Math.min(0.05, this.clock.getDelta());
+      const elapsed = this.clock.elapsedTime;
+
+      if (this.timeMode === "cycle" && this.activeWorld) {
+        this.timeOfDay =
+          (this.timeOfDay + delta / GAME_CONFIG.dayCycleDurationSeconds) % 1;
+        this.lightingSystem.applyTimeOfDay(
+          this.timeOfDay,
+          this.sceneManager.scene,
+          this.activeWorld.materials,
+          this.activeWorld.environment
+        );
+      }
+
+      this.activeWorld?.update(delta, elapsed);
+      this.cameraManager.update(delta);
+      this.sceneManager.render(this.cameraManager.camera);
+
+      this.telemetryAccumulator += delta;
+      if (this.telemetryAccumulator >= 0.08) {
+        this.telemetryAccumulator = 0;
+        this.callbacks.onTelemetry?.(this.cameraManager.getTelemetry());
+      }
+    };
+
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+    }
+    window.removeEventListener("keydown", this.handleGlobalShortcut);
+    this.resizeObserver.disconnect();
+    this.interactionSystem.dispose();
+    this.cameraManager.dispose();
+    if (this.activeWorld) {
+      this.sceneManager.scene.remove(this.activeWorld.root);
+      this.activeWorld.dispose();
+      this.activeWorld = null;
+    }
+    this.sceneManager.dispose();
+  }
+}

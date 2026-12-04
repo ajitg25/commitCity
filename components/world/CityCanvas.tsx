@@ -1,0 +1,135 @@
+"use client";
+
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
+import { Game } from "@/game/core/Game";
+import type { TowerData } from "@/types/developer";
+import type {
+  CameraMode,
+  CameraTelemetry,
+  CityWorldData,
+  HoveredTowerInfo,
+  TimeOfDayMode,
+} from "@/types/game";
+
+export interface CityCanvasHandle {
+  selectTower: (tower: TowerData | null, moveCamera?: boolean) => void;
+  focusDistrict: (centerX: number, centerZ: number) => void;
+  setCameraMode: (mode: CameraMode) => void;
+  resetCamera: () => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
+  setTimeMode: (mode: TimeOfDayMode) => void;
+}
+
+interface CityCanvasProps {
+  worldData: CityWorldData;
+  onTowerSelect?: (tower: TowerData | null) => void;
+  onTowerHover?: (info: HoveredTowerInfo | null) => void;
+  onCameraModeChange?: (mode: CameraMode) => void;
+  onTelemetry?: (telemetry: CameraTelemetry) => void;
+  onReady?: () => void;
+}
+
+export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
+  function CityCanvas(
+    {
+      worldData,
+      onTowerSelect,
+      onTowerHover,
+      onCameraModeChange,
+      onTelemetry,
+      onReady,
+    },
+    ref
+  ) {
+    const containerRef = useRef<HTMLDivElement | null>(null);
+    const gameRef = useRef<Game | null>(null);
+    const loadedWorldRef = useRef<CityWorldData | null>(null);
+    const callbacksRef = useRef({
+      onTowerSelect,
+      onTowerHover,
+      onCameraModeChange,
+      onTelemetry,
+      onReady,
+    });
+
+    useEffect(() => {
+      callbacksRef.current = {
+        onTowerSelect,
+        onTowerHover,
+        onCameraModeChange,
+        onTelemetry,
+        onReady,
+      };
+    }, [onTowerSelect, onTowerHover, onCameraModeChange, onTelemetry, onReady]);
+
+    useEffect(() => {
+      const container = containerRef.current;
+      if (!container) return;
+
+      const game = new Game(container, worldData, {
+        onTowerSelect: (tower) => callbacksRef.current.onTowerSelect?.(tower),
+        onTowerHover: (info) => callbacksRef.current.onTowerHover?.(info),
+        onCameraModeChange: (mode) =>
+          callbacksRef.current.onCameraModeChange?.(mode),
+        onTelemetry: (telemetry) =>
+          callbacksRef.current.onTelemetry?.(telemetry),
+      });
+      gameRef.current = game;
+      loadedWorldRef.current = worldData;
+      callbacksRef.current.onReady?.();
+
+      return () => {
+        game.dispose();
+        gameRef.current = null;
+        loadedWorldRef.current = null;
+      };
+      // Mount the WebGL engine once; city switches call loadWorld below
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
+      if (gameRef.current && loadedWorldRef.current !== worldData) {
+        loadedWorldRef.current = worldData;
+        gameRef.current.loadWorld(worldData);
+      }
+    }, [worldData]);
+
+    useImperativeHandle(ref, () => ({
+      selectTower: (tower, moveCamera = true) => {
+        gameRef.current?.selectTower(tower, moveCamera);
+      },
+      focusDistrict: (centerX, centerZ) => {
+        gameRef.current?.focusDistrict(centerX, centerZ);
+      },
+      setCameraMode: (mode) => {
+        gameRef.current?.setCameraMode(mode);
+      },
+      resetCamera: () => {
+        gameRef.current?.resetCamera();
+      },
+      zoomIn: () => {
+        gameRef.current?.zoomIn();
+      },
+      zoomOut: () => {
+        gameRef.current?.zoomOut();
+      },
+      setTimeMode: (mode) => {
+        gameRef.current?.setTimeMode(mode);
+      },
+    }));
+
+    return (
+      <div
+        ref={containerRef}
+        className="h-full w-full touch-none select-none outline-none"
+        aria-label="CommitCity 3D Interactive World"
+      />
+    );
+  }
+);

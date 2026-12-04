@@ -1,0 +1,118 @@
+/**
+ * Server-side GitHub REST & GraphQL API client.
+ * Credentials are read strictly from server environment variables (`GITHUB_TOKEN`).
+ */
+
+export interface GitHubPublicUser {
+  id: number;
+  login: string;
+  name: string | null;
+  avatar_url: string;
+  html_url: string;
+  bio: string | null;
+  public_repos: number;
+}
+
+export interface GitHubPublicRepo {
+  name: string;
+  full_name: string;
+  fork: boolean;
+  language: string | null;
+  stargazers_count: number;
+  pushed_at: string;
+  default_branch: string;
+}
+
+export interface GitHubRestCommit {
+  sha: string;
+  author: { id: number; login: string } | null;
+  parents: Array<{ sha: string }>;
+}
+
+function getHeaders(): HeadersInit {
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "CommitCity-App/1.0",
+  };
+  const token = process.env.GITHUB_TOKEN;
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
+
+export function hasServerGitHubToken(): boolean {
+  return Boolean(process.env.GITHUB_TOKEN);
+}
+
+export async function fetchGitHubJson<T>(url: string): Promise<{
+  data: T | null;
+  status: number;
+  error?: string;
+}> {
+  try {
+    const res = await fetch(url, {
+      headers: getHeaders(),
+      next: { revalidate: 900 },
+    });
+
+    if (!res.ok) {
+      return {
+        data: null,
+        status: res.status,
+        error: `GitHub API returned ${res.status}`,
+      };
+    }
+
+    const data = (await res.json()) as T;
+    return { data, status: res.status };
+  } catch (err) {
+    return {
+      data: null,
+      status: 503,
+      error: err instanceof Error ? err.message : "Network error",
+    };
+  }
+}
+
+export async function fetchGitHubGraphQL<T>(
+  query: string,
+  variables: Record<string, unknown>
+): Promise<{ data: T | null; error?: string }> {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) {
+    return { data: null, error: "Server GITHUB_TOKEN not configured" };
+  }
+
+  try {
+    const res = await fetch("https://api.github.com/graphql", {
+      method: "POST",
+      headers: {
+        ...getHeaders(),
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ query, variables }),
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      return { data: null, error: `GitHub GraphQL returned ${res.status}` };
+    }
+
+    const payload = (await res.json()) as {
+      data?: T;
+      errors?: Array<{ message: string }>;
+    };
+
+    if (payload.errors?.length) {
+      return { data: null, error: payload.errors[0].message };
+    }
+
+    return { data: payload.data ?? null };
+  } catch (err) {
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : "GraphQL network error",
+    };
+  }
+}

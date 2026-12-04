@@ -1,0 +1,123 @@
+import * as THREE from "three";
+import type { TowerRenderer } from "@/game/rendering/TowerRenderer";
+import type { TowerData } from "@/types/developer";
+import type { HoveredTowerInfo } from "@/types/game";
+
+export interface InteractionCallbacks {
+  onTowerHover: (info: HoveredTowerInfo | null) => void;
+  onTowerSelect: (tower: TowerData | null) => void;
+}
+
+/**
+ * Handles pointer raycasting against instanced developer towers with
+ * click-vs-drag differentiation so camera orbiting never triggers false clicks.
+ */
+export class InteractionSystem {
+  private raycaster = new THREE.Raycaster();
+  private pointerNDC = new THREE.Vector2();
+  private domElement: HTMLElement;
+  private camera: THREE.Camera;
+  private towerRenderer: TowerRenderer | null = null;
+  private callbacks: InteractionCallbacks;
+
+  private downX = 0;
+  private downY = 0;
+  private lastHoveredId: string | null = null;
+
+  constructor(
+    domElement: HTMLElement,
+    camera: THREE.Camera,
+    callbacks: InteractionCallbacks
+  ) {
+    this.domElement = domElement;
+    this.camera = camera;
+    this.callbacks = callbacks;
+
+    this.domElement.addEventListener("pointermove", this.handlePointerMove);
+    this.domElement.addEventListener("pointerdown", this.handlePointerDown);
+    this.domElement.addEventListener("pointerup", this.handlePointerUp);
+    this.domElement.addEventListener("pointerleave", this.handlePointerLeave);
+  }
+
+  setTowerRenderer(renderer: TowerRenderer | null): void {
+    this.towerRenderer = renderer;
+    this.lastHoveredId = null;
+  }
+
+  private pickTower(clientX: number, clientY: number): {
+    tower: TowerData | null;
+    screenX: number;
+    screenY: number;
+  } {
+    const rect = this.domElement.getBoundingClientRect();
+    const screenX = clientX - rect.left;
+    const screenY = clientY - rect.top;
+
+    if (!this.towerRenderer || rect.width === 0 || rect.height === 0) {
+      return { tower: null, screenX, screenY };
+    }
+
+    this.pointerNDC.x = (screenX / rect.width) * 2 - 1;
+    this.pointerNDC.y = -(screenY / rect.height) * 2 + 1;
+
+    this.raycaster.setFromCamera(this.pointerNDC, this.camera);
+    const hits = this.raycaster.intersectObjects(
+      this.towerRenderer.getPickableMeshes(),
+      false
+    );
+
+    if (hits.length === 0) {
+      return { tower: null, screenX, screenY };
+    }
+
+    const tower = this.towerRenderer.resolveTowerFromHit(hits[0]);
+    return { tower, screenX, screenY };
+  }
+
+  private handlePointerMove = (event: PointerEvent): void => {
+    const { tower, screenX, screenY } = this.pickTower(event.clientX, event.clientY);
+    this.domElement.style.cursor = tower ? "pointer" : "grab";
+
+    if (this.towerRenderer && tower?.id !== this.lastHoveredId) {
+      this.towerRenderer.setHoveredTower(tower);
+      this.lastHoveredId = tower?.id ?? null;
+    }
+
+    this.callbacks.onTowerHover(tower ? { tower, screenX, screenY } : null);
+  };
+
+  private handlePointerDown = (event: PointerEvent): void => {
+    this.downX = event.clientX;
+    this.downY = event.clientY;
+  };
+
+  private handlePointerUp = (event: PointerEvent): void => {
+    // Only treat as a click if pointer didn't drag to orbit/pan
+    const dragDistance = Math.hypot(
+      event.clientX - this.downX,
+      event.clientY - this.downY
+    );
+    if (dragDistance > 6) return;
+
+    const { tower } = this.pickTower(event.clientX, event.clientY);
+    if (this.towerRenderer) {
+      this.towerRenderer.setSelectedTower(tower);
+    }
+    this.callbacks.onTowerSelect(tower);
+  };
+
+  private handlePointerLeave = (): void => {
+    if (this.towerRenderer && this.lastHoveredId !== null) {
+      this.towerRenderer.setHoveredTower(null);
+      this.lastHoveredId = null;
+    }
+    this.callbacks.onTowerHover(null);
+  };
+
+  dispose(): void {
+    this.domElement.removeEventListener("pointermove", this.handlePointerMove);
+    this.domElement.removeEventListener("pointerdown", this.handlePointerDown);
+    this.domElement.removeEventListener("pointerup", this.handlePointerUp);
+    this.domElement.removeEventListener("pointerleave", this.handlePointerLeave);
+  }
+}

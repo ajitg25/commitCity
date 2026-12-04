@@ -1,0 +1,245 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import {
+  ArrowRight,
+  Building2,
+  Compass,
+  GitCommitHorizontal,
+  Globe2,
+  Search,
+  Sparkles,
+  Trophy,
+  Users,
+} from "lucide-react";
+import { Navbar } from "@/components/navigation/Navbar";
+import { CITIES } from "@/constants/cities";
+import { generateCityWorld } from "@/game/generation/CityGenerator";
+import { getAllMockDevelopers } from "@/lib/data/mockDevelopers";
+
+const DynamicCityCanvas = dynamic(
+  () =>
+    import("@/components/world/CityCanvas").then((mod) => mod.CityCanvas),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-full w-full bg-gradient-to-b from-sky-950/60 via-[#070d1a] to-[#070d1a]" />
+    ),
+  }
+);
+
+export function HomeLanding() {
+  const router = useRouter();
+  const [username, setUsername] = useState("");
+  const [selectedCity, setSelectedCity] = useState(CITIES[0].id);
+  const [previewInteractive, setPreviewInteractive] = useState(false);
+
+  const previewWorld = useMemo(
+    () => generateCityWorld({ cityId: selectedCity }),
+    [selectedCity]
+  );
+
+  const globalStats = useMemo(() => {
+    const allDevs = getAllMockDevelopers();
+    const totalCommits = allDevs.reduce((acc, d) => acc + d.publicCommits, 0);
+    return {
+      developerCount: allDevs.length,
+      cityCount: CITIES.length,
+      totalCommits,
+    };
+  }, []);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = username.trim().replace(/^@/, "");
+    if (!cleaned) {
+      router.push(`/world?city=${encodeURIComponent(selectedCity)}`);
+      return;
+    }
+    router.push(
+      `/developer/${encodeURIComponent(cleaned)}?city=${encodeURIComponent(
+        selectedCity
+      )}`
+    );
+  };
+
+  return (
+    <div className="relative min-h-screen overflow-hidden bg-[#070d1a] text-slate-50">
+      {/* Live 3D City Background */}
+      <div className="fixed inset-0 z-0">
+        <DynamicCityCanvas worldData={previewWorld} />
+        <div
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-500 ${
+            previewInteractive
+              ? "bg-gradient-to-t from-[#070d1a]/50 via-transparent to-[#070d1a]/40 opacity-50"
+              : "bg-gradient-to-r from-[#070d1a]/92 via-[#070d1a]/75 to-[#070d1a]/40 opacity-100"
+          }`}
+        />
+      </div>
+
+      <div className="relative z-10 flex min-h-screen flex-col pointer-events-none">
+        <div className="pointer-events-auto">
+          <Navbar activeRoute="home" transparent />
+        </div>
+
+        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-10 sm:px-6">
+          {!previewInteractive ? (
+            <div className="pointer-events-auto max-w-2xl space-y-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/12 px-3.5 py-1 text-xs font-semibold text-sky-300 backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>2026 Edition • Procedural 3D Developer Metropolis</span>
+              </div>
+
+              <div className="space-y-3">
+                <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
+                  Your year in code.
+                  <span className="block bg-gradient-to-r from-sky-300 via-cyan-200 to-amber-300 bg-clip-text text-transparent">
+                    Your place in the city.
+                  </span>
+                </h1>
+                <p className="max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+                  Every public GitHub developer gets a persistent plot and a
+                  procedural tower whose height rises with their 2026 commits.
+                  Explore districts, discover builders, and watch the skyline
+                  come alive.
+                </p>
+              </div>
+
+              {/* Search + City Picker */}
+              <form
+                onSubmit={handleSearch}
+                className="flex flex-col gap-2.5 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-2.5 shadow-2xl backdrop-blur-xl sm:flex-row sm:items-center"
+              >
+                <div className="relative flex flex-1 items-center">
+                  <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" />
+                  <input
+                    type="text"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="Enter a GitHub username (e.g. torvalds or aarav-codes)"
+                    aria-label="GitHub username"
+                    className="h-11 w-full rounded-xl bg-slate-900/90 pl-10 pr-3 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400/40"
+                  />
+                </div>
+
+                <select
+                  value={selectedCity}
+                  onChange={(e) => setSelectedCity(e.target.value)}
+                  aria-label="Select City"
+                  className="h-11 rounded-xl border border-slate-400/15 bg-slate-900/90 px-3 text-sm font-medium text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-400/40"
+                >
+                  {CITIES.map((city) => (
+                    <option key={city.id} value={city.id}>
+                      {city.name}
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  type="submit"
+                  className="flex h-11 items-center justify-center gap-2 rounded-xl bg-sky-500 px-5 text-sm font-bold text-slate-950 transition hover:bg-sky-400"
+                >
+                  <span>Find Tower</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </form>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href={`/world?city=${encodeURIComponent(selectedCity)}`}
+                  className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/25 transition hover:bg-amber-300"
+                >
+                  <Compass className="h-4 w-4" />
+                  <span>Explore {previewWorld.config.name} in 3D</span>
+                </Link>
+
+                <Link
+                  href={`/world?city=${encodeURIComponent(selectedCity)}&mode=fly`}
+                  className="inline-flex items-center gap-2 rounded-xl border border-amber-400/35 bg-amber-400/12 px-4 py-3 text-sm font-semibold text-amber-200 backdrop-blur-md transition hover:bg-amber-400/20"
+                >
+                  <Sparkles className="h-4 w-4 text-amber-300" />
+                  <span>Fly Through Skyline</span>
+                </Link>
+
+                <Link
+                  href="/leaderboard"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-400/25 bg-slate-900/80 px-4 py-3 text-sm font-semibold text-slate-100 backdrop-blur-md transition hover:bg-slate-800"
+                >
+                  <Trophy className="h-4 w-4 text-amber-300" />
+                  <span>Global Leaderboard</span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => setPreviewInteractive(true)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-sky-400/30 bg-sky-500/10 px-4 py-3 text-sm font-semibold text-sky-200 backdrop-blur-md transition hover:bg-sky-500/20"
+                >
+                  <Globe2 className="h-4 w-4" />
+                  <span>Interact with Background City</span>
+                </button>
+              </div>
+
+              {/* Global World Stats */}
+              <div className="grid grid-cols-3 gap-3 pt-2">
+                <div className="rounded-2xl border border-slate-400/15 bg-[#091224]/82 p-4 backdrop-blur-md">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                    <Users className="h-3.5 w-3.5 text-sky-400" />
+                    <span>City Developers</span>
+                  </div>
+                  <p className="mt-1 font-mono text-2xl font-bold text-white">
+                    {globalStats.developerCount.toLocaleString()}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-400/15 bg-[#091224]/82 p-4 backdrop-blur-md">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                    <GitCommitHorizontal className="h-3.5 w-3.5 text-emerald-400" />
+                    <span>Indexed Commits</span>
+                  </div>
+                  <p className="mt-1 font-mono text-2xl font-bold text-emerald-300">
+                    {globalStats.totalCommits.toLocaleString()}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-400/15 bg-[#091224]/82 p-4 backdrop-blur-md">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                    <Building2 className="h-3.5 w-3.5 text-amber-400" />
+                    <span>Active Cities</span>
+                  </div>
+                  <p className="mt-1 font-mono text-2xl font-bold text-amber-300">
+                    {globalStats.cityCount}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="pointer-events-auto self-start rounded-2xl border border-slate-400/25 bg-[#091224]/85 p-4 backdrop-blur-xl">
+              <p className="text-xs font-medium text-sky-300">
+                Interactive preview mode — drag to orbit, scroll to zoom!
+              </p>
+              <div className="mt-2.5 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPreviewInteractive(false)}
+                  className="rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+                >
+                  Show Menu
+                </button>
+                <Link
+                  href={`/world?city=${encodeURIComponent(selectedCity)}`}
+                  className="rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-300"
+                >
+                  Open Full HUD
+                </Link>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
