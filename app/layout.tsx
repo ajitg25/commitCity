@@ -1,4 +1,6 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
+import Script from "next/script";
 import { NavigationFeedbackProvider } from "@/components/navigation/NavigationFeedbackProvider";
 import {
   SITE_DESCRIPTION,
@@ -52,6 +54,23 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body className="min-h-screen bg-[#070d1a] text-slate-50 antialiased selection:bg-sky-500/30 selection:text-sky-100">
         <NavigationFeedbackProvider>{children}</NavigationFeedbackProvider>
+        <Analytics />
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-K5B3FFCF"
+          strategy="afterInteractive"
+        />
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-CTRMRXKQ3Y"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-CTRMRXKQ3Y');
+          `}
+        </Script>
       </body>
     </html>
   );
