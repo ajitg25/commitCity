@@ -28,6 +28,28 @@ Each developer is about 18 KB in the roster, of which about 0.7 KB is everything
 | 200 | ~3.7 MB | ~0.14 MB |
 | 1,000 | ~18 MB | ~0.7 MB |
 
+## Heatmap fix (deferred)
+
+Decided on 2026-12-05: not doing it yet; act when the triggers below are hit.
+
+- The "2026 GitHub Activity Heatmap" (365 `{date, count, level}` records) is about 17.6 KB per developer, about 96% of the data.
+- It is only displayed on `/developer/<username>/2026` (`DeveloperProfileView.tsx`).
+- Fix: exclude `calendar` from the roster query in `listDevelopersFromSupabase`; fetch it only for the single profile. The database keeps all heatmaps.
+- Care needed: a roster-based save must not overwrite a stored `calendar` with null.
+- Optional later: store one array of 365 counts instead of dated records.
+
+## When to act
+
+Check the developer count on `/stats`. Suggested triggers (estimates, not load tested):
+
+- **About 100 developers:** do Phase 1 (roster around 1.8 MB).
+- **Before a big launch post:** do Phase 1 regardless of the count.
+- **Home or world page feels slow on a phone:** do Phase 1, then Phase 2.
+
+## Data freshness
+
+Profiles refresh from GitHub only when someone opens or searches them (after 15 minutes), so leaderboard numbers can be stale. Possible later addition: a daily scheduled refresh of all developers, within GitHub rate limits.
+
 ## Plan
 
 ### Phase 1: before launch posts
