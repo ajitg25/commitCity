@@ -48,7 +48,7 @@ export const GITROPOLIS_FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "Can I share my tower?",
     answer:
-      "Yes. Every developer profile at /developer/<username>/2026 includes a Share on X button, one-click Copy Image to clipboard, direct PNG Download Card export, native mobile Web Share support, and a dynamic 1200x630 Open Graph preview card.",
+      "Yes. Every developer profile at /developer/<username>/2026 includes a Share on X button, one-click Copy Image to clipboard on larger screens, direct PNG Download Card export, native mobile Web Share support, and a dynamic 1200x630 Open Graph preview card.",
   },
   {
     question: "Can I compare my tower with a friend?",

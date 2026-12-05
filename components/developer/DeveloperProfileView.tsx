@@ -168,7 +168,7 @@ export function DeveloperProfileView({
                   className="h-16 w-16 shrink-0 rounded-2xl border border-white/15 bg-slate-900 object-cover shadow-lg sm:h-20 sm:w-20"
                 />
                 <div className="min-w-0">
-                  <h1 className="truncate text-xl font-extrabold text-white sm:text-3xl">
+                  <h1 className="text-balance break-words text-xl font-extrabold leading-tight text-white sm:text-3xl">
                     {developer.displayName} — 2026 GitHub Wrapped
                   </h1>
                   <p className="truncate font-mono text-xs text-sky-300 sm:text-sm">

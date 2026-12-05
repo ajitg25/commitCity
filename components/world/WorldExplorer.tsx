@@ -233,7 +233,7 @@ export function WorldExplorer({
 
       {/* Top HUD Bar */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-2.5 sm:p-4 md:flex-row md:items-center md:justify-between">
-        <div className="pointer-events-auto flex w-full items-center gap-2 rounded-2xl border border-slate-400/20 bg-[#091224]/88 px-2.5 py-2 shadow-xl backdrop-blur-xl md:w-auto md:px-3">
+        <div className="pointer-events-auto relative z-10 flex w-full items-center gap-2 rounded-2xl border border-slate-400/20 bg-[#091224]/88 px-2.5 py-2 shadow-xl backdrop-blur-xl md:w-auto md:px-3">
           <Link
             href="/"
             className="flex shrink-0 items-center gap-2 pr-1 transition hover:opacity-85"

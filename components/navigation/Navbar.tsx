@@ -73,7 +73,7 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
           </div>
         </Link>
 
-        <nav aria-label="Primary" className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <nav aria-label="Primary" className="flex shrink-0 items-center gap-0.5 sm:gap-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeRoute === item.key;
@@ -81,7 +81,7 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
               <Link
                 key={item.key}
                 href={item.href}
-                className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 sm:text-sm ${
+                className={`flex min-w-11 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-[10px] font-medium transition-colors sm:flex-row sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm ${
                   isActive
                     ? "bg-sky-500/20 text-sky-300 ring-1 ring-sky-400/35"
                     : "text-slate-300 hover:bg-slate-800/80 hover:text-white"

@@ -98,7 +98,7 @@ export function CitySearchBox({
       </form>
 
       {open && (matches.length > 0 || (trimmed && onLookupGitHub)) && (
-        <div className="absolute left-0 right-0 top-11 z-30 overflow-hidden rounded-xl border border-slate-400/20 bg-[#091224]/95 shadow-2xl backdrop-blur-xl">
+        <div className="absolute left-0 right-0 top-11 z-30 overflow-hidden rounded-xl border border-slate-400/20 bg-[#091224] shadow-2xl">
           <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             {trimmed ? "Matching Towers" : "Top Towers in City"}
           </div>

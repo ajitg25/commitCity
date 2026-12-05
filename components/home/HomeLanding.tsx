@@ -42,6 +42,13 @@ interface HomeLandingProps {
   initialDevelopers: DeveloperProfile[];
 }
 
+// Full number below 1M; compact (1.2M) beyond so it fits narrow mobile stat cards.
+function formatStat(value: number): string {
+  return value >= 1_000_000
+    ? new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(value)
+    : value.toLocaleString("en-US");
+}
+
 export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -245,34 +252,40 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
               </div>
 
               {/* Global World Stats */}
-              <div className="grid grid-cols-3 gap-3 pt-2">
-                <div className="rounded-2xl border border-slate-400/15 bg-[#091224]/82 p-4 backdrop-blur-md">
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                    <Users className="h-3.5 w-3.5 text-sky-400" />
+              <div className="grid grid-cols-3 gap-2 pt-2 sm:gap-3">
+                <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-400/15 bg-[#091224]/82 p-3 backdrop-blur-md sm:p-4">
+                  <div className="flex items-center gap-1.5 text-[11px] leading-tight text-slate-400 sm:text-xs">
+                    <Users className="h-3.5 w-3.5 shrink-0 text-sky-400" />
                     <span>Global Towers</span>
                   </div>
-                  <p className="mt-1 font-mono text-2xl font-bold text-white">
-                    {previewWorld.stats.towerCount.toLocaleString()}
+                  <p className="mt-1.5 truncate font-mono text-lg font-bold tabular-nums text-white sm:text-2xl">
+                    {formatStat(previewWorld.stats.towerCount)}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-400/15 bg-[#091224]/82 p-4 backdrop-blur-md">
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                    <GitCommitHorizontal className="h-3.5 w-3.5 text-emerald-400" />
+                <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-400/15 bg-[#091224]/82 p-3 backdrop-blur-md sm:p-4">
+                  <div className="flex items-center gap-1.5 text-[11px] leading-tight text-slate-400 sm:text-xs">
+                    <GitCommitHorizontal className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                     <span>2026 Commits</span>
                   </div>
-                  <p className="mt-1 font-mono text-2xl font-bold text-emerald-300">
-                    {previewWorld.stats.totalCommits.toLocaleString()}
+                  <p
+                    className="mt-1.5 truncate font-mono text-lg font-bold tabular-nums text-emerald-300 sm:text-2xl"
+                    title={previewWorld.stats.totalCommits.toLocaleString("en-US")}
+                  >
+                    {formatStat(previewWorld.stats.totalCommits)}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-400/15 bg-[#091224]/82 p-4 backdrop-blur-md">
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                    <Layers className="h-3.5 w-3.5 text-amber-400" />
+                <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-400/15 bg-[#091224]/82 p-3 backdrop-blur-md sm:p-4">
+                  <div className="flex items-center gap-1.5 text-[11px] leading-tight text-slate-400 sm:text-xs">
+                    <Layers className="h-3.5 w-3.5 shrink-0 text-amber-400" />
                     <span>City Rings</span>
                   </div>
-                  <p className="mt-1 font-mono text-2xl font-bold text-amber-300">
-                    {previewWorld.stats.ringCount} ({previewWorld.stats.totalPlots} plots)
+                  <p className="mt-1.5 truncate font-mono text-lg font-bold tabular-nums text-amber-300 sm:text-2xl">
+                    {previewWorld.stats.ringCount}
+                  </p>
+                  <p className="truncate text-[11px] text-slate-400 sm:text-xs">
+                    {previewWorld.stats.totalPlots.toLocaleString("en-US")} plots
                   </p>
                 </div>
               </div>

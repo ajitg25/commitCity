@@ -44,7 +44,7 @@ export function trackDeveloperSearch(username: string, source: string): void {
 }
 
 export function trackTowerShare(
-  method: "x_intent" | "web_share" | "copy_image" | "download_card" | "copy_link",
+  method: "x_intent" | "web_share" | "copy_image" | "download_card",
   username: string,
   tier: number
 ): void {

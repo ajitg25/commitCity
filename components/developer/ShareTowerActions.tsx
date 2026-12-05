@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, Image as ImageIcon, Share2 } from "lucide-react";
+import { Download, Image as ImageIcon, Share2 } from "lucide-react";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { trackTowerShare } from "@/lib/analytics/events";
 import { getDeveloperYearPath } from "@/lib/seo/profile";
@@ -18,7 +18,6 @@ export function ShareTowerActions({
   tower,
   compact = false,
 }: ShareTowerActionsProps) {
-  const [copiedLink, setCopiedLink] = useState(false);
   const [cardNotice, setCardNotice] = useState<string | null>(null);
   const preloadedBlobRef = useRef<Blob | null>(null);
 
@@ -46,17 +45,6 @@ export function ShareTowerActions({
     };
   }, [ogImagePath]);
 
-  const buildShareUrl = (preferProduction = false) => {
-    if (preferProduction || typeof window === "undefined") {
-      return `${PRODUCTION_SITE_URL}${profilePath}`;
-    }
-    const isLocal =
-      window.location.hostname === "localhost" ||
-      window.location.hostname === "127.0.0.1";
-    const origin = isLocal ? window.location.origin : PRODUCTION_SITE_URL;
-    return `${origin}${profilePath}`;
-  };
-
   const copyCardPngToClipboard = async (): Promise<boolean> => {
     if (
       typeof navigator === "undefined" ||
@@ -83,7 +71,7 @@ export function ShareTowerActions({
 
   const handleShareOnX = async () => {
     triggerHaptic("medium");
-    const shareUrl = buildShareUrl(true);
+    const shareUrl = `${PRODUCTION_SITE_URL}${profilePath}`;
     const tweetText = `My 2026 Gitropolis tower is ${tower.virtualHeight.toFixed(
       1
     )}m tall (Tier ${tower.tier} • ${tower.tierName}) with ${tower.developer.publicCommits.toLocaleString()} public commits in ${districtLabel}!\n\nExplore my tower:`;
@@ -165,19 +153,6 @@ export function ShareTowerActions({
     setTimeout(() => setCardNotice(null), 3500);
   };
 
-  const handleCopyLink = async () => {
-    const url = buildShareUrl();
-    try {
-      await navigator.clipboard.writeText(url);
-      trackTowerShare("copy_link", username, tower.tier);
-      triggerHaptic("success");
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
-    } catch {
-      window.prompt("Copy your Gitropolis tower URL:", url);
-    }
-  };
-
   return (
     <div className="flex flex-col gap-1.5">
       <div className={`flex flex-wrap items-center gap-2 ${compact ? "pt-1" : ""}`}>
@@ -196,7 +171,7 @@ export function ShareTowerActions({
           <button
             type="button"
             onClick={handleCopyCardImage}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-400/15 px-3.5 py-2.5 text-sm font-semibold text-amber-200 transition hover:bg-amber-400/25"
+            className="hidden items-center justify-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-400/15 px-3.5 py-2.5 text-sm font-semibold text-amber-200 transition hover:bg-amber-400/25 sm:inline-flex"
           >
             <ImageIcon className="h-3.5 w-3.5" />
             <span>Copy Image</span>
@@ -214,27 +189,6 @@ export function ShareTowerActions({
           <Download className="h-3.5 w-3.5" />
           <span>{compact ? "Card" : "Download Card"}</span>
         </a>
-
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          aria-label="Copy profile link"
-          className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-400/25 bg-slate-800/85 font-medium text-slate-100 transition hover:bg-slate-700 ${
-            compact ? "px-2.5 py-2 text-xs" : "px-3.5 py-2.5 text-sm"
-          }`}
-        >
-          {copiedLink ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-emerald-400" />
-              <span>{compact ? "" : "Copied"}</span>
-            </>
-          ) : (
-            <>
-              <Copy className="h-3.5 w-3.5" />
-              <span>{compact ? "" : "Copy Link"}</span>
-            </>
-          )}
-        </button>
       </div>
 
       {cardNotice && (
