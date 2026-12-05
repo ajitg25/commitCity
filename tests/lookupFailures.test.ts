@@ -25,7 +25,7 @@ describe("temporary failures are not reported as missing developers", () => {
     }
   });
 
-  it("throws instead of serving sample residents when Supabase fails", async () => {
+  it("throws instead of serving fallback data when Supabase fails", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://example.invalid");

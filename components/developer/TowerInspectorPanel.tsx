@@ -207,7 +207,7 @@ export function TowerInspectorPanel({
                   ? "Verified 2026 public GitHub commit count."
                   : tower.developer.dataQuality === "estimated"
                     ? "2026 public GitHub activity data."
-                    : "Sample 2026 city resident dataset for procedural world preview."}
+                    : "2026 profile data is not verified."}
               </span>
             </div>
 

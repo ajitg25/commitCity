@@ -15,7 +15,7 @@ Gitropolis is an interactive 3D developer metropolis powered by Next.js, TypeScr
 - **Indefinite Outward Expansion**: The city grows concentrically outward in rings (`Ring 0`, `Ring 1`, `Ring 2`, ...) around `(0, 0)` as more developers join, without ever moving existing developers' plots.
 - **Plot Persistence Independent of Commit Rank**: A developer's plot is permanently locked in the database; when their 2026 commits increase, their tower grows taller in-place on the exact same plot.
 - **No Login Required**: Anyone can explore the 3D city, fly through the skyline, search any public GitHub username, inspect towers, and share their developer tower card on X.
-- **Transparent GitHub Data**: Strictly separates `verified` public commit totals (server-side GraphQL) from `estimated` (unauthenticated public fallback) and `mock` (starter city residents), and excludes private repository commit counts from tower heights.
+- **Transparent GitHub Data**: Strictly separates `verified` public commit totals (server-side GraphQL) from `estimated` (unauthenticated public fallback) and `mock` (test fixtures only; the live city holds only searched GitHub users), and excludes private repository commit counts from tower heights.
 
 ---
 
@@ -108,7 +108,7 @@ Defined in [001_initial_schema.sql](supabase/migrations/001_initial_schema.sql) 
 ## SEO & AI Discovery
 
 - **Canonical domain**: `https://www.gitropolis.space` (`lib/seo/site.ts`); the apex domain redirects to `www`.
-- **Profile indexability** (`lib/seo/profile.ts`): unknown usernames return a real HTTP 404; mock residents and 0-commit profiles render with `noindex, follow`; only verified, non-zero profiles appear in `sitemap.xml` and `llms.txt`.
+- **Profile indexability** (`lib/seo/profile.ts`): unknown usernames return a real HTTP 404; mock fixtures and 0-commit profiles render with `noindex, follow`; only verified, non-zero profiles appear in `sitemap.xml` and `llms.txt`.
 - **Crawlable SSR**: no route-level `loading.tsx` boundaries, so crawlers receive full visible HTML without JavaScript. `/world` with query params is `noindex, follow`.
 - **Structured data** (`components/seo/JsonLd.tsx`): `WebSite` (with `SearchAction`), `Organization`, `SoftwareApplication`, `FAQPage`, `ProfilePage`, and `BreadcrumbList`.
 - **robots.txt**: allows all public pages, `/api/og/` share images, and `/llms.txt` for search and AI crawlers (Googlebot, Bingbot, OAI-SearchBot, PerplexityBot, ClaudeBot, …); blocks internal JSON APIs.

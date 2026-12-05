@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
-import { getMockDevelopersForCity } from "@/lib/data/mockDevelopers";
+import { getMockDevelopersForCity } from "@/tests/fixtures/mockDevelopers";
 
 describe("Procedural Global City Engine", () => {
   it("generates 140+ towers, 200+ plots, roads, parks, and all 4 districts", () => {
-    const world = generateCityWorld({ cityId: "global" });
+    const world = generateCityWorld({ cityId: "global", developers: getMockDevelopersForCity("global", 140) });
 
     expect(world.stats.totalPlots).toBeGreaterThanOrEqual(150);
     expect(world.stats.towerCount).toBeGreaterThanOrEqual(140);
@@ -19,8 +19,8 @@ describe("Procedural Global City Engine", () => {
   });
 
   it("is 100% deterministic across repeated generation calls", () => {
-    const first = generateCityWorld({ cityId: "global" });
-    const second = generateCityWorld({ cityId: "global" });
+    const first = generateCityWorld({ cityId: "global", developers: getMockDevelopersForCity("global", 140) });
+    const second = generateCityWorld({ cityId: "global", developers: getMockDevelopersForCity("global", 140) });
 
     expect(first.stats).toEqual(second.stats);
     expect(
@@ -62,7 +62,7 @@ describe("Procedural Global City Engine", () => {
   });
 
   it("produces strong small-to-big height contrast between low and high committers", () => {
-    const world = generateCityWorld({ cityId: "global" });
+    const world = generateCityWorld({ cityId: "global", developers: getMockDevelopersForCity("global", 140) });
     const heights = world.towers.map((t) => t.virtualHeight);
     const minH = Math.min(...heights);
     const maxH = Math.max(...heights);

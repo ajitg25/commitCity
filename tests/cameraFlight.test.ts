@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
+import { getMockDevelopersForCity } from "@/tests/fixtures/mockDevelopers";
 
 describe("Flight & Tour Path Verification", () => {
   it("computes distinct target coordinates for Fly-To across city districts", () => {
-    const world = generateCityWorld({ cityId: "bengaluru" });
+    const world = generateCityWorld({ cityId: "bengaluru", developers: getMockDevelopersForCity("bengaluru", 140) });
     const sorted = [...world.towers].sort(
       (a, b) => b.developer.publicCommits - a.developer.publicCommits
     );

@@ -52,3 +52,6 @@ next-env.d.ts
 
 # Local agent tooling (rtk plugin)
 .agents/
+
+# Local database backups
+backups/

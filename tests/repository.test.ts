@@ -3,10 +3,10 @@ import { GitropolisRepository } from "@/lib/db/repository";
 import type { DeveloperProfile } from "@/types/developer";
 
 describe("SQLite Persistent Repository", () => {
-  it("seeds global residents, persists new GitHub developers, and locks their assigned plot on update", async () => {
+  it("starts empty, persists new GitHub developers, and locks their assigned plot on update", async () => {
     const repo = new GitropolisRepository(":memory:");
     const initial = await repo.listAllDevelopers();
-    expect(initial.length).toBe(140);
+    expect(initial.length).toBe(0);
 
     const newDev: DeveloperProfile = {
       id: "gh-83587080",

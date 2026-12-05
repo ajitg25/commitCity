@@ -80,8 +80,8 @@ export default async function LeaderboardPage() {
               Global Skyline Leaderboard
             </h1>
             <p className="mt-1 text-sm text-slate-400">
-              Every searched GitHub developer and starter resident persisted in
-              one expanding global 3D metropolis.
+              Every searched GitHub developer, persisted in one expanding global
+              3D metropolis.
             </p>
           </div>
 

@@ -81,11 +81,6 @@ export default function DataAndPrivacyPage() {
               <strong className="text-sky-300">Estimated:</strong> Fallback public
               contribution calendar + Commit Search parsing when GraphQL quota is unavailable.
             </li>
-            <li>
-              <strong className="text-slate-200">Sample Residents:</strong> Pre-seeded
-              illustrative 2026 city blocks clearly marked as non-live sample residents
-              and excluded from search indexing.
-            </li>
           </ul>
         </article>
 
@@ -104,7 +99,7 @@ export default function DataAndPrivacyPage() {
               • Synced profiles are cached for 15 minutes before refreshing automatically.
             </li>
             <li>
-              • Sample residents, invalid usernames, and zero-commit accounts are
+              • Invalid usernames and zero-commit accounts are
               automatically excluded from XML sitemaps and marked{" "}
               <code className="text-sky-300">noindex</code>.
             </li>

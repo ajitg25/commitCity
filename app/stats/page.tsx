@@ -81,9 +81,8 @@ export default async function CityStatsPage() {
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-300">
               Real-time aggregate metrics computed directly from persisted
-              developers, plots and towers inside Gitropolis. Verified synced
-              GitHub contributors and seeded city residents are reported separately
-              for full transparency.
+              developers, plots and towers inside Gitropolis. Every tower belongs
+              to a real GitHub profile that someone searched.
             </p>
           </div>
 
@@ -107,8 +106,7 @@ export default async function CityStatsPage() {
               {stats.totalDevelopers.toLocaleString()}
             </p>
             <p className="mt-1 text-[11px] text-slate-400">
-              {stats.verifiedDevelopers + stats.estimatedDevelopers} live GitHub
-              profiles • {stats.starterResidents} seeded residents
+              Real GitHub profiles searched on Gitropolis
             </p>
           </div>
 
@@ -256,7 +254,7 @@ export default async function CityStatsPage() {
                 Tallest Towers Currently Persisted
               </h2>
               <p className="text-xs text-slate-400">
-                Highest 2026 monuments across verified builders and starter skyline landmarks.
+                Highest 2026 towers across real GitHub builders.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

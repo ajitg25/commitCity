@@ -10,7 +10,7 @@ export function getDeveloperYearPath(username: string): string {
 
 /**
  * Only index real GitHub profiles (non-mock) that have public 2026 commit data.
- * Synthetic residents, 0-commit/private-only accounts, and unresolved lookups
+ * Mock fixtures, 0-commit/private-only accounts, and unresolved lookups
  * stay navigable for users but are excluded from search indexes and sitemaps.
  */
 export function isIndexableDeveloperProfile(

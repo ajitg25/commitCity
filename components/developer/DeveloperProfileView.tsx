@@ -297,7 +297,7 @@ export function DeveloperProfileView({
                   ? "Verified via server-side GitHub GraphQL contributionsCollection for 2026 (public commits only)."
                   : developer.dataQuality === "estimated"
                     ? "2026 public GitHub activity data."
-                    : "Sample 2026 global resident profile (excluded from search engine indexing)."}
+                    : "2026 profile data is not verified."}
               </span>
             </div>
           </div>

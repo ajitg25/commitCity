@@ -8,7 +8,6 @@ export interface CityAggregateStats {
   totalDevelopers: number;
   verifiedDevelopers: number;
   estimatedDevelopers: number;
-  starterResidents: number;
   totalTowers: number;
   ringCount: number;
   totalPlots: number;
@@ -47,9 +46,6 @@ export function computeCityAggregateStats(
   ).length;
   const estimatedDevelopers = developers.filter(
     (d) => d.dataQuality === "estimated"
-  ).length;
-  const starterResidents = developers.filter(
-    (d) => d.dataQuality === "mock"
   ).length;
 
   const verifiedPublicCommits = developers
@@ -125,7 +121,6 @@ export function computeCityAggregateStats(
     totalDevelopers: developers.length,
     verifiedDevelopers,
     estimatedDevelopers,
-    starterResidents,
     totalTowers: world.stats.towerCount,
     ringCount: world.stats.ringCount,
     totalPlots: world.stats.totalPlots,

@@ -62,7 +62,6 @@ describe("SEO Profile Helpers & City Stats", () => {
     expect(stats.totalDevelopers).toBe(3);
     expect(stats.verifiedDevelopers).toBe(1);
     expect(stats.estimatedDevelopers).toBe(1);
-    expect(stats.starterResidents).toBe(1);
     expect(stats.totalTowers).toBe(3);
     expect(stats.totalPublicCommits).toBe(1350);
     expect(stats.verifiedPublicCommits).toBe(350);

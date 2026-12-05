@@ -1,6 +1,5 @@
 import { getCityConfig } from "@/constants/cities";
 import { allocatePlotsDeterministically } from "@/game/systems/PlotAllocationSystem";
-import { getMockDevelopersForCity } from "@/lib/data/mockDevelopers";
 import type { CityConfig } from "@/types/city";
 import type { DeveloperProfile } from "@/types/developer";
 import type { CityWorldData } from "@/types/game";
@@ -33,7 +32,7 @@ export function generateCityWorld(
   options: GenerateCityOptions = {}
 ): CityWorldData {
   const config = options.config ?? getCityConfig(options.cityId ?? "global");
-  const developers = options.developers ?? getMockDevelopersForCity(config.id, 140);
+  const developers = options.developers ?? [];
 
   // Determine how many concentric rings are required to house all developers cleanly
   let ringCount = Math.max(3, options.minRings ?? 3);
