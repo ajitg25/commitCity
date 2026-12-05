@@ -16,13 +16,28 @@ export function Footer({ transparent = false }: FooterProps) {
 
         <nav
           aria-label="Footer"
-          className="flex flex-wrap items-center justify-center gap-4 text-xs"
+          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs"
         >
           <Link href="/" className="transition hover:text-white">
             Home
           </Link>
           <Link href="/github-wrapped-2026" className="transition hover:text-white">
-            2026 GitHub Wrapped
+            GitHub Wrapped 2026
+          </Link>
+          <Link href="/developer-wrapped-2026" className="transition hover:text-white">
+            Developer Wrapped
+          </Link>
+          <Link href="/github-year-in-review" className="transition hover:text-white">
+            Year in Review
+          </Link>
+          <Link href="/stats" className="transition hover:text-white">
+            City Stats
+          </Link>
+          <Link href="/how-it-works" className="transition hover:text-white">
+            How It Works
+          </Link>
+          <Link href="/data-and-privacy" className="transition hover:text-white">
+            Data &amp; Privacy
           </Link>
           <Link href="/world" className="transition hover:text-white">
             3D World

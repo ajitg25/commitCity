@@ -69,6 +69,16 @@ export function renderGitropolisOgCard({
           >
             {badge}
           </span>
+          <span
+            style={{
+              fontSize: 16,
+              fontWeight: 600,
+              color: "#94a3b8",
+              marginLeft: "auto",
+            }}
+          >
+            www.gitropolis.space
+          </span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>

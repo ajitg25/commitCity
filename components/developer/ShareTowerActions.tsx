@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, Image as ImageIcon, Share2 } from "lucide-react";
 import { DISTRICT_SPECS } from "@/constants/districts";
+import { trackTowerShare } from "@/lib/analytics/events";
+import { getDeveloperYearPath } from "@/lib/seo/profile";
+import { PRODUCTION_SITE_URL } from "@/lib/seo/site";
 import { triggerHaptic } from "@/lib/ux/haptics";
 import type { TowerData } from "@/types/developer";
 
@@ -21,7 +24,7 @@ export function ShareTowerActions({
 
   const username = tower.developer.username;
   const districtLabel = DISTRICT_SPECS[tower.districtType].label;
-  const profilePath = `/developer/${encodeURIComponent(username)}`;
+  const profilePath = getDeveloperYearPath(username);
   const ogImagePath = `/api/og/${encodeURIComponent(username)}`;
   const downloadHref = `${ogImagePath}?download=1`;
 
@@ -43,9 +46,15 @@ export function ShareTowerActions({
     };
   }, [ogImagePath]);
 
-  const buildShareUrl = () => {
-    if (typeof window === "undefined") return profilePath;
-    return `${window.location.origin}${profilePath}`;
+  const buildShareUrl = (preferProduction = false) => {
+    if (preferProduction || typeof window === "undefined") {
+      return `${PRODUCTION_SITE_URL}${profilePath}`;
+    }
+    const isLocal =
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+    const origin = isLocal ? window.location.origin : PRODUCTION_SITE_URL;
+    return `${origin}${profilePath}`;
   };
 
   const copyCardPngToClipboard = async (): Promise<boolean> => {
@@ -74,7 +83,7 @@ export function ShareTowerActions({
 
   const handleShareOnX = async () => {
     triggerHaptic("medium");
-    const shareUrl = buildShareUrl();
+    const shareUrl = buildShareUrl(true);
     const tweetText = `My 2026 Gitropolis tower is ${tower.virtualHeight.toFixed(
       1
     )}m tall (Tier ${tower.tier} • ${tower.tierName}) with ${tower.developer.publicCommits.toLocaleString()} public commits in ${districtLabel}!\n\nExplore my tower:`;
@@ -105,6 +114,7 @@ export function ShareTowerActions({
             type: "image/png",
           });
           if (navigator.canShare({ files: [file] })) {
+            trackTowerShare("web_share", username, tower.tier);
             await navigator.share({
               files: [file],
               title: `${tower.developer.displayName} in Gitropolis 2026`,
@@ -124,6 +134,7 @@ export function ShareTowerActions({
       tweetText
     )}&url=${encodeURIComponent(shareUrl)}`;
 
+    trackTowerShare("x_intent", username, tower.tier);
     window.open(intentUrl, "_blank", "noopener,noreferrer");
     const copiedImage = await copyCardPngToClipboard();
 
@@ -144,6 +155,7 @@ export function ShareTowerActions({
 
   const handleCopyCardImage = async () => {
     const ok = await copyCardPngToClipboard();
+    if (ok) trackTowerShare("copy_image", username, tower.tier);
     triggerHaptic(ok ? "success" : "warning");
     setCardNotice(
       ok
@@ -157,6 +169,7 @@ export function ShareTowerActions({
     const url = buildShareUrl();
     try {
       await navigator.clipboard.writeText(url);
+      trackTowerShare("copy_link", username, tower.tier);
       triggerHaptic("success");
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
@@ -193,6 +206,7 @@ export function ShareTowerActions({
         <a
           href={downloadHref}
           download={`gitropolis-${username}-2026.png`}
+          onClick={() => trackTowerShare("download_card", username, tower.tier)}
           className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-400/35 bg-sky-500/15 font-semibold text-sky-200 transition hover:bg-sky-500/25 ${
             compact ? "px-3 py-2 text-xs" : "px-4 py-2.5 text-sm"
           }`}

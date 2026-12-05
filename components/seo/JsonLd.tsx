@@ -6,21 +6,57 @@ import {
 } from "@/lib/seo/faq-data";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/site";
 
-export function createWebAppSchema(options?: {
+export function createWebSiteSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    alternateName: ["GitHub Wrapped 2026", "Gitropolis 2026"],
+    url: SITE_URL,
+    description: SITE_DESCRIPTION,
+    inLanguage: "en",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE_URL}/developer/{search_term_string}/2026`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+}
+
+export function createOrganizationSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/icon`,
+    founder: {
+      "@type": "Person",
+      name: "Ajit J Gupta",
+      url: "https://x.com/unfiltered_ajit",
+    },
+    sameAs: ["https://x.com/unfiltered_ajit"],
+  };
+}
+
+export function createSoftwareAppSchema(options?: {
   name?: string;
   url?: string;
   description?: string;
 }) {
   return {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
+    "@type": "SoftwareApplication",
     name: options?.name ?? `${SITE_NAME} — 2026 GitHub Wrapped & 3D Developer City`,
     alternateName: ["Gitropolis", "Gitropolis 2026", "2026 GitHub Wrapped"],
     url: options?.url ?? SITE_URL,
     description: options?.description ?? SITE_DESCRIPTION,
     applicationCategory: "DeveloperApplication",
     applicationSubCategory: "3D GitHub Contribution Visualizer",
-    operatingSystem: "Any",
+    operatingSystem: "Any (Web Browser)",
     inLanguage: "en",
     isAccessibleForFree: true,
     browserRequirements: "Requires WebGL and JavaScript",
@@ -29,8 +65,8 @@ export function createWebAppSchema(options?: {
       "Free 2026 GitHub Wrapped with no OAuth login required",
       "Procedural Three.js 3D city with Orbit, Free-Flight Drone, and Skyline Tour modes",
       "Persistent developer plots and logarithmic tower height scaling",
-      "Downloadable 1200x630 PNG tower share card and X Open Graph preview",
-      "Global 2026 GitHub developer leaderboard",
+      "Downloadable PNG tower share card and X Open Graph preview",
+      "Global 2026 GitHub developer leaderboard and live city statistics",
     ],
     offers: {
       "@type": "Offer",
@@ -44,6 +80,8 @@ export function createWebAppSchema(options?: {
     },
   };
 }
+
+export const createWebAppSchema = createSoftwareAppSchema;
 
 export function createFaqSchema(items: readonly FaqItem[] = GITROPOLIS_FAQ_ITEMS) {
   return {

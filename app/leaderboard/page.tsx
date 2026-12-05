@@ -7,11 +7,12 @@ import { Navbar } from "@/components/navigation/Navbar";
 import {
   JsonLd,
   createBreadcrumbSchema,
-  createWebAppSchema,
+  createSoftwareAppSchema,
 } from "@/components/seo/JsonLd";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getGitropolisRepository } from "@/lib/db/repository";
+import { getDeveloperYearPath } from "@/lib/seo/profile";
 import { SITE_URL } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +54,7 @@ export default async function LeaderboardPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[#070d1a] text-slate-100">
       <JsonLd
-        data={createWebAppSchema({
+        data={createSoftwareAppSchema({
           name: "Gitropolis 2026 Global Leaderboard",
           url: `${SITE_URL}/leaderboard`,
           description:
@@ -194,16 +195,16 @@ export default async function LeaderboardPage() {
                       </td>
                       <td className="px-4 py-3">
                         <Link
-                          href={`/developer/${encodeURIComponent(
-                            tower.developer.username
-                          )}`}
+                          href={getDeveloperYearPath(tower.developer.username)}
                           className="flex items-center gap-3 hover:text-sky-300"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={tower.developer.avatarUrl}
-                            alt={tower.developer.username}
-                            className="h-9 w-9 rounded-xl border border-white/10 bg-slate-900"
+                            alt={`${tower.developer.displayName} (@${tower.developer.username}) GitHub avatar`}
+                            width={36}
+                            height={36}
+                            className="h-9 w-9 rounded-xl border border-white/10 bg-slate-900 object-cover"
                           />
                           <div>
                             <div className="flex items-center gap-1.5">

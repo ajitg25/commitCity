@@ -251,9 +251,15 @@ export function renderDeveloperShareCardImage(
               paddingTop: 6,
             }}
           >
-            <span style={{ fontSize: 16, color: "#94a3b8" }}>
-              Your year in code. Your place in the city.
-            </span>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 16 }}>
+              <span style={{ color: "#7dd3fc", fontWeight: 700 }}>
+                www.gitropolis.space
+              </span>
+              <span style={{ color: "#64748b" }}>•</span>
+              <span style={{ color: "#94a3b8" }}>
+                Your year in code. Your place in the city.
+              </span>
+            </div>
             <span style={{ fontSize: 15, fontWeight: 700, color: "#fcd34d" }}>
               {tower.plotCode}
             </span>

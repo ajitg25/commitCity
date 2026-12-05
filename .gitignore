@@ -49,3 +49,6 @@ next-env.d.ts
 
 # local sqlite runtime store
 /.data
+
+# Local agent tooling (rtk plugin)
+.agents/

@@ -4,14 +4,18 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, Loader2, Search } from "lucide-react";
 import { useNavigationFeedback } from "@/components/navigation/NavigationFeedbackProvider";
+import { trackDeveloperSearch } from "@/lib/analytics/events";
+import { getDeveloperYearPath } from "@/lib/seo/profile";
 import { triggerHaptic } from "@/lib/ux/haptics";
 
 export function WrappedLookupForm({
   placeholder = "Enter your GitHub username (e.g. ajitg25)",
   buttonLabel = "Get My 2026 Wrap",
+  source = "wrapped_form",
 }: {
   placeholder?: string;
   buttonLabel?: string;
+  source?: string;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -27,10 +31,11 @@ export function WrappedLookupForm({
     e.preventDefault();
     if (isSubmitting) return;
     const cleaned = username.trim().replace(/^@/, "");
-    const target = cleaned
-      ? `/developer/${encodeURIComponent(cleaned)}`
-      : "/world";
+    const target = cleaned ? getDeveloperYearPath(cleaned) : "/world";
 
+    if (cleaned) {
+      trackDeveloperSearch(cleaned, source);
+    }
     triggerHaptic("medium");
     setIsSubmitting(true);
     startNavigation(target);

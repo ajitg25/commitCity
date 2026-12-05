@@ -1,11 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { Building2, Compass, Globe2, Trophy } from "lucide-react";
+import { BarChart3, Building2, Compass, Globe2, Trophy } from "lucide-react";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 
 interface NavbarProps {
-  activeRoute?: "home" | "world" | "leaderboard" | "developer" | "wrap";
+  activeRoute?:
+    | "home"
+    | "world"
+    | "leaderboard"
+    | "developer"
+    | "wrap"
+    | "stats"
+    | "guide";
   transparent?: boolean;
 }
 
@@ -17,6 +24,13 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
       shortLabel: "Wrap",
       key: "wrap",
       icon: Globe2,
+    },
+    {
+      href: "/stats",
+      label: "City Stats",
+      shortLabel: "Stats",
+      key: "stats",
+      icon: BarChart3,
     },
     {
       href: "/world",

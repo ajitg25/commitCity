@@ -19,11 +19,12 @@ import {
   createBreadcrumbSchema,
   createFaqSchema,
   createHowToSchema,
-  createWebAppSchema,
+  createSoftwareAppSchema,
 } from "@/components/seo/JsonLd";
 import { BUILDING_TIERS } from "@/lib/calculations/buildingTier";
 import { calculateVirtualTowerHeight } from "@/lib/calculations/towerHeight";
 import { getGitropolisRepository } from "@/lib/db/repository";
+import { getDeveloperYearPath } from "@/lib/seo/profile";
 import { SITE_URL } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
@@ -60,7 +61,7 @@ export default async function GitHubWrapped2026Page() {
   return (
     <div className="flex min-h-screen flex-col bg-[#070d1a] text-slate-100">
       <JsonLd
-        data={createWebAppSchema({
+        data={createSoftwareAppSchema({
           name: "Gitropolis — Free 2026 GitHub Wrapped Generator",
           url: `${SITE_URL}/github-wrapped-2026`,
           description:
@@ -223,7 +224,7 @@ export default async function GitHubWrapped2026Page() {
             {featured.map((dev) => (
               <Link
                 key={dev.id}
-                href={`/developer/${encodeURIComponent(dev.username)}`}
+                href={getDeveloperYearPath(dev.username)}
                 className="flex items-center justify-between rounded-2xl border border-slate-400/15 bg-[#0b1428] p-4 transition hover:border-sky-400/40 hover:bg-[#0f1b35]"
               >
                 <div className="min-w-0">
@@ -245,6 +246,46 @@ export default async function GitHubWrapped2026Page() {
               </Link>
             ))}
           </div>
+        </section>
+
+        {/* Companion SEO & Methodology Guides */}
+        <section className="grid gap-3 border-t border-slate-400/15 pt-8 sm:grid-cols-2 lg:grid-cols-4">
+          <Link
+            href="/developer-wrapped-2026"
+            className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-4 transition hover:border-sky-400/40"
+          >
+            <p className="font-bold text-white">Developer Wrapped 2026</p>
+            <p className="mt-1 text-xs text-slate-400">
+              Compare towers, monuments &amp; four city districts.
+            </p>
+          </Link>
+          <Link
+            href="/github-year-in-review"
+            className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-4 transition hover:border-sky-400/40"
+          >
+            <p className="font-bold text-white">GitHub Year in Review</p>
+            <p className="mt-1 text-xs text-slate-400">
+              2026 coding recap, heatmaps &amp; streak insights.
+            </p>
+          </Link>
+          <Link
+            href="/stats"
+            className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-4 transition hover:border-sky-400/40"
+          >
+            <p className="font-bold text-white">2026 City Statistics</p>
+            <p className="mt-1 text-xs text-slate-400">
+              Live database telemetry, languages &amp; districts.
+            </p>
+          </Link>
+          <Link
+            href="/how-it-works"
+            className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-4 transition hover:border-sky-400/40"
+          >
+            <p className="font-bold text-white">How It Works &amp; Privacy</p>
+            <p className="mt-1 text-xs text-slate-400">
+              Height formula, persistent plots &amp; zero-OAuth policy.
+            </p>
+          </Link>
         </section>
       </main>
 

@@ -22,6 +22,7 @@ import {
 } from "@/components/navigation/LinkPendingIndicator";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
+import { getDeveloperYearPath } from "@/lib/seo/profile";
 import type { TowerData } from "@/types/developer";
 
 interface TowerInspectorPanelProps {
@@ -55,7 +56,9 @@ export function TowerInspectorPanel({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={tower.developer.avatarUrl}
-                alt={tower.developer.username}
+                alt={`${tower.developer.displayName} (@${tower.developer.username}) GitHub avatar`}
+                width={56}
+                height={56}
                 className="h-14 w-14 rounded-2xl border border-white/15 bg-slate-900 object-cover shadow-md"
               />
               <div>
@@ -214,9 +217,7 @@ export function TowerInspectorPanel({
             {/* Action Buttons */}
             <div className="flex items-center gap-2 pt-1">
               <Link
-                href={`/developer/${encodeURIComponent(
-                  tower.developer.username
-                )}`}
+                href={getDeveloperYearPath(tower.developer.username)}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
               >
                 <PendingLinkIcon className="h-3.5 w-3.5 shrink-0 animate-spin">

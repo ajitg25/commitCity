@@ -4,7 +4,9 @@ import {
   JsonLd,
   createFaqSchema,
   createHowToSchema,
-  createWebAppSchema,
+  createOrganizationSchema,
+  createSoftwareAppSchema,
+  createWebSiteSchema,
 } from "@/components/seo/JsonLd";
 import { getGitropolisRepository } from "@/lib/db/repository";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo/site";
@@ -33,7 +35,9 @@ export default async function HomePage() {
   const developers = await getGitropolisRepository().listAllDevelopers();
   return (
     <>
-      <JsonLd data={createWebAppSchema()} />
+      <JsonLd data={createWebSiteSchema()} />
+      <JsonLd data={createOrganizationSchema()} />
+      <JsonLd data={createSoftwareAppSchema()} />
       <JsonLd data={createFaqSchema()} />
       <JsonLd data={createHowToSchema()} />
       <HomeLanding initialDevelopers={developers} />

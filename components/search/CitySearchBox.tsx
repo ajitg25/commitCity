@@ -2,6 +2,7 @@
 
 import { Loader2, Search, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
+import { trackDeveloperSearch } from "@/lib/analytics/events";
 import { triggerHaptic } from "@/lib/ux/haptics";
 import type { TowerData } from "@/types/developer";
 
@@ -55,6 +56,7 @@ export function CitySearchBox({
     e.preventDefault();
     if (!trimmed) return;
     if (exactMatch) {
+      trackDeveloperSearch(trimmed, "world_search_cached");
       triggerHaptic("select");
       onSelectTower(exactMatch);
       setOpen(false);
@@ -67,6 +69,7 @@ export function CitySearchBox({
       return;
     }
     if (onLookupGitHub) {
+      trackDeveloperSearch(trimmed, "world_search_live");
       triggerHaptic("medium");
       await onLookupGitHub(trimmed);
       setOpen(false);

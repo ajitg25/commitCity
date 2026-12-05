@@ -22,6 +22,8 @@ import { Navbar } from "@/components/navigation/Navbar";
 import { useNavigationFeedback } from "@/components/navigation/NavigationFeedbackProvider";
 import { FaqSection } from "@/components/seo/FaqSection";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
+import { trackDeveloperSearch, trackWorldExploration } from "@/lib/analytics/events";
+import { getDeveloperYearPath } from "@/lib/seo/profile";
 import { triggerHaptic } from "@/lib/ux/haptics";
 import type { DeveloperProfile } from "@/types/developer";
 
@@ -61,10 +63,13 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
     e.preventDefault();
     if (isSubmitting) return;
     const cleaned = username.trim().replace(/^@/, "");
-    const target = cleaned
-      ? `/developer/${encodeURIComponent(cleaned)}`
-      : "/world";
+    const target = cleaned ? getDeveloperYearPath(cleaned) : "/world";
 
+    if (cleaned) {
+      trackDeveloperSearch(cleaned, "home_hero");
+    } else {
+      trackWorldExploration("hero_empty_submit", "home_hero");
+    }
     triggerHaptic("medium");
     setIsSubmitting(true);
     startNavigation(target);
@@ -95,20 +100,23 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
             <div className="pointer-events-auto max-w-2xl space-y-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/12 px-3.5 py-1 text-xs font-semibold text-sky-300 backdrop-blur-md">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>2026 GitHub Wrapped &amp; Procedural 3D Developer City</span>
+                <span>Free 2026 Coding Recap &amp; Persistent 3D Developer City</span>
               </div>
 
               <div className="space-y-3">
                 <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
-                  Your year in code.
-                  <span className="block bg-gradient-to-r from-sky-300 via-cyan-200 to-amber-300 bg-clip-text text-transparent">
-                    Your place in the city.
+                  GitHub Wrapped 2026
+                  <span className="mt-1 block bg-gradient-to-r from-sky-300 via-cyan-200 to-amber-300 bg-clip-text text-3xl text-transparent sm:text-5xl">
+                    Your Year in Code, Built Into a City.
                   </span>
                 </h1>
                 <p className="max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                  Claim your free 2026 GitHub Wrapped with zero login required.
-                  Every developer gets a persistent plot and a 3D skyscraper
-                  powered by their 2026 public commits.
+                  Gitropolis converts your public 2026 GitHub contributions into
+                  a unique virtual tower inside a persistent 3D developer city.
+                  Search any GitHub username to discover your 2026 developer
+                  recap, see your tower and district, compare with builders
+                  worldwide, and share your developer identity — zero login
+                  required.
                 </p>
               </div>
 
@@ -156,6 +164,7 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href="/world"
+                  onClick={() => trackWorldExploration("explore_world", "home_hero")}
                   className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/25 transition hover:bg-amber-300"
                 >
                   <PendingLinkIcon>
@@ -166,6 +175,7 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
 
                 <Link
                   href="/world?mode=fly"
+                  onClick={() => trackWorldExploration("fly_mode", "home_hero")}
                   className="inline-flex items-center gap-2 rounded-xl border border-amber-400/35 bg-amber-400/12 px-4 py-3 text-sm font-semibold text-amber-200 backdrop-blur-md transition hover:bg-amber-400/20"
                 >
                   <PendingLinkIcon>
@@ -192,6 +202,46 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
                   <Globe2 className="h-4 w-4" />
                   <span>Orbit Background</span>
                 </button>
+              </div>
+
+              {/* Discovery Links */}
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+                <Link
+                  href="/github-wrapped-2026"
+                  className="rounded-lg border border-slate-400/20 bg-slate-900/75 px-3 py-1.5 transition hover:border-sky-400/40 hover:text-white"
+                >
+                  GitHub Wrapped 2026 Guide
+                </Link>
+                <Link
+                  href="/developer-wrapped-2026"
+                  className="rounded-lg border border-slate-400/20 bg-slate-900/75 px-3 py-1.5 transition hover:border-sky-400/40 hover:text-white"
+                >
+                  Developer Wrapped 2026
+                </Link>
+                <Link
+                  href="/github-year-in-review"
+                  className="rounded-lg border border-slate-400/20 bg-slate-900/75 px-3 py-1.5 transition hover:border-sky-400/40 hover:text-white"
+                >
+                  2026 Year in Review
+                </Link>
+                <Link
+                  href="/stats"
+                  className="rounded-lg border border-slate-400/20 bg-slate-900/75 px-3 py-1.5 transition hover:border-sky-400/40 hover:text-white"
+                >
+                  City Statistics
+                </Link>
+                <Link
+                  href="/how-it-works"
+                  className="rounded-lg border border-slate-400/20 bg-slate-900/75 px-3 py-1.5 transition hover:border-sky-400/40 hover:text-white"
+                >
+                  How It Works
+                </Link>
+                <Link
+                  href="/data-and-privacy"
+                  className="rounded-lg border border-slate-400/20 bg-slate-900/75 px-3 py-1.5 transition hover:border-sky-400/40 hover:text-white"
+                >
+                  Data &amp; Privacy
+                </Link>
               </div>
 
               {/* Global World Stats */}
