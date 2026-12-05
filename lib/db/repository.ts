@@ -3,6 +3,7 @@ import { getCityConfig } from "@/constants/cities";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getMockDevelopersForCity } from "@/lib/data/mockDevelopers";
 import { tryGetSqliteDatabase } from "@/lib/db/sqliteStore";
+import { TemporarilyUnavailableError } from "@/lib/errors";
 import {
   getDeveloperByUsernameFromSupabase,
   isSupabaseConfigured,
@@ -15,6 +16,24 @@ import type {
   DeveloperProfile,
   TowerData,
 } from "@/types/developer";
+
+/**
+ * Runs a Supabase read with one retry. Failures are logged and thrown: serving
+ * sample residents instead would make real developers look like they don't exist.
+ */
+async function readRemote<T>(label: string, read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } catch (firstError) {
+    console.warn(`[Gitropolis][DB] ${label} failed, retrying once.`, firstError);
+    try {
+      return await read();
+    } catch (err) {
+      console.error(`[Gitropolis][DB] ${label} failed after retry.`, err);
+      throw new TemporarilyUnavailableError(`Database unavailable (${label}).`, { cause: err });
+    }
+  }
+}
 
 interface DeveloperJoinRow {
   id: string;
@@ -223,14 +242,10 @@ export class GitropolisRepository {
 
   async listAllDevelopers(): Promise<DeveloperProfile[]> {
     if (this.useRemoteSupabase) {
-      try {
+      return readRemote("list developers", async () => {
         const remote = await listDevelopersFromSupabase();
-        if (remote && remote.length > 0) {
-          this.remoteSeedChecked = true;
-          return remote;
-        }
-        if (remote && remote.length === 0 && !this.remoteSeedChecked) {
-          this.remoteSeedChecked = true;
+        if (!remote) throw new Error("Supabase is not configured.");
+        if (remote.length === 0 && !this.remoteSeedChecked) {
           const starterDevs = getMockDevelopersForCity("global", 140);
           const initialWorld = generateCityWorld({
             cityId: "global",
@@ -238,11 +253,12 @@ export class GitropolisRepository {
           });
           await upsertBatchToSupabase(initialWorld.towers, initialWorld.plots);
           const seeded = await listDevelopersFromSupabase();
-          if (seeded) return seeded;
+          this.remoteSeedChecked = true;
+          return seeded ?? [];
         }
-      } catch {
-        // Graceful fallback to local SQLite if Supabase is momentarily unreachable
-      }
+        this.remoteSeedChecked = true;
+        return remote;
+      });
     }
 
     const db = this.getLocalDb();
@@ -269,18 +285,13 @@ export class GitropolisRepository {
     const cleaned = username.trim().replace(/^@/, "");
 
     if (this.useRemoteSupabase) {
-      try {
-        const remote = await getDeveloperByUsernameFromSupabase(cleaned);
-        if (remote) return remote;
-        // If remote DB has 0 rows overall, bootstrap starter residents first
-        if (!this.remoteSeedChecked) {
-          await this.listAllDevelopers();
-          return await getDeveloperByUsernameFromSupabase(cleaned);
-        }
-        return null;
-      } catch {
-        // Fallback to local SQLite if Supabase is unreachable
-      }
+      const remote = await readRemote(`find @${cleaned}`, () =>
+        getDeveloperByUsernameFromSupabase(cleaned)
+      );
+      if (remote || this.remoteSeedChecked) return remote;
+      // If remote DB has 0 rows overall, bootstrap starter residents first
+      await this.listAllDevelopers();
+      return readRemote(`find @${cleaned}`, () => getDeveloperByUsernameFromSupabase(cleaned));
     }
 
     const db = this.getLocalDb();

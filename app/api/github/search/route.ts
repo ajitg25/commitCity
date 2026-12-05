@@ -16,6 +16,18 @@ const searchSchema = z.object({
 const SYNC_TTL_MS = 1000 * 60 * 15;
 
 export async function GET(request: NextRequest) {
+  try {
+    return await handleSearch(request);
+  } catch (err) {
+    console.error("[Gitropolis][API] GitHub search failed.", err);
+    return NextResponse.json(
+      { error: "The city is busy right now. Please try again in a moment." },
+      { status: 503 }
+    );
+  }
+}
+
+async function handleSearch(request: NextRequest) {
   const clientIp =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   const rate = checkRateLimit(`gh-search:${clientIp}`, 30, 60_000);
@@ -72,7 +84,7 @@ export async function GET(request: NextRequest) {
     }
     return NextResponse.json(
       { error: result.error ?? "Developer not found" },
-      { status: 404 }
+      { status: result.notFound ? 404 : 503 }
     );
   }
 

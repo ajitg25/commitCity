@@ -3,6 +3,7 @@ import { cache } from "react";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getGitropolisRepository } from "@/lib/db/repository";
+import { TemporarilyUnavailableError } from "@/lib/errors";
 import { hasServerGitHubToken } from "@/lib/github/client";
 import { lookupPublicGitHubDeveloper } from "@/lib/github/service";
 import {
@@ -55,9 +56,20 @@ export const resolveDeveloperProfile = cache(
         "global"
       );
       if (liveResult.developer) {
-        const saved = await repo.upsertDeveloperAndAssignTower(liveResult.developer);
-        matchedDev = saved.developer;
+        try {
+          const saved = await repo.upsertDeveloperAndAssignTower(liveResult.developer);
+          matchedDev = saved.developer;
+        } catch (err) {
+          console.error(`[Gitropolis][Profile] Could not save @${decodedUsername}.`, err);
+          // A returning developer can still be served from the stored record
+          if (!matchedDev) {
+            throw new TemporarilyUnavailableError(`Could not save @${decodedUsername}.`, { cause: err });
+          }
+        }
       } else if (!matchedDev) {
+        if (!liveResult.notFound) {
+          throw new TemporarilyUnavailableError(`Lookup failed for @${decodedUsername}.`);
+        }
         lookupError = liveResult.error ?? "Developer not found on GitHub.";
       }
     }
@@ -71,15 +83,21 @@ export const resolveDeveloperProfile = cache(
     }
 
     const allDevelopers = await repo.listAllDevelopers();
+    const isMatch = (username: string) =>
+      username.toLowerCase() === matchedDev!.username.toLowerCase();
     const world = generateCityWorld({
       cityId: "global",
-      developers: allDevelopers,
+      // A just-saved developer may not be in the roster read yet
+      developers: allDevelopers.some((d) => isMatch(d.username))
+        ? allDevelopers
+        : [...allDevelopers, matchedDev],
     });
 
-    const tower =
-      world.towers.find(
-        (t) => t.developer.username.toLowerCase() === matchedDev!.username.toLowerCase()
-      ) ?? null;
+    const tower = world.towers.find((t) => isMatch(t.developer.username));
+    if (!tower) {
+      console.error(`[Gitropolis][Profile] No tower could be placed for @${matchedDev.username}.`);
+      throw new TemporarilyUnavailableError(`No tower for @${matchedDev.username}.`);
+    }
 
     return {
       developer: matchedDev,

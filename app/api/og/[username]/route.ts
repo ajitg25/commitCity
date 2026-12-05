@@ -22,6 +22,8 @@ export async function GET(
     if (live.developer) {
       const saved = await repo.upsertDeveloperAndAssignTower(live.developer);
       matchedDev = saved.developer;
+    } else if (!live.notFound) {
+      return NextResponse.json({ error: live.error }, { status: 503 });
     }
   }
 

@@ -9,6 +9,8 @@ const profileCache = new MemoryTTLCache<DeveloperProfile>(1000 * 60 * 15);
 export interface GitHubLookupResult {
   developer: DeveloperProfile | null;
   error?: string;
+  /** True only when GitHub confirms the account does not exist (or the name is invalid). */
+  notFound?: boolean;
 }
 
 export async function lookupPublicGitHubDeveloper(
@@ -17,7 +19,7 @@ export async function lookupPublicGitHubDeveloper(
 ): Promise<GitHubLookupResult> {
   const username = rawUsername.trim().replace(/^@/, "");
   if (!/^[a-zA-Z0-9-]{1,39}$/.test(username)) {
-    return { developer: null, error: "Invalid GitHub username format." };
+    return { developer: null, error: "Invalid GitHub username format.", notFound: true };
   }
 
   const city = getCityConfig("global");
@@ -32,12 +34,15 @@ export async function lookupPublicGitHubDeveloper(
   );
 
   if (!userRes.data) {
+    if (userRes.status === 404) {
+      return { developer: null, error: `GitHub user "@${username}" was not found.`, notFound: true };
+    }
+    console.error(
+      `[Gitropolis][GitHub] User lookup failed for @${username} (status ${userRes.status}): ${userRes.error}`
+    );
     return {
       developer: null,
-      error:
-        userRes.status === 404
-          ? `GitHub user "@${username}" was not found.`
-          : userRes.error ?? "Unable to reach GitHub API.",
+      error: "GitHub is temporarily unavailable. Please try again shortly.",
     };
   }
 

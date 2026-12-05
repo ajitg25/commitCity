@@ -22,7 +22,7 @@ export async function GET(
       if (!developer) {
         return NextResponse.json(
           { error: live.error ?? "Developer not found" },
-          { status: 404 }
+          { status: live.notFound ? 404 : 503 }
         );
       }
     } else {
