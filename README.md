@@ -112,7 +112,7 @@ Defined in [001_initial_schema.sql](supabase/migrations/001_initial_schema.sql) 
 - **Crawlable SSR**: no route-level `loading.tsx` boundaries, so crawlers receive full visible HTML without JavaScript. `/world` with query params is `noindex, follow`.
 - **Structured data** (`components/seo/JsonLd.tsx`): `WebSite` (with `SearchAction`), `Organization`, `SoftwareApplication`, `FAQPage`, `ProfilePage`, and `BreadcrumbList`.
 - **robots.txt**: allows all public pages, `/api/og/` share images, and `/llms.txt` for search and AI crawlers (Googlebot, Bingbot, OAI-SearchBot, PerplexityBot, ClaudeBot, …); blocks internal JSON APIs.
-- **Analytics** (`lib/analytics/events.ts`): Vercel Analytics, GA4, and GTM with `developer_username_search`, `developer_tower_viewed`, `share_tower_clicked`, and `explore_3d_world_click` events.
+- **Analytics** (`lib/analytics/events.ts`): Vercel Analytics and GA4 (gtag.js) with `developer_username_search`, `developer_tower_viewed`, `share_tower_clicked`, and `explore_3d_world_click` events.
 
 ---
 

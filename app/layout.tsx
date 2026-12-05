@@ -67,16 +67,6 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#070d1a] text-slate-50 antialiased selection:bg-sky-500/30 selection:text-sky-100">
         <NavigationFeedbackProvider>{children}</NavigationFeedbackProvider>
         <Analytics />
-        <Script id="google-tag-manager-init" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-          `}
-        </Script>
-        <Script
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-K5B3FFCF"
-          strategy="afterInteractive"
-        />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-CTRMRXKQ3Y"
           strategy="afterInteractive"

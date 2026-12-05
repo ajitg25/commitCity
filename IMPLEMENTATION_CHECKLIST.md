@@ -31,6 +31,6 @@
 - [x] Canonical `/developer/[username]/2026` profiles with real 404s and `noindex` for mock/0-commit profiles
 - [x] Guide pages (`/github-wrapped-2026`, `/developer-wrapped-2026`, `/github-year-in-review`, `/how-it-works`, `/data-and-privacy`, `/stats`)
 - [x] Full SSR HTML (no route-level `loading.tsx`), JSON-LD schemas, robots/sitemap/llms.txt rules
-- [x] Conversion analytics events (GA4 / GTM / Vercel Analytics)
+- [x] Conversion analytics events (GA4 / Vercel Analytics)
 - [x] Production on custom domain `www.gitropolis.space`
 - [ ] Search Console & Bing Webmaster verification + sitemap submission
