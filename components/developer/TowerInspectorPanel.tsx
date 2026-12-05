@@ -43,7 +43,7 @@ export function TowerInspectorPanel({
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 24 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          className="pointer-events-auto absolute right-4 top-20 z-20 max-h-[calc(100vh-16rem)] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto rounded-2xl border border-slate-400/25 bg-[#070f20]/95 text-slate-100 shadow-2xl shadow-black/60 backdrop-blur-xl"
+          className="pointer-events-auto absolute right-4 top-20 z-20 max-h-[calc(100dvh-13.5rem)] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto rounded-2xl border border-slate-400/25 bg-[#070f20]/95 text-slate-100 shadow-2xl shadow-black/60 backdrop-blur-xl"
         >
           {/* Header Banner */}
           <div
@@ -211,33 +211,36 @@ export function TowerInspectorPanel({
               </span>
             </div>
 
-            {/* Share Actions */}
-            <ShareTowerActions tower={tower} compact />
+            {/* Pinned to the bottom of the card so actions never need scrolling */}
+            <div className="sticky bottom-0 -mx-5 -mb-4 space-y-2 border-t border-slate-400/15 bg-[#070f20] px-5 pb-4 pt-3">
+              {/* Share Actions */}
+              <ShareTowerActions tower={tower} compact />
 
-            {/* Action Buttons */}
-            <div className="flex items-center gap-2 pt-1">
-              <Link
-                href={getDeveloperYearPath(tower.developer.username)}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
-              >
-                <PendingLinkIcon className="h-3.5 w-3.5 shrink-0 animate-spin">
-                  <Building2 className="h-3.5 w-3.5" />
-                </PendingLinkIcon>
-                <PendingLinkLabel
-                  idle="Open Developer Profile"
-                  pendingText="Opening Profile..."
-                />
-              </Link>
+              {/* Action Buttons */}
+              <div className="flex items-center gap-2 pt-1">
+                <Link
+                  href={getDeveloperYearPath(tower.developer.username)}
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
+                >
+                  <PendingLinkIcon className="h-3.5 w-3.5 shrink-0 animate-spin">
+                    <Building2 className="h-3.5 w-3.5" />
+                  </PendingLinkIcon>
+                  <PendingLinkLabel
+                    idle="Open Developer Profile"
+                    pendingText="Opening Profile..."
+                  />
+                </Link>
 
-              <a
-                href={tower.developer.profileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-1 rounded-xl border border-slate-400/25 bg-slate-800/80 px-3 py-2.5 text-xs font-medium text-slate-100 transition hover:bg-slate-700"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
+                <a
+                  href={tower.developer.profileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-1 rounded-xl border border-slate-400/25 bg-slate-800/80 px-3 py-2.5 text-xs font-medium text-slate-100 transition hover:bg-slate-700"
+                >
+                  <span>GitHub</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
             </div>
           </div>
         </motion.aside>

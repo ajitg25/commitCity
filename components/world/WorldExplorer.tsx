@@ -27,7 +27,6 @@ import { TowerInspectorPanel } from "@/components/developer/TowerInspectorPanel"
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { CitySearchBox } from "@/components/search/CitySearchBox";
 import type { CityCanvasHandle } from "@/components/world/CityCanvas";
-import { RadarMinimap } from "@/components/world/RadarMinimap";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { triggerHaptic } from "@/lib/ux/haptics";
@@ -612,15 +611,8 @@ export function WorldExplorer({
           </div>
         </div>
 
-        {/* Bottom Right (Desktop / Tablet): Radar Minimap, Camera Controls & Hint */}
+        {/* Bottom Right (Desktop / Tablet): Camera Controls & Hint */}
         <div className="hidden flex-col items-end gap-2 sm:flex">
-          <RadarMinimap
-            worldData={worldData}
-            telemetry={telemetry}
-            selectedTower={selectedTower}
-            onSelectTower={handleSelectTowerFromUI}
-          />
-
           <div className="pointer-events-auto flex items-center gap-1 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1.5 shadow-xl backdrop-blur-xl">
             <button
               type="button"

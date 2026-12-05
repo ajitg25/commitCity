@@ -89,7 +89,7 @@ Defined in [001_initial_schema.sql](supabase/migrations/001_initial_schema.sql) 
 - `/how-it-works` — Tower height formula, GraphQL data pipeline, and ring generation
 - `/data-and-privacy` — Zero-OAuth policy, private repo exclusion, and indexability rules
 - `/stats` — Live aggregate city statistics (towers, commits, languages, districts)
-- `/world` — Fullscreen 3D World Explorer (`?focus=<username>`, `?mode=fly|tour`), City Radar Minimap, district jumps, and slide-over Tower Inspector
+- `/world` — Fullscreen 3D World Explorer (`?focus=<username>`, `?mode=fly|tour`), district jumps, and slide-over Tower Inspector
 - `/developer/[username]/2026` — Canonical developer profile: 2026 public commit breakdown, persistent plot code, activity heatmap, and `1200×630` share card preview (`/developer/[username]` permanently redirects here)
 - `/leaderboard` — Global ranking of persisted developer towers with direct `Fly` links
 - `/llms.txt`, `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` — Search & AI crawler metadata endpoints

@@ -15,7 +15,7 @@
 ## Phase 4: Game Experience & Flight Modes
 - [x] Multi-mode camera controller: Orbit, Free-Flight Drone (`F`), and Autopilot Skyline Tour (`T`)
 - [x] Curved Fly-To transitions from search and leaderboard
-- [x] Atmospheric sky dome, coastal ocean & hills, clouds, Day/Dusk/Night/Cycle lighting, vehicles with headlights, pedestrians, 3D landmark labels, and City Radar Minimap
+- [x] Atmospheric sky dome, coastal ocean & hills, clouds, Day/Dusk/Night/Cycle lighting, vehicles with headlights, pedestrians, 3D landmark labels, and district quick-jumps
 
 ## Phase 5 & 6: Database Persistence & GitHub Integration
 - [x] PostgreSQL + PostGIS migration schema (`supabase/migrations/001_initial_schema.sql`)
