@@ -156,7 +156,7 @@ export default async function GitHubWrapped2026Page() {
               <Download className="h-4 w-4" />
             </div>
             <h2 className="mt-3 text-base font-bold text-white">
-              Instant X Share Card (1200×630)
+              Instant X Share Card
             </h2>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
               Post directly to X with native mobile image sharing, one-click

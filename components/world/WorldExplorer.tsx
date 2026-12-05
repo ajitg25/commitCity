@@ -191,7 +191,7 @@ export function WorldExplorer({
           );
         } else {
           setStatusMessage(
-            `Saved @${dev.username} (${dev.publicCommits.toLocaleString()} commits, ${dev.dataQuality}) at ${dev.assignedPlotCode ?? "new plot"}.`
+            `Saved @${dev.username} (${dev.publicCommits.toLocaleString()} commits) at ${dev.assignedPlotCode ?? "new plot"}.`
           );
         }
         if (placed) {

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getGitropolisRepository } from "@/lib/db/repository";
+import { hasServerGitHubToken } from "@/lib/github/client";
 import { lookupPublicGitHubDeveloper } from "@/lib/github/service";
 import { checkRateLimit } from "@/lib/validation/rateLimit";
 
@@ -43,10 +44,16 @@ export async function GET(request: NextRequest) {
   const repo = getGitropolisRepository();
   const existing = await repo.getDeveloperByUsername(cleaned);
 
-  // Return stored resident or fresh-enough synced GitHub profile without re-hitting GitHub
+  // Return stored resident or fresh-enough synced GitHub profile without re-hitting GitHub,
+  // unless GITHUB_TOKEN is now available to upgrade an earlier estimated record.
   if (existing && !forceRefresh) {
     const ageMs = Date.now() - Date.parse(existing.lastSyncedAt);
-    if (existing.dataQuality === "mock" || ageMs < SYNC_TTL_MS) {
+    const needsTokenUpgrade =
+      existing.dataQuality === "estimated" &&
+      hasServerGitHubToken() &&
+      (existing.dataNote?.includes("GITHUB_TOKEN") || ageMs > 1000 * 60 * 2);
+
+    if (!needsTokenUpgrade && (existing.dataQuality === "mock" || ageMs < SYNC_TTL_MS)) {
       const world = generateCityWorld({
         cityId: "global",
         developers: await repo.listAllDevelopers(),

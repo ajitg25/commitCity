@@ -220,9 +220,18 @@ export async function collectPublicCommitsForYear(
         topRepo,
         streakDays: computeLongestStreak(calendar),
         calendar,
-        note: "Verified 2026 public commit contributions via GitHub GraphQL (excludes private contributions).",
+        note: "Verified 2026 public commit contributions.",
       };
     }
+
+    console.error(
+      `[Gitropolis][GitHub] GraphQL verification failed for @${user.login}; falling back to public contribution graph.`,
+      gql.error ?? "Missing contributionsCollection in GraphQL response"
+    );
+  } else {
+    console.warn(
+      `[Gitropolis][GitHub] GITHUB_TOKEN is not set in server environment; using public contribution fallback for @${user.login}.`
+    );
   }
 
   // Primary unauthenticated source: GitHub's public 2026 contribution calendar
@@ -235,9 +244,13 @@ export async function collectPublicCommitsForYear(
       topRepo,
       streakDays: computeLongestStreak(publicCal.days),
       calendar: publicCal.days,
-      note: "2026 public contributions from your GitHub contribution graph (includes commits, PRs & issues across all public repos; set GITHUB_TOKEN for commit-only GraphQL verification).",
+      note: "2026 public GitHub contribution graph data.",
     };
   }
+
+  console.warn(
+    `[Gitropolis][GitHub] Public contribution calendar unavailable for @${user.login}; trying Commit Search API.`
+  );
 
   // Secondary fallback: GitHub Commit Search API
   const searchQuery = encodeURIComponent(
@@ -257,6 +270,10 @@ export async function collectPublicCommitsForYear(
       note: "Public non-merge commits across default branches via GitHub Commit Search.",
     };
   }
+
+  console.warn(
+    `[Gitropolis][GitHub] Commit Search API failed for @${user.login} (${searchRes.error ?? searchRes.status}); scanning recent 2026 repos.`
+  );
 
   // Tertiary fallback: inspect active 2026 repos
   const seenShas = new Set<string>();

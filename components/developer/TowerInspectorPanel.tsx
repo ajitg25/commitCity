@@ -10,7 +10,6 @@ import {
   GitCommitHorizontal,
   Layers,
   MapPin,
-  ShieldAlert,
   ShieldCheck,
   Trophy,
   X,
@@ -191,28 +190,21 @@ export function TowerInspectorPanel({
               </div>
             </div>
 
-            {/* Data Quality Transparency Badge */}
+            {/* Data Source Transparency Badge */}
             <div
               className={`flex items-center gap-2 rounded-xl px-3 py-2 text-[11px] ${
                 tower.developer.dataQuality === "verified"
                   ? "bg-emerald-500/12 text-emerald-300 ring-1 ring-emerald-500/25"
-                  : tower.developer.dataQuality === "estimated"
-                    ? "bg-amber-500/12 text-amber-200 ring-1 ring-amber-500/25"
-                    : "bg-sky-500/12 text-sky-200 ring-1 ring-sky-500/25"
+                  : "bg-sky-500/12 text-sky-200 ring-1 ring-sky-500/25"
               }`}
             >
-              {tower.developer.dataQuality === "verified" ? (
-                <ShieldCheck className="h-4 w-4 shrink-0" />
-              ) : (
-                <ShieldAlert className="h-4 w-4 shrink-0" />
-              )}
+              <ShieldCheck className="h-4 w-4 shrink-0" />
               <span>
-                {tower.developer.dataNote ??
-                  (tower.developer.dataQuality === "verified"
-                    ? "Verified 2026 public GitHub contribution count."
-                    : tower.developer.dataQuality === "estimated"
-                      ? "2026 public GitHub contribution graph data."
-                      : "Sample 2026 city resident dataset for procedural world preview.")}
+                {tower.developer.dataQuality === "verified"
+                  ? "Verified 2026 public GitHub commit count."
+                  : tower.developer.dataQuality === "estimated"
+                    ? "2026 public GitHub activity data."
+                    : "Sample 2026 city resident dataset for procedural world preview."}
               </span>
             </div>
 

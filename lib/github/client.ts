@@ -30,12 +30,17 @@ export interface GitHubRestCommit {
   parents: Array<{ sha: string }>;
 }
 
+function getGitHubToken(): string | undefined {
+  const token = process.env.GITHUB_TOKEN?.trim();
+  return token ? token : undefined;
+}
+
 function getHeaders(): HeadersInit {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "User-Agent": "Gitropolis-App/1.0",
   };
-  const token = process.env.GITHUB_TOKEN;
+  const token = getGitHubToken();
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
@@ -43,7 +48,7 @@ function getHeaders(): HeadersInit {
 }
 
 export function hasServerGitHubToken(): boolean {
-  return Boolean(process.env.GITHUB_TOKEN);
+  return Boolean(getGitHubToken());
 }
 
 export async function fetchGitHubJson<T>(url: string): Promise<{
@@ -80,7 +85,7 @@ export async function fetchGitHubGraphQL<T>(
   query: string,
   variables: Record<string, unknown>
 ): Promise<{ data: T | null; error?: string }> {
-  const token = process.env.GITHUB_TOKEN;
+  const token = getGitHubToken();
   if (!token) {
     return { data: null, error: "Server GITHUB_TOKEN not configured" };
   }

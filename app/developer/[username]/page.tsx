@@ -11,7 +11,6 @@ import {
   GitCommitHorizontal,
   Layers,
   MapPin,
-  ShieldAlert,
   ShieldCheck,
   Trophy,
 } from "lucide-react";
@@ -29,6 +28,7 @@ import { SeededRandom, hashString } from "@/game/core/SeededRandom";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
 import { getGitropolisRepository } from "@/lib/db/repository";
+import { hasServerGitHubToken } from "@/lib/github/client";
 import { lookupPublicGitHubDeveloper } from "@/lib/github/service";
 
 export const dynamic = "force-dynamic";
@@ -102,11 +102,18 @@ export default async function DeveloperProfilePage({
   let matchedDev = await repo.getDeveloperByUsername(decodedUsername);
   let lookupError: string | null = null;
 
-  // Fetch & persist real GitHub user if not yet stored or stale (>15m)
+  // Fetch & persist real GitHub user if not yet stored, stale (>15m), or upgradable with GITHUB_TOKEN
+  const ageMs = matchedDev ? Date.now() - Date.parse(matchedDev.lastSyncedAt) : 0;
+  const needsTokenUpgrade = Boolean(
+    matchedDev &&
+      matchedDev.dataQuality === "estimated" &&
+      hasServerGitHubToken() &&
+      (matchedDev.dataNote?.includes("GITHUB_TOKEN") || ageMs > 1000 * 60 * 2)
+  );
   const needsLiveSync =
     !matchedDev ||
-    (matchedDev.dataQuality !== "mock" &&
-      Date.now() - Date.parse(matchedDev.lastSyncedAt) > 1000 * 60 * 15);
+    needsTokenUpgrade ||
+    (matchedDev.dataQuality !== "mock" && ageMs > 1000 * 60 * 15);
 
   if (needsLiveSync) {
     const liveResult = await lookupPublicGitHubDeveloper(
@@ -377,23 +384,16 @@ export default async function DeveloperProfilePage({
               className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-xs ${
                 matchedDev.dataQuality === "verified"
                   ? "bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-500/25"
-                  : matchedDev.dataQuality === "estimated"
-                    ? "bg-amber-500/10 text-amber-200 ring-1 ring-amber-500/25"
-                    : "bg-sky-500/10 text-sky-200 ring-1 ring-sky-500/25"
+                  : "bg-sky-500/10 text-sky-200 ring-1 ring-sky-500/25"
               }`}
             >
-              {matchedDev.dataQuality === "verified" ? (
-                <ShieldCheck className="h-4 w-4 shrink-0" />
-              ) : (
-                <ShieldAlert className="h-4 w-4 shrink-0" />
-              )}
+              <ShieldCheck className="h-4 w-4 shrink-0" />
               <span>
-                {matchedDev.dataNote ??
-                  (matchedDev.dataQuality === "verified"
-                    ? "Verified via server-side GitHub GraphQL contributionsCollection for 2026."
-                    : matchedDev.dataQuality === "estimated"
-                      ? "2026 public GitHub contribution graph data."
-                      : "Sample 2026 global resident profile persisted in database.")}
+                {matchedDev.dataQuality === "verified"
+                  ? "Verified via server-side GitHub GraphQL contributionsCollection for 2026."
+                  : matchedDev.dataQuality === "estimated"
+                    ? "2026 public GitHub activity data."
+                    : "Sample 2026 global resident profile persisted in database."}
               </span>
             </div>
           </div>
@@ -436,7 +436,7 @@ export default async function DeveloperProfilePage({
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-bold text-white">
-                  Shareable Tower Card (1200×630)
+                  Shareable Tower Card
                 </h2>
                 <p className="text-xs text-slate-400">
                   Preview shown when sharing your Gitropolis profile link on X or downloading as PNG.
