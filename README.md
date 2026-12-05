@@ -2,6 +2,8 @@
 
 > **Your year in code. Your place in the city.**
 
+**Live:** [www.gitropolis.space](https://www.gitropolis.space) · Free GitHub Wrapped 2026, no login required
+
 Gitropolis is an interactive 3D developer metropolis powered by Next.js, TypeScript, Three.js, and Supabase. Every GitHub developer gets a persistent plot inside one shared, procedurally generated global 3D city where their building's height, architectural tier, and skyline presence reflect their **2026 public GitHub commits**.
 
 ---
@@ -82,8 +84,13 @@ Defined in [001_initial_schema.sql](supabase/migrations/001_initial_schema.sql) 
 ### Pages
 - `/` — Landing experience with live interactive 3D world background, search, FAQ, and global stats
 - `/github-wrapped-2026` — Dedicated free 2026 GitHub Wrapped generator & guide
+- `/developer-wrapped-2026` — Architectural tiers, city districts, and builder comparison guide
+- `/github-year-in-review` — 2026 coding recap, streak, and heatmap overview
+- `/how-it-works` — Tower height formula, GraphQL data pipeline, and ring generation
+- `/data-and-privacy` — Zero-OAuth policy, private repo exclusion, and indexability rules
+- `/stats` — Live aggregate city statistics (towers, commits, languages, districts)
 - `/world` — Fullscreen 3D World Explorer (`?focus=<username>`, `?mode=fly|tour`), City Radar Minimap, district jumps, and slide-over Tower Inspector
-- `/developer/[username]` — Developer profile, 2026 public commit breakdown, persistent plot code, activity heatmap, and `1200×630` share card preview
+- `/developer/[username]/2026` — Canonical developer profile: 2026 public commit breakdown, persistent plot code, activity heatmap, and `1200×630` share card preview (`/developer/[username]` permanently redirects here)
 - `/leaderboard` — Global ranking of persisted developer towers with direct `Fly` links
 - `/llms.txt`, `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` — Search & AI crawler metadata endpoints
 
@@ -95,6 +102,17 @@ Defined in [001_initial_schema.sql](supabase/migrations/001_initial_schema.sql) 
 - `GET /api/github/search?username=...` — Rate-limited GitHub lookup + persistent plot/tower assignment
 - `GET /api/leaderboard` — Ranked towers by 2026 commits
 - `GET /api/og/[username]` — Dynamic `1200×630` PNG tower share card (`?download=1` for attachment download)
+
+---
+
+## SEO & AI Discovery
+
+- **Canonical domain**: `https://www.gitropolis.space` (`lib/seo/site.ts`); the apex domain redirects to `www`.
+- **Profile indexability** (`lib/seo/profile.ts`): unknown usernames return a real HTTP 404; mock residents and 0-commit profiles render with `noindex, follow`; only verified, non-zero profiles appear in `sitemap.xml` and `llms.txt`.
+- **Crawlable SSR**: no route-level `loading.tsx` boundaries, so crawlers receive full visible HTML without JavaScript. `/world` with query params is `noindex, follow`.
+- **Structured data** (`components/seo/JsonLd.tsx`): `WebSite` (with `SearchAction`), `Organization`, `SoftwareApplication`, `FAQPage`, `ProfilePage`, and `BreadcrumbList`.
+- **robots.txt**: allows all public pages, `/api/og/` share images, and `/llms.txt` for search and AI crawlers (Googlebot, Bingbot, OAI-SearchBot, PerplexityBot, ClaudeBot, …); blocks internal JSON APIs.
+- **Analytics** (`lib/analytics/events.ts`): Vercel Analytics, GA4, and GTM with `developer_username_search`, `developer_tower_viewed`, `share_tower_clicked`, and `explore_3d_world_click` events.
 
 ---
 
@@ -128,6 +146,9 @@ gitropolis/
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
    SUPABASE_SECRET_KEY=your_secret_key
    NEXT_PUBLIC_SITE_URL=http://localhost:3000
+   # Optional: Search Console / Bing Webmaster verification tokens
+   NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=
+   NEXT_PUBLIC_BING_SITE_VERIFICATION=
    ```
 3. Apply [001_initial_schema.sql](supabase/migrations/001_initial_schema.sql) in your Supabase SQL Editor.
 4. Start the development server:
