@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, Compass, Globe2, Layers, Trophy } from "lucide-react";
+import { Building2, Compass, Crown, Globe2, Layers, Trophy } from "lucide-react";
 import { Footer } from "@/components/layout/Footer";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { Navbar } from "@/components/navigation/Navbar";
@@ -11,7 +11,6 @@ import {
 } from "@/components/seo/JsonLd";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
-import { getBuildingTier } from "@/lib/calculations/buildingTier";
 import { getGitropolisRepository } from "@/lib/db/repository";
 import { SITE_URL } from "@/lib/seo/site";
 
@@ -148,7 +147,6 @@ export default async function LeaderboardPage() {
                   <th className="px-4 py-3.5">Rank</th>
                   <th className="px-4 py-3.5">Developer</th>
                   <th className="px-4 py-3.5">District & Plot</th>
-                  <th className="px-4 py-3.5">Tier</th>
                   <th className="px-4 py-3.5 text-right">2026 Commits</th>
                   <th className="px-4 py-3.5 text-right">Height</th>
                   <th className="px-4 py-3.5 text-right">Action</th>
@@ -156,14 +154,43 @@ export default async function LeaderboardPage() {
               </thead>
               <tbody className="divide-y divide-slate-400/10">
                 {rankedTowers.map((tower, idx) => {
-                  const tier = getBuildingTier(tower.developer.publicCommits);
+                  const rank = idx + 1;
                   return (
                     <tr
                       key={tower.id}
-                      className="transition hover:bg-slate-800/45"
+                      className={`transition hover:bg-slate-800/45 ${
+                        rank === 1
+                          ? "bg-amber-400/[0.04]"
+                          : rank === 2
+                            ? "bg-slate-300/[0.03]"
+                            : rank === 3
+                              ? "bg-orange-500/[0.03]"
+                              : ""
+                      }`}
                     >
-                      <td className="px-4 py-3 font-mono text-xs font-bold text-slate-300">
-                        #{idx + 1}
+                      <td className="px-4 py-3 font-mono text-xs font-bold">
+                        {rank === 1 ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/60 bg-amber-400/20 px-2.5 py-1 text-amber-200">
+                            <Crown className="h-3.5 w-3.5 text-amber-300" />
+                            <span>#1</span>
+                          </span>
+                        ) : rank === 2 ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300/50 bg-slate-300/15 px-2.5 py-1 text-slate-100">
+                            <Crown className="h-3.5 w-3.5 text-slate-200" />
+                            <span>#2</span>
+                          </span>
+                        ) : rank === 3 ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-400/50 bg-orange-500/18 px-2.5 py-1 text-orange-200">
+                            <Crown className="h-3.5 w-3.5 text-orange-300" />
+                            <span>#3</span>
+                          </span>
+                        ) : rank <= 10 ? (
+                          <span className="inline-flex items-center rounded-full bg-sky-500/15 px-2 py-0.5 text-sky-300">
+                            #{rank}
+                          </span>
+                        ) : (
+                          <span className="text-slate-300">#{rank}</span>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <Link
@@ -202,15 +229,6 @@ export default async function LeaderboardPage() {
                         <p className="font-mono text-[11px] text-slate-400">
                           {tower.plotCode}
                         </p>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold text-slate-950"
-                          style={{ backgroundColor: tier.badgeColor }}
-                        >
-                          <Building2 className="h-3 w-3" />
-                          Tier {tower.tier}
-                        </span>
                       </td>
                       <td className="px-4 py-3 text-right font-mono font-semibold text-white">
                         {tower.developer.publicCommits.toLocaleString()}
