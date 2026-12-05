@@ -16,6 +16,11 @@ import {
 import { ShareTowerActions } from "@/components/developer/ShareTowerActions";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
+import {
+  JsonLd,
+  createBreadcrumbSchema,
+  createProfileSchema,
+} from "@/components/seo/JsonLd";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
@@ -37,18 +42,24 @@ export async function generateMetadata({
   const repo = getCommitCityRepository();
   const dev = await repo.getDeveloperByUsername(decoded);
 
+  const canonicalSlug = encodeURIComponent(dev?.username ?? decoded);
+  const profilePath = `/developer/${canonicalSlug}`;
   const displayName = dev?.displayName ?? `@${decoded}`;
   const commitsText = dev
     ? `${dev.publicCommits.toLocaleString()} public 2026 commits`
     : "2026 GitHub tower";
-  const ogImage = `/api/og/${encodeURIComponent(dev?.username ?? decoded)}`;
+  const ogImage = `/api/og/${canonicalSlug}`;
 
   return {
-    title: `${displayName} (@${dev?.username ?? decoded}) — CommitCity 2026`,
+    title: `${displayName} (@${dev?.username ?? decoded})`,
     description: `${displayName}'s CommitCity 2026 tower (${commitsText}). Explore their persistent plot in the Global Metropolis.`,
+    alternates: {
+      canonical: profilePath,
+    },
     openGraph: {
       title: `${displayName} (@${dev?.username ?? decoded}) in CommitCity`,
       description: `${commitsText} • 2026 Global Developer Metropolis`,
+      url: profilePath,
       images: [{ url: ogImage, width: 1200, height: 630 }],
       type: "profile",
     },
@@ -177,8 +188,27 @@ export default async function DeveloperProfilePage({
     "bg-amber-300",
   ];
 
+  const profilePath = `/developer/${encodeURIComponent(matchedDev.username)}`;
+
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-[#070d1a] text-slate-100">
+      <JsonLd
+        data={createProfileSchema({
+          username: matchedDev.username,
+          displayName: matchedDev.displayName,
+          description: `${matchedDev.displayName} (@${matchedDev.username}) — ${matchedDev.publicCommits.toLocaleString()} public 2026 commits, ${tower.virtualHeight.toFixed(1)}m CommitCity tower.`,
+          avatarUrl: matchedDev.avatarUrl,
+          githubUrl: matchedDev.profileUrl,
+          profilePath,
+        })}
+      />
+      <JsonLd
+        data={createBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Leaderboard", path: "/leaderboard" },
+          { name: `@${matchedDev.username}`, path: profilePath },
+        ])}
+      />
       <Navbar activeRoute="developer" />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-3 py-6 sm:px-6 sm:py-8">

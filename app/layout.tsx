@@ -1,31 +1,44 @@
 import type { Metadata } from "next";
+import {
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/lib/seo/site";
 import "./globals.css";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "http://localhost:3000");
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: "CommitCity — Your year in code. Your place in the city.",
-  description:
-    "Explore a living procedural 3D world where developers from around the world are represented by towers powered by their 2026 public GitHub contributions.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  applicationName: SITE_NAME,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
-    title: "CommitCity — Your year in code. Your place in the city.",
-    description:
-      "Every GitHub developer claims a persistent plot in an expanding global 3D metropolis powered by 2026 public commits.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     type: "website",
-    siteName: "CommitCity",
+    siteName: SITE_NAME,
   },
   twitter: {
     card: "summary_large_image",
-    title: "CommitCity — Your year in code. Your place in the city.",
-    description:
-      "Explore the 2026 Global Developer Metropolis and claim your GitHub tower.",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    creator: "@unfiltered_ajit",
   },
 };
 

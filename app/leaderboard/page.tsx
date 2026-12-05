@@ -1,13 +1,41 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2, Compass, Globe2, Layers, Trophy } from "lucide-react";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
+import {
+  JsonLd,
+  createBreadcrumbSchema,
+  createWebAppSchema,
+} from "@/components/seo/JsonLd";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
 import { getCommitCityRepository } from "@/lib/db/repository";
+import { SITE_URL } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "2026 Global Leaderboard",
+  description:
+    "Discover the tallest GitHub developer towers and top 2026 public commit contributors in CommitCity.",
+  alternates: {
+    canonical: "/leaderboard",
+  },
+  openGraph: {
+    title: "2026 Global Leaderboard · CommitCity",
+    description:
+      "Compare 2026 public GitHub commits, tower heights, and architectural tiers across CommitCity.",
+    url: "/leaderboard",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "2026 Global Leaderboard · CommitCity",
+    description:
+      "Compare 2026 public GitHub commits and tallest developer towers in CommitCity.",
+  },
+};
 
 export default async function LeaderboardPage() {
   const repo = getCommitCityRepository();
@@ -24,6 +52,20 @@ export default async function LeaderboardPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#070d1a] text-slate-100">
+      <JsonLd
+        data={createWebAppSchema({
+          name: "CommitCity 2026 Global Leaderboard",
+          url: `${SITE_URL}/leaderboard`,
+          description:
+            "Global ranking of GitHub developer towers by 2026 public commit volume and height.",
+        })}
+      />
+      <JsonLd
+        data={createBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Leaderboard", path: "/leaderboard" },
+        ])}
+      />
       <Navbar activeRoute="leaderboard" />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6">

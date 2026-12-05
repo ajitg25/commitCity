@@ -4,12 +4,19 @@ import Link from "next/link";
 import { Building2, Compass, Globe2, Trophy } from "lucide-react";
 
 interface NavbarProps {
-  activeRoute?: "home" | "world" | "leaderboard" | "developer";
+  activeRoute?: "home" | "world" | "leaderboard" | "developer" | "wrap";
   transparent?: boolean;
 }
 
 export function Navbar({ activeRoute = "home", transparent = false }: NavbarProps) {
   const navItems = [
+    {
+      href: "/github-wrapped-2026",
+      label: "2026 Wrap",
+      shortLabel: "Wrap",
+      key: "wrap",
+      icon: Globe2,
+    },
     {
       href: "/world",
       label: "Explore World",
@@ -49,7 +56,7 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
           </div>
         </Link>
 
-        <nav className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <nav aria-label="Primary" className="flex shrink-0 items-center gap-1 sm:gap-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeRoute === item.key;

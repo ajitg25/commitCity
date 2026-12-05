@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
+import { FaqSection } from "@/components/seo/FaqSection";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import type { DeveloperProfile } from "@/types/developer";
 
@@ -74,12 +75,12 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
           <Navbar activeRoute="home" transparent />
         </div>
 
-        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-10 sm:px-6">
+        <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] w-full max-w-7xl flex-col justify-center px-4 py-10 sm:px-6">
           {!previewInteractive ? (
             <div className="pointer-events-auto max-w-2xl space-y-6">
               <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/12 px-3.5 py-1 text-xs font-semibold text-sky-300 backdrop-blur-md">
                 <Sparkles className="h-3.5 w-3.5" />
-                <span>2026 Global World • Expanding Procedural Metropolis</span>
+                <span>2026 GitHub Wrapped &amp; Procedural 3D Developer City</span>
               </div>
 
               <div className="space-y-3">
@@ -90,9 +91,9 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
                   </span>
                 </h1>
                 <p className="max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                  Every GitHub developer claims a persistent plot in one shared
-                  global 3D city. Small workshops sit beside towering
-                  monuments as the world grows outward ring by ring.
+                  Claim your free 2026 GitHub Wrapped with zero login required.
+                  Every developer gets a persistent plot and a 3D skyscraper
+                  powered by their 2026 public commits.
                 </p>
               </div>
 
@@ -216,6 +217,7 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
         </main>
 
         <div className="pointer-events-auto">
+          <FaqSection />
           <Footer transparent />
         </div>
       </div>
