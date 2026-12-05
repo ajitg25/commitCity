@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Building2, Compass, Globe2, Trophy } from "lucide-react";
+import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 
 interface NavbarProps {
   activeRoute?: "home" | "world" | "leaderboard" | "developer" | "wrap";
@@ -44,7 +45,9 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 text-slate-950 shadow-lg shadow-sky-500/25 transition-transform group-hover:scale-105 sm:h-9 sm:w-9">
-            <Building2 className="h-4 w-4 sm:h-5 sm:w-5" />
+            <PendingLinkIcon className="h-4 w-4 animate-spin sm:h-5 sm:w-5">
+              <Building2 className="h-4 w-4 sm:h-5 sm:w-5" />
+            </PendingLinkIcon>
           </div>
           <div className="leading-tight">
             <span className="block text-sm font-bold tracking-tight text-white sm:text-base">
@@ -70,7 +73,9 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
                     : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                <PendingLinkIcon className="h-3.5 w-3.5 shrink-0 animate-spin sm:h-4 sm:w-4">
+                  <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </PendingLinkIcon>
                 <span className="sm:hidden">{item.shortLabel}</span>
                 <span className="hidden sm:inline">{item.label}</span>
               </Link>
@@ -81,7 +86,9 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
             href="/world"
             className="ml-1 hidden items-center gap-1.5 rounded-xl bg-amber-400 px-3.5 py-1.5 text-sm font-semibold text-slate-950 shadow-md shadow-amber-500/20 transition hover:bg-amber-300 md:flex"
           >
-            <Globe2 className="h-4 w-4" />
+            <PendingLinkIcon className="h-4 w-4 shrink-0 animate-spin">
+              <Globe2 className="h-4 w-4" />
+            </PendingLinkIcon>
             <span>Enter World</span>
           </Link>
         </nav>

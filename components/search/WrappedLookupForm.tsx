@@ -1,8 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ArrowRight, Loader2, Search } from "lucide-react";
+import { useNavigationFeedback } from "@/components/navigation/NavigationFeedbackProvider";
+import { triggerHaptic } from "@/lib/ux/haptics";
 
 export function WrappedLookupForm({
   placeholder = "Enter your GitHub username (e.g. ajitg25)",
@@ -12,16 +14,27 @@ export function WrappedLookupForm({
   buttonLabel?: string;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const { startNavigation } = useNavigationFeedback();
   const [username, setUsername] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setIsSubmitting(false);
+  }, [pathname]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const cleaned = username.trim().replace(/^@/, "");
-    if (!cleaned) {
-      router.push("/world");
-      return;
-    }
-    router.push(`/developer/${encodeURIComponent(cleaned)}`);
+    const target = cleaned
+      ? `/developer/${encodeURIComponent(cleaned)}`
+      : "/world";
+
+    triggerHaptic("medium");
+    setIsSubmitting(true);
+    startNavigation(target);
+    router.push(target);
   };
 
   return (
@@ -43,10 +56,20 @@ export function WrappedLookupForm({
 
       <button
         type="submit"
-        className="flex h-11 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 text-sm font-bold text-slate-950 transition hover:bg-amber-300"
+        disabled={isSubmitting}
+        className="flex h-11 items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 text-sm font-bold text-slate-950 transition hover:bg-amber-300 disabled:cursor-wait disabled:opacity-80"
       >
-        <span>{buttonLabel}</span>
-        <ArrowRight className="h-4 w-4" />
+        {isSubmitting ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            <span>Loading Wrap...</span>
+          </>
+        ) : (
+          <>
+            <span>{buttonLabel}</span>
+            <ArrowRight className="h-4 w-4" />
+          </>
+        )}
       </button>
     </form>
   );

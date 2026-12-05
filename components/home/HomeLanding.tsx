@@ -2,23 +2,27 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Compass,
   GitCommitHorizontal,
   Globe2,
   Layers,
+  Loader2,
   Search,
   Sparkles,
   Trophy,
   Users,
 } from "lucide-react";
 import { Footer } from "@/components/layout/Footer";
+import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { Navbar } from "@/components/navigation/Navbar";
+import { useNavigationFeedback } from "@/components/navigation/NavigationFeedbackProvider";
 import { FaqSection } from "@/components/seo/FaqSection";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
+import { triggerHaptic } from "@/lib/ux/haptics";
 import type { DeveloperProfile } from "@/types/developer";
 
 const DynamicCityCanvas = dynamic(
@@ -38,8 +42,15 @@ interface HomeLandingProps {
 
 export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const { startNavigation } = useNavigationFeedback();
   const [username, setUsername] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [previewInteractive, setPreviewInteractive] = useState(false);
+
+  useEffect(() => {
+    setIsSubmitting(false);
+  }, [pathname]);
 
   const previewWorld = useMemo(
     () => generateCityWorld({ cityId: "global", developers: initialDevelopers }),
@@ -48,12 +59,16 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const cleaned = username.trim().replace(/^@/, "");
-    if (!cleaned) {
-      router.push("/world");
-      return;
-    }
-    router.push(`/developer/${encodeURIComponent(cleaned)}`);
+    const target = cleaned
+      ? `/developer/${encodeURIComponent(cleaned)}`
+      : "/world";
+
+    triggerHaptic("medium");
+    setIsSubmitting(true);
+    startNavigation(target);
+    router.push(target);
   };
 
   return (
@@ -116,10 +131,24 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
 
                 <button
                   type="submit"
-                  className="flex h-11 items-center justify-center gap-2 rounded-xl bg-sky-500 px-5 text-sm font-bold text-slate-950 transition hover:bg-sky-400"
+                  disabled={isSubmitting}
+                  className="flex h-11 items-center justify-center gap-2 rounded-xl bg-sky-500 px-5 text-sm font-bold text-slate-950 transition hover:bg-sky-400 disabled:cursor-wait disabled:opacity-80"
                 >
-                  <span>Claim / Find Tower</span>
-                  <ArrowRight className="h-4 w-4" />
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>
+                        {username.trim()
+                          ? "Building Tower..."
+                          : "Entering World..."}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Claim / Find Tower</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
                 </button>
               </form>
 
@@ -129,7 +158,9 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
                   href="/world"
                   className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/25 transition hover:bg-amber-300"
                 >
-                  <Compass className="h-4 w-4" />
+                  <PendingLinkIcon>
+                    <Compass className="h-4 w-4" />
+                  </PendingLinkIcon>
                   <span>Explore Global World</span>
                 </Link>
 
@@ -137,7 +168,9 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
                   href="/world?mode=fly"
                   className="inline-flex items-center gap-2 rounded-xl border border-amber-400/35 bg-amber-400/12 px-4 py-3 text-sm font-semibold text-amber-200 backdrop-blur-md transition hover:bg-amber-400/20"
                 >
-                  <Sparkles className="h-4 w-4 text-amber-300" />
+                  <PendingLinkIcon>
+                    <Sparkles className="h-4 w-4 text-amber-300" />
+                  </PendingLinkIcon>
                   <span>Fly Through Skyline</span>
                 </Link>
 
@@ -145,7 +178,9 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
                   href="/leaderboard"
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-400/25 bg-slate-900/80 px-4 py-3 text-sm font-semibold text-slate-100 backdrop-blur-md transition hover:bg-slate-800"
                 >
-                  <Trophy className="h-4 w-4 text-amber-300" />
+                  <PendingLinkIcon>
+                    <Trophy className="h-4 w-4 text-amber-300" />
+                  </PendingLinkIcon>
                   <span>Global Leaderboard</span>
                 </Link>
 

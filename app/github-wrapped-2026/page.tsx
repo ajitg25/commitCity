@@ -10,6 +10,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { Footer } from "@/components/layout/Footer";
+import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { Navbar } from "@/components/navigation/Navbar";
 import { WrappedLookupForm } from "@/components/search/WrappedLookupForm";
 import { FaqSection } from "@/components/seo/FaqSection";
@@ -108,14 +109,18 @@ export default async function GitHubWrapped2026Page() {
               href="/world"
               className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-sky-400 sm:text-sm"
             >
-              <Compass className="h-4 w-4" />
+              <PendingLinkIcon>
+                <Compass className="h-4 w-4" />
+              </PendingLinkIcon>
               <span>Explore 3D City</span>
             </Link>
             <Link
               href="/leaderboard"
               className="inline-flex items-center gap-2 rounded-xl border border-slate-400/25 bg-slate-900 px-4 py-2.5 text-xs font-semibold text-slate-100 transition hover:bg-slate-800 sm:text-sm"
             >
-              <Trophy className="h-4 w-4 text-amber-300" />
+              <PendingLinkIcon>
+                <Trophy className="h-4 w-4 text-amber-300" />
+              </PendingLinkIcon>
               <span>View 2026 Leaderboard</span>
             </Link>
           </div>

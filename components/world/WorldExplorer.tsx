@@ -23,11 +23,13 @@ import {
   Trophy,
 } from "lucide-react";
 import { TowerInspectorPanel } from "@/components/developer/TowerInspectorPanel";
+import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { CitySearchBox } from "@/components/search/CitySearchBox";
 import type { CityCanvasHandle } from "@/components/world/CityCanvas";
 import { RadarMinimap } from "@/components/world/RadarMinimap";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
+import { triggerHaptic } from "@/lib/ux/haptics";
 import type { DeveloperProfile, TowerData } from "@/types/developer";
 import type {
   CameraMode,
@@ -106,22 +108,31 @@ export function WorldExplorer({
   }, [engineReady, initialFocusUsername, worldData]);
 
   const handleTimeModeChange = useCallback((mode: TimeOfDayMode) => {
+    triggerHaptic("light");
     setTimeMode(mode);
     canvasRef.current?.setTimeMode(mode);
   }, []);
 
   const handleCameraModeChange = useCallback((mode: CameraMode) => {
+    triggerHaptic("light");
     setCameraMode(mode);
     canvasRef.current?.setCameraMode(mode);
   }, []);
 
+  const handleCanvasTowerSelect = useCallback((tower: TowerData | null) => {
+    triggerHaptic(tower ? "select" : "light");
+    setSelectedTower(tower);
+  }, []);
+
   const handleSelectTowerFromUI = useCallback((tower: TowerData) => {
+    triggerHaptic("select");
     setSelectedTower(tower);
     canvasRef.current?.selectTower(tower, true);
   }, []);
 
   const handleLookupGitHub = useCallback(
     async (username: string) => {
+      triggerHaptic("medium");
       setIsLookingUp(true);
       setStatusMessage(null);
       try {
@@ -130,6 +141,7 @@ export function WorldExplorer({
         );
         const data = await res.json();
         if (!res.ok || !data.developer) {
+          triggerHaptic("warning");
           setStatusMessage(
             data.error || `Could not retrieve public profile for @${username}.`
           );
@@ -143,6 +155,7 @@ export function WorldExplorer({
           dev,
         ];
         setDevelopers(nextDevelopers);
+        triggerHaptic("success");
         setStatusMessage(
           `Saved @${dev.username} (${dev.publicCommits.toLocaleString()} commits, ${dev.dataQuality}) at ${dev.assignedPlotCode ?? "new plot"}.`
         );
@@ -161,6 +174,7 @@ export function WorldExplorer({
           }, 80);
         }
       } catch {
+        triggerHaptic("warning");
         setStatusMessage("Network unavailable for live GitHub lookup.");
       } finally {
         setIsLookingUp(false);
@@ -183,7 +197,7 @@ export function WorldExplorer({
       <DynamicCityCanvas
         ref={canvasRef}
         worldData={worldData}
-        onTowerSelect={setSelectedTower}
+        onTowerSelect={handleCanvasTowerSelect}
         onTowerHover={setHoveredInfo}
         onCameraModeChange={setCameraMode}
         onTelemetry={setTelemetry}
@@ -198,7 +212,9 @@ export function WorldExplorer({
             className="flex shrink-0 items-center gap-2 pr-1 transition hover:opacity-85"
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 text-slate-950">
-              <Building2 className="h-4 w-4" />
+              <PendingLinkIcon>
+                <Building2 className="h-4 w-4" />
+              </PendingLinkIcon>
             </div>
             <div className="hidden sm:block">
               <span className="block text-sm font-bold leading-none text-white">
@@ -281,7 +297,9 @@ export function WorldExplorer({
             href="/leaderboard"
             className="flex h-9 items-center gap-1.5 rounded-2xl border border-slate-400/20 bg-[#091224]/88 px-2.5 text-[11px] font-semibold text-amber-300 shadow-xl backdrop-blur-xl transition hover:bg-slate-800 sm:h-10 sm:px-3.5 sm:text-xs"
           >
-            <Trophy className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <PendingLinkIcon className="h-3.5 w-3.5 shrink-0 animate-spin sm:h-4 sm:w-4">
+              <Trophy className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            </PendingLinkIcon>
             <span className="sm:hidden">Ranks</span>
             <span className="hidden sm:inline">Leaderboard</span>
           </Link>

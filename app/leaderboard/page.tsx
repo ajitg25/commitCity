@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Building2, Compass, Globe2, Layers, Trophy } from "lucide-react";
 import { Footer } from "@/components/layout/Footer";
+import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { Navbar } from "@/components/navigation/Navbar";
 import {
   JsonLd,
@@ -88,7 +89,9 @@ export default async function LeaderboardPage() {
             href="/world"
             className="inline-flex items-center gap-2 self-start rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-amber-300"
           >
-            <Compass className="h-4 w-4" />
+            <PendingLinkIcon>
+              <Compass className="h-4 w-4" />
+            </PendingLinkIcon>
             <span>Explore Global World</span>
           </Link>
         </div>
@@ -222,7 +225,9 @@ export default async function LeaderboardPage() {
                           )}`}
                           className="inline-flex items-center gap-1 rounded-lg bg-sky-500/15 px-2.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/25"
                         >
-                          <Compass className="h-3.5 w-3.5" />
+                          <PendingLinkIcon className="h-3.5 w-3.5 shrink-0 animate-spin">
+                            <Compass className="h-3.5 w-3.5" />
+                          </PendingLinkIcon>
                           <span>Fly</span>
                         </Link>
                       </td>

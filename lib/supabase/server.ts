@@ -9,10 +9,15 @@ export interface SupabaseServerConfig {
 }
 
 export function getSupabaseServerConfig(): SupabaseServerConfig | null {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const url = (
+    process.env.GITROPOLIS_SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.SUPABASE_URL
+  )?.trim();
   const secretKey = (
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.SUPABASE_SECRET_KEY
+    process.env.GITROPOLIS_SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY
   )?.trim();
 
   if (!url || !secretKey) {

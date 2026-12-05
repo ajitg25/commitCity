@@ -15,6 +15,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { ShareTowerActions } from "@/components/developer/ShareTowerActions";
+import {
+  PendingLinkIcon,
+  PendingLinkLabel,
+} from "@/components/navigation/LinkPendingIndicator";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
 import type { TowerData } from "@/types/developer";
@@ -195,7 +199,13 @@ export function TowerInspectorPanel({
                 )}`}
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
               >
-                <span>Open Developer Profile</span>
+                <PendingLinkIcon className="h-3.5 w-3.5 shrink-0 animate-spin">
+                  <Building2 className="h-3.5 w-3.5" />
+                </PendingLinkIcon>
+                <PendingLinkLabel
+                  idle="Open Developer Profile"
+                  pendingText="Opening Profile..."
+                />
               </Link>
 
               <a

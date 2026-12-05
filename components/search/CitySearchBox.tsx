@@ -1,7 +1,8 @@
 "use client";
 
-import { Search, Sparkles } from "lucide-react";
+import { Loader2, Search, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
+import { triggerHaptic } from "@/lib/ux/haptics";
 import type { TowerData } from "@/types/developer";
 
 interface CitySearchBoxProps {
@@ -54,16 +55,19 @@ export function CitySearchBox({
     e.preventDefault();
     if (!trimmed) return;
     if (exactMatch) {
+      triggerHaptic("select");
       onSelectTower(exactMatch);
       setOpen(false);
       return;
     }
     if (matches.length > 0 && !onLookupGitHub) {
+      triggerHaptic("select");
       onSelectTower(matches[0]);
       setOpen(false);
       return;
     }
     if (onLookupGitHub) {
+      triggerHaptic("medium");
       await onLookupGitHub(trimmed);
       setOpen(false);
     }
@@ -140,7 +144,11 @@ export function CitySearchBox({
                   }}
                   className="flex w-full items-center gap-2 bg-sky-500/10 px-3 py-2.5 text-left text-xs font-medium text-sky-300 transition hover:bg-sky-500/20"
                 >
-                  <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                  {isLookingUp ? (
+                    <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                  )}
                   <span>
                     {isLookingUp
                       ? `Looking up @${trimmed}...`

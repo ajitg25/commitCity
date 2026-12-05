@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { ShareTowerActions } from "@/components/developer/ShareTowerActions";
 import { Footer } from "@/components/layout/Footer";
+import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { Navbar } from "@/components/navigation/Navbar";
 import {
   JsonLd,
@@ -218,7 +219,9 @@ export default async function DeveloperProfilePage({
               href={`/world?focus=${encodeURIComponent(matchedDev.username)}`}
               className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-3.5 py-2.5 text-xs font-bold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-300 sm:px-4 sm:text-sm"
             >
-              <Compass className="h-4 w-4" />
+              <PendingLinkIcon>
+                <Compass className="h-4 w-4" />
+              </PendingLinkIcon>
               <span>Fly to Tower</span>
             </Link>
 

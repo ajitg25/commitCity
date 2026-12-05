@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NavigationFeedbackProvider } from "@/components/navigation/NavigationFeedbackProvider";
 import {
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
@@ -50,7 +51,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className="min-h-screen bg-[#070d1a] text-slate-50 antialiased selection:bg-sky-500/30 selection:text-sky-100">
-        {children}
+        <NavigationFeedbackProvider>{children}</NavigationFeedbackProvider>
       </body>
     </html>
   );

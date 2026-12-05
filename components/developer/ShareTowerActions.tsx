@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, Image as ImageIcon, Share2 } from "lucide-react";
 import { DISTRICT_SPECS } from "@/constants/districts";
+import { triggerHaptic } from "@/lib/ux/haptics";
 import type { TowerData } from "@/types/developer";
 
 interface ShareTowerActionsProps {
@@ -72,6 +73,7 @@ export function ShareTowerActions({
   };
 
   const handleShareOnX = async () => {
+    triggerHaptic("medium");
     const shareUrl = buildShareUrl();
     const tweetText = `My 2026 Gitropolis tower is ${tower.virtualHeight.toFixed(
       1
@@ -142,6 +144,7 @@ export function ShareTowerActions({
 
   const handleCopyCardImage = async () => {
     const ok = await copyCardPngToClipboard();
+    triggerHaptic(ok ? "success" : "warning");
     setCardNotice(
       ok
         ? "Card image copied to clipboard — paste into X!"
@@ -154,6 +157,7 @@ export function ShareTowerActions({
     const url = buildShareUrl();
     try {
       await navigator.clipboard.writeText(url);
+      triggerHaptic("success");
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
     } catch {
