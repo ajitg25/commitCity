@@ -61,3 +61,7 @@ export function trackWorldExploration(target: string, source: string): void {
     source,
   });
 }
+
+export function trackFounderProfileClick(): void {
+  trackAnalyticsEvent("founder_blimp_clicked", { destination: "x" });
+}

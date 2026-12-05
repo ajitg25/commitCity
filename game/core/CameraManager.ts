@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { FOUNDER } from "@/constants/founder";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GAME_CONFIG } from "@/config/game";
 import type { TowerData } from "@/types/developer";
@@ -259,10 +260,12 @@ export class CameraManager {
       this.setMode("orbit");
     }
 
-    const focusY = Math.min(tower.sceneHeight * 0.62, 26);
+    // Pull back and look higher on the founder's tower so the circling blimp is in frame
+    const isFounder = tower.developer.username.toLowerCase() === FOUNDER.username;
+    const focusY = Math.min(tower.sceneHeight * 0.62, 26) + (isFounder ? 8 : 0);
     const endTarget = new THREE.Vector3(tower.worldX, focusY, tower.worldZ);
     const offset = GAME_CONFIG.camera.focusOffset;
-    const distanceScale = 1 + tower.sceneHeight * 0.016;
+    const distanceScale = (1 + tower.sceneHeight * 0.016) * (isFounder ? 1.35 : 1);
     const endPos = new THREE.Vector3(
       tower.worldX + offset.x * distanceScale,
       focusY + offset.y * 0.78 * distanceScale,

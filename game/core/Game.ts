@@ -140,6 +140,7 @@ export class Game {
     this.activeWorld = nextWorld;
     this.sceneManager.scene.add(nextWorld.root);
     this.interactionSystem.setTowerRenderer(nextWorld.towerRenderer);
+    this.interactionSystem.setFounderBlimp(nextWorld.founderBlimp);
     this.cameraManager.setWorldSize(worldData.worldSize);
     this.cameraManager.configureTourFromWorld(worldData.worldSize, worldData.towers);
     this.cameraManager.resetOverview();

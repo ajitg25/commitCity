@@ -1,4 +1,7 @@
 import * as THREE from "three";
+import { FOUNDER } from "@/constants/founder";
+import type { FounderBlimp } from "@/game/entities/FounderBlimp";
+import { trackFounderProfileClick } from "@/lib/analytics/events";
 import type { TowerRenderer } from "@/game/rendering/TowerRenderer";
 import type { TowerData } from "@/types/developer";
 import type { HoveredTowerInfo } from "@/types/game";
@@ -18,6 +21,7 @@ export class InteractionSystem {
   private domElement: HTMLElement;
   private camera: THREE.Camera;
   private towerRenderer: TowerRenderer | null = null;
+  private founderBlimp: FounderBlimp | null = null;
   private callbacks: InteractionCallbacks;
 
   private downX = 0;
@@ -44,6 +48,30 @@ export class InteractionSystem {
   setTowerRenderer(renderer: TowerRenderer | null): void {
     this.towerRenderer = renderer;
     this.lastHoveredId = null;
+  }
+
+  setFounderBlimp(blimp: FounderBlimp | null): void {
+    this.founderBlimp = blimp;
+  }
+
+  /** True when the blimp is under the pointer and no tower stands in front of it. */
+  private isOverBlimp(clientX: number, clientY: number): boolean {
+    const rect = this.domElement.getBoundingClientRect();
+    if (!this.founderBlimp || rect.width === 0 || rect.height === 0) return false;
+
+    this.pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    this.pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera(this.pointerNDC, this.camera);
+
+    const [blimpHit] = this.raycaster.intersectObjects(
+      this.founderBlimp.getPickableMeshes(),
+      false
+    );
+    if (!blimpHit) return false;
+    const [towerHit] = this.towerRenderer
+      ? this.raycaster.intersectObjects(this.towerRenderer.getPickableMeshes(), false)
+      : [];
+    return !towerHit || blimpHit.distance < towerHit.distance;
   }
 
   private pickTower(clientX: number, clientY: number): {
@@ -77,8 +105,12 @@ export class InteractionSystem {
   }
 
   private handlePointerMove = (event: PointerEvent): void => {
-    const { tower, screenX, screenY } = this.pickTower(event.clientX, event.clientY);
-    this.domElement.style.cursor = tower ? "pointer" : "grab";
+    const overBlimp = this.isOverBlimp(event.clientX, event.clientY);
+    const picked = this.pickTower(event.clientX, event.clientY);
+    const { screenX, screenY } = picked;
+    const tower = overBlimp ? null : picked.tower;
+    this.domElement.style.cursor = overBlimp || tower ? "pointer" : "grab";
+    this.domElement.title = overBlimp ? "@unfiltered_ajit on X" : "";
 
     const nextId = tower?.id ?? null;
     const idChanged = nextId !== this.lastHoveredId;
@@ -112,6 +144,12 @@ export class InteractionSystem {
       event.clientY - this.downY
     );
     if (dragDistance > 6) return;
+
+    if (this.isOverBlimp(event.clientX, event.clientY)) {
+      trackFounderProfileClick();
+      window.open(FOUNDER.xUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
 
     const { tower } = this.pickTower(event.clientX, event.clientY);
     if (this.towerRenderer) {

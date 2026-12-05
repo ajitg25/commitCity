@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { GAME_CONFIG } from "@/config/game";
 import { ResourceManager } from "@/game/core/ResourceManager";
+import { FounderBlimp } from "@/game/entities/FounderBlimp";
 import { PedestrianSystem } from "@/game/entities/Pedestrian";
 import { VehicleSystem } from "@/game/entities/Vehicle";
 import { createCityEnvironmentMeshes } from "@/game/rendering/InstancedBuildings";
@@ -23,6 +24,7 @@ export class World {
   readonly towerLabels: TowerLabels;
   readonly vehicles: VehicleSystem;
   readonly pedestrians: PedestrianSystem;
+  readonly founderBlimp: FounderBlimp;
 
   constructor(worldData: CityWorldData) {
     this.root.name = `CityWorld:${worldData.config.id}`;
@@ -74,6 +76,9 @@ export class World {
       this.resources
     );
     this.root.add(this.pedestrians.mesh);
+
+    this.founderBlimp = new FounderBlimp(worldData, this.resources);
+    this.root.add(this.founderBlimp.group);
   }
 
   update(deltaSeconds: number, elapsedSeconds: number): void {
@@ -81,6 +86,7 @@ export class World {
     this.towerRenderer.update(deltaSeconds, elapsedSeconds);
     this.vehicles.update(deltaSeconds);
     this.pedestrians.update(deltaSeconds);
+    this.founderBlimp.update(deltaSeconds, elapsedSeconds);
   }
 
   dispose(): void {
