@@ -113,9 +113,28 @@ export function CitySearchBox({
                   className="flex w-full items-center justify-between px-3 py-2 text-left transition hover:bg-slate-800/80"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-mono text-xs font-semibold text-white">
-                      @{tower.developer.username}
-                    </p>
+                    <div className="flex items-center gap-1.5">
+                      <p className="truncate font-mono text-xs font-semibold text-white">
+                        @{tower.developer.username}
+                      </p>
+                      {tower.cityRank === 1 ? (
+                        <span className="shrink-0 rounded bg-amber-400/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-amber-300">
+                          👑 #1
+                        </span>
+                      ) : tower.cityRank === 2 ? (
+                        <span className="shrink-0 rounded bg-slate-300/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-slate-100">
+                          👑 #2
+                        </span>
+                      ) : tower.cityRank === 3 ? (
+                        <span className="shrink-0 rounded bg-orange-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-orange-300">
+                          👑 #3
+                        </span>
+                      ) : tower.isTopTen ? (
+                        <span className="shrink-0 rounded bg-sky-500/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-sky-300">
+                          #{tower.cityRank}
+                        </span>
+                      ) : null}
+                    </div>
                     <p className="truncate text-[11px] text-slate-400">
                       {tower.tierName} • {tower.developer.primaryLanguage}
                     </p>

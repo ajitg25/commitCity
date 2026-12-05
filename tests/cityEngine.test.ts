@@ -71,4 +71,63 @@ describe("Procedural Global City Engine", () => {
     expect(maxH).toBeGreaterThan(65);
     expect(maxH / minH).toBeGreaterThan(5);
   });
+
+  it("dynamically marks the Top 10 towers and transfers the #1 Crown when a newcomer overtakes", () => {
+    const baseDevs = getMockDevelopersForCity("global", 140);
+    const initialWorld = generateCityWorld({
+      cityId: "global",
+      developers: baseDevs,
+    });
+
+    const initialTopTen = initialWorld.towers
+      .filter((t) => t.isTopTen)
+      .sort((a, b) => a.cityRank - b.cityRank);
+
+    expect(initialTopTen).toHaveLength(10);
+    expect(initialTopTen.map((t) => t.cityRank)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+    ]);
+    expect(initialWorld.towers.filter((t) => t.isCrownHolder)).toHaveLength(1);
+
+    const prevKing = initialTopTen[0];
+    const prevTenth = initialTopTen[9];
+
+    const challenger = {
+      ...prevKing.developer,
+      id: "gh-challenger-1",
+      githubUserId: 999001,
+      username: "skyline_king",
+      displayName: "Skyline King",
+      assignedPlotCode: undefined,
+      publicCommits: prevKing.developer.publicCommits + 500,
+    };
+
+    const nextWorld = generateCityWorld({
+      cityId: "global",
+      developers: [...baseDevs, challenger],
+    });
+
+    const newKing = nextWorld.towers.find(
+      (t) => t.developer.username === "skyline_king"
+    )!;
+    const demotedKing = nextWorld.towers.find(
+      (t) => t.developer.username === prevKing.developer.username
+    )!;
+    const demotedTenth = nextWorld.towers.find(
+      (t) => t.developer.username === prevTenth.developer.username
+    )!;
+
+    expect(newKing.cityRank).toBe(1);
+    expect(newKing.isCrownHolder).toBe(true);
+    expect(newKing.isTopTen).toBe(true);
+
+    expect(demotedKing.cityRank).toBe(2);
+    expect(demotedKing.isCrownHolder).toBe(false);
+    expect(demotedKing.isTopTen).toBe(true);
+
+    expect(demotedTenth.cityRank).toBe(11);
+    expect(demotedTenth.isTopTen).toBe(false);
+    expect(nextWorld.towers.filter((t) => t.isTopTen)).toHaveLength(10);
+    expect(nextWorld.towers.filter((t) => t.isCrownHolder)).toHaveLength(1);
+  });
 });

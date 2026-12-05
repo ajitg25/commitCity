@@ -8,6 +8,7 @@ import {
   ArrowUp,
   Building2,
   Compass,
+  Crown,
   Globe2,
   MapPin,
   Minus,
@@ -85,6 +86,14 @@ export function WorldExplorer({
     [developers]
   );
 
+  const topThreeTowers = useMemo(
+    () =>
+      worldData.towers
+        .filter((t) => t.cityRank >= 1 && t.cityRank <= 3)
+        .sort((a, b) => a.cityRank - b.cityRank),
+    [worldData]
+  );
+
   useEffect(() => {
     if (!engineReady || initialFocusUsername) return;
     if (initialCameraMode !== "orbit") {
@@ -156,9 +165,6 @@ export function WorldExplorer({
         ];
         setDevelopers(nextDevelopers);
         triggerHaptic("success");
-        setStatusMessage(
-          `Saved @${dev.username} (${dev.publicCommits.toLocaleString()} commits, ${dev.dataQuality}) at ${dev.assignedPlotCode ?? "new plot"}.`
-        );
 
         const nextWorld = generateCityWorld({
           cityId: "global",
@@ -167,6 +173,27 @@ export function WorldExplorer({
         const placed = nextWorld.towers.find(
           (t) => t.developer.username.toLowerCase() === dev.username.toLowerCase()
         );
+        if (placed?.cityRank === 1) {
+          setStatusMessage(
+            `👑 New #1 Gold Crown! @${dev.username} claimed the tallest tower (${dev.publicCommits.toLocaleString()} commits)!`
+          );
+        } else if (placed?.cityRank === 2) {
+          setStatusMessage(
+            `👑 #2 Silver Crown! @${dev.username} claimed Rank #2 (${dev.publicCommits.toLocaleString()} commits)!`
+          );
+        } else if (placed?.cityRank === 3) {
+          setStatusMessage(
+            `👑 #3 Bronze Crown! @${dev.username} claimed Rank #3 (${dev.publicCommits.toLocaleString()} commits)!`
+          );
+        } else if (placed?.isTopTen) {
+          setStatusMessage(
+            `🏆 Top 10! @${dev.username} entered at Rank #${placed.cityRank} (${dev.publicCommits.toLocaleString()} commits).`
+          );
+        } else {
+          setStatusMessage(
+            `Saved @${dev.username} (${dev.publicCommits.toLocaleString()} commits, ${dev.dataQuality}) at ${dev.assignedPlotCode ?? "new plot"}.`
+          );
+        }
         if (placed) {
           setTimeout(() => {
             setSelectedTower(placed);
@@ -408,9 +435,28 @@ export function WorldExplorer({
             top: Math.max(hoveredInfo.screenY - 56, 68),
           }}
         >
-          <p className="font-mono font-bold text-white">
-            @{hoveredInfo.tower.developer.username}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono font-bold text-white">
+              @{hoveredInfo.tower.developer.username}
+            </p>
+            {hoveredInfo.tower.cityRank === 1 ? (
+              <span className="rounded bg-amber-400/25 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
+                👑 #1
+              </span>
+            ) : hoveredInfo.tower.cityRank === 2 ? (
+              <span className="rounded bg-slate-300/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-200">
+                👑 #2
+              </span>
+            ) : hoveredInfo.tower.cityRank === 3 ? (
+              <span className="rounded bg-orange-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-orange-300">
+                👑 #3
+              </span>
+            ) : hoveredInfo.tower.isTopTen ? (
+              <span className="rounded bg-sky-500/25 px-1.5 py-0.5 font-mono text-[10px] font-bold text-sky-300">
+                Top 10 • #{hoveredInfo.tower.cityRank}
+              </span>
+            ) : null}
+          </div>
           <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-300">
             <span className="font-semibold text-sky-300">
               {hoveredInfo.tower.developer.publicCommits.toLocaleString()} commits
@@ -444,6 +490,35 @@ export function WorldExplorer({
               <MapPin className="h-3 w-3 text-sky-400 sm:h-3.5 sm:w-3.5" />
               <span className="hidden sm:inline">Districts</span>
             </span>
+            {topThreeTowers.map((leader) => {
+              const chipStyle =
+                leader.cityRank === 1
+                  ? "border-amber-400/45 bg-amber-400/15 text-amber-200 hover:bg-amber-400/25"
+                  : leader.cityRank === 2
+                    ? "border-slate-300/40 bg-slate-300/15 text-slate-100 hover:bg-slate-300/25"
+                    : "border-orange-400/40 bg-orange-500/15 text-orange-200 hover:bg-orange-500/25";
+              const iconStyle =
+                leader.cityRank === 1
+                  ? "text-amber-300"
+                  : leader.cityRank === 2
+                    ? "text-slate-200"
+                    : "text-orange-300";
+
+              return (
+                <button
+                  key={leader.id}
+                  type="button"
+                  onClick={() => handleSelectTowerFromUI(leader)}
+                  title={`Fly to #${leader.cityRank} Crown holder @${leader.developer.username}`}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-bold transition sm:text-xs ${chipStyle}`}
+                >
+                  <Crown className={`h-3 w-3 ${iconStyle}`} />
+                  <span>
+                    #{leader.cityRank} @{leader.developer.username}
+                  </span>
+                </button>
+              );
+            })}
             {worldData.districts.map((district) => (
               <button
                 key={district.id}

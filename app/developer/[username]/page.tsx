@@ -6,12 +6,14 @@ import {
   Building2,
   Code2,
   Compass,
+  Crown,
   Flame,
   GitCommitHorizontal,
   Layers,
   MapPin,
   ShieldAlert,
   ShieldCheck,
+  Trophy,
 } from "lucide-react";
 import { ShareTowerActions } from "@/components/developer/ShareTowerActions";
 import { Footer } from "@/components/layout/Footer";
@@ -269,6 +271,31 @@ export default async function DeveloperProfilePage({
                       <Layers className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                       Tier {tower.tier} • {tower.tierName}
                     </span>
+                    {tower.cityRank === 1 ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/60 bg-amber-400/20 px-2.5 py-0.5 text-[11px] font-bold text-amber-200 sm:text-xs">
+                        <Crown className="h-3 w-3 text-amber-300 sm:h-3.5 sm:w-3.5" />
+                        #1 Gold Crown
+                      </span>
+                    ) : tower.cityRank === 2 ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-slate-300/50 bg-slate-300/15 px-2.5 py-0.5 text-[11px] font-bold text-slate-100 sm:text-xs">
+                        <Crown className="h-3 w-3 text-slate-200 sm:h-3.5 sm:w-3.5" />
+                        #2 Silver Crown
+                      </span>
+                    ) : tower.cityRank === 3 ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/50 bg-orange-500/18 px-2.5 py-0.5 text-[11px] font-bold text-orange-200 sm:text-xs">
+                        <Crown className="h-3 w-3 text-orange-300 sm:h-3.5 sm:w-3.5" />
+                        #3 Bronze Crown
+                      </span>
+                    ) : tower.isTopTen ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-sky-400/40 bg-sky-500/20 px-2.5 py-0.5 text-[11px] font-bold text-sky-200 sm:text-xs">
+                        <Trophy className="h-3 w-3 text-sky-300 sm:h-3.5 sm:w-3.5" />
+                        Top 10 • #{tower.cityRank}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-full bg-slate-800 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-300 sm:text-xs">
+                        City Rank #{tower.cityRank}
+                      </span>
+                    )}
                     <span className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300 sm:text-xs">
                       <MapPin className="h-3 w-3 text-sky-400 sm:h-3.5 sm:w-3.5" />
                       {DISTRICT_SPECS[tower.districtType].label} • Ring {tower.ring}

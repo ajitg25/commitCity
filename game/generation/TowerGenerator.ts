@@ -49,7 +49,7 @@ const DISTRICT_PALETTES: Record<DistrictType, ReadonlyArray<ArchitecturalPalette
  * while giving every tower unique proportions and silhouettes.
  */
 export function generateTowers(assignments: PlotAssignment[]): TowerData[] {
-  return assignments.map(({ developer, plot }) => {
+  const towers: TowerData[] = assignments.map(({ developer, plot }) => {
     const appearanceSeed = hashString(
       `tower:${developer.username}:${developer.year}`
     );
@@ -97,6 +97,24 @@ export function generateTowers(assignments: PlotAssignment[]): TowerData[] {
       accentColor: tierInfo.tier >= 4 ? tierInfo.badgeColor : districtAccent,
       windowColor: palette.window,
       styleVariant: rng.int(0, 2),
+      cityRank: 0,
+      isTopTen: false,
+      isCrownHolder: false,
     };
   });
+
+  const ranked = [...towers].sort((a, b) => {
+    const commitDiff = b.developer.publicCommits - a.developer.publicCommits;
+    if (commitDiff !== 0) return commitDiff;
+    return a.developer.username.localeCompare(b.developer.username);
+  });
+
+  ranked.forEach((tower, idx) => {
+    const rank = idx + 1;
+    tower.cityRank = rank;
+    tower.isTopTen = rank <= 10;
+    tower.isCrownHolder = rank === 1;
+  });
+
+  return towers;
 }

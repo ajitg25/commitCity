@@ -60,4 +60,8 @@ export interface TowerData {
   accentColor: string;
   windowColor: string;
   styleVariant: number;
+  /** Dynamic 1-based rank among all developers currently in the city */
+  cityRank: number;
+  isTopTen: boolean;
+  isCrownHolder: boolean;
 }

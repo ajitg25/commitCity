@@ -1,6 +1,11 @@
 import * as THREE from "three";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import type { TowerData } from "@/types/developer";
+import {
+  buildTopTenMarkers,
+  getTowerSummitPosition,
+  type TopTenMarkerEntry,
+} from "./CrownMarker";
 import type { CityMaterialSet } from "./Materials";
 
 interface SpireEntry {
@@ -33,6 +38,7 @@ export class TowerRenderer {
   private octIndices: number[] = [];
   private haloIndices: number[] = [];
   private spireEntries: SpireEntry[] = [];
+  private topTenMarkers: TopTenMarkerEntry[] = [];
 
   private pickableMeshes: THREE.Object3D[] = [];
   private hoverOutline: THREE.Mesh;
@@ -91,6 +97,10 @@ export class TowerRenderer {
     this.group.add(this.selectRing);
 
     this.buildInstancedMeshes(materials, resources);
+    this.topTenMarkers = buildTopTenMarkers(this.towers, resources);
+    for (const marker of this.topTenMarkers) {
+      this.group.add(marker.group);
+    }
     this.applyInstanceTransforms(0.65);
   }
 
@@ -365,6 +375,13 @@ export class TowerRenderer {
     this.podiumMesh.instanceMatrix.needsUpdate = true;
     this.upperMesh.instanceMatrix.needsUpdate = true;
     this.crownMesh.instanceMatrix.needsUpdate = true;
+
+    for (const marker of this.topTenMarkers) {
+      const summit = getTowerSummitPosition(marker.tower, growth);
+      marker.currentSummitY = summit.y + marker.liftOffset * growth;
+      marker.group.position.set(summit.x, marker.currentSummitY, summit.z);
+      marker.group.scale.setScalar(marker.baseScale * (0.65 + 0.35 * growth));
+    }
   }
 
   update(deltaSeconds: number, elapsedSeconds: number): void {
@@ -378,6 +395,16 @@ export class TowerRenderer {
       if (this.constructionProgress >= 1) {
         this.constructionDone = true;
       }
+    }
+
+    for (const marker of this.topTenMarkers) {
+      const isPodium = marker.tower.cityRank <= 3;
+      const speed = marker.tower.isCrownHolder ? 0.95 : isPodium ? 0.85 : 0.72;
+      const bobAmp = marker.tower.isCrownHolder ? 0.42 : isPodium ? 0.34 : 0.24;
+      marker.group.rotation.y = elapsedSeconds * speed;
+      marker.group.position.y =
+        marker.currentSummitY +
+        Math.sin(elapsedSeconds * 2.4 + marker.tower.cityRank * 0.7) * bobAmp;
     }
 
     if (this.selectRing.visible) {
