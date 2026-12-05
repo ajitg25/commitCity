@@ -1,15 +1,15 @@
 import {
   OG_IMAGE_CONTENT_TYPE,
   OG_IMAGE_SIZE,
-  renderCommitCityOgCard,
+  renderGitropolisOgCard,
 } from "@/components/seo/OgCardTemplate";
 
-export const alt = "CommitCity 3D World Explorer — Fly through the 2026 developer skyline";
+export const alt = "Gitropolis 3D World Explorer — Fly through the 2026 developer skyline";
 export const size = OG_IMAGE_SIZE;
 export const contentType = OG_IMAGE_CONTENT_TYPE;
 
 export default function WorldOpenGraphImage() {
-  return renderCommitCityOgCard({
+  return renderGitropolisOgCard({
     badge: "3D WORLD EXPLORER",
     headlinePrimary: "Fly through the 2026",
     headlineAccent: "Developer Skyline.",

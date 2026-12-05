@@ -6,9 +6,9 @@ export const SITE_URL =
       ? `https://${process.env.VERCEL_URL}`
       : "http://localhost:3000");
 
-export const SITE_NAME = "CommitCity";
+export const SITE_NAME = "Gitropolis";
 export const SITE_TITLE =
-  "CommitCity — Free 2026 GitHub Wrapped & 3D Developer City";
+  "Gitropolis — Free 2026 GitHub Wrapped & 3D Developer City";
 export const SITE_DESCRIPTION =
   "Get your free 2026 GitHub Wrapped with no login required. Turn your 2026 public GitHub commits into a 3D skyscraper, explore the global developer city, and download a shareable X tower card.";
 export const STATIC_LAST_MODIFIED = "2026-12-05";
@@ -19,7 +19,7 @@ export const SITE_KEYWORDS = [
   "GitHub Year in Review 2026",
   "GitHub Wrapped without login",
   "GitHub contribution visualizer 3D",
-  "CommitCity",
+  "Gitropolis",
   "GitHub 3D city",
   "developer skyline",
   "2026 GitHub commits card",

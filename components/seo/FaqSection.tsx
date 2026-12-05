@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import {
-  COMMITCITY_FAQ_ITEMS,
-  COMMITCITY_HOWTO_STEPS,
+  GITROPOLIS_FAQ_ITEMS,
+  GITROPOLIS_HOWTO_STEPS,
 } from "@/lib/seo/faq-data";
 
 export function FaqSection() {
@@ -16,7 +16,7 @@ export function FaqSection() {
           {/* How It Works */}
           <div className="lg:col-span-5">
             <span className="text-xs font-bold uppercase tracking-widest text-sky-300">
-              How CommitCity Works
+              How Gitropolis Works
             </span>
             <h2
               id="faq-heading"
@@ -25,7 +25,7 @@ export function FaqSection() {
               From 2026 Commits to a 3D Skyline
             </h2>
             <ol className="mt-5 space-y-4">
-              {COMMITCITY_HOWTO_STEPS.map((step, idx) => (
+              {GITROPOLIS_HOWTO_STEPS.map((step, idx) => (
                 <li
                   key={step.name}
                   className="flex gap-3 rounded-2xl border border-slate-400/15 bg-slate-900/70 p-4"
@@ -50,7 +50,7 @@ export function FaqSection() {
               Frequently Asked Questions
             </span>
             <div className="mt-4 space-y-2.5">
-              {COMMITCITY_FAQ_ITEMS.map((item) => (
+              {GITROPOLIS_FAQ_ITEMS.map((item) => (
                 <details
                   key={item.question}
                   className="group rounded-2xl border border-slate-400/15 bg-slate-900/65 px-4 py-3.5 transition open:border-sky-400/35 open:bg-slate-900/90"

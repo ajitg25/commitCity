@@ -136,7 +136,7 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       <div
         ref={containerRef}
         className="h-full w-full touch-none select-none outline-none"
-        aria-label="CommitCity 3D Interactive World"
+        aria-label="Gitropolis 3D Interactive World"
       />
     );
   }

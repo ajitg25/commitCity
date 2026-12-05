@@ -1,14 +1,14 @@
-# CommitCity
+# Gitropolis
 
 > **Your year in code. Your place in the city.**
 
-CommitCity is an interactive 3D developer metropolis powered by Next.js, TypeScript, Three.js, and Supabase. Every GitHub developer gets a persistent plot inside one shared, procedurally generated global 3D city where their building's height, architectural tier, and skyline presence reflect their **2026 public GitHub commits**.
+Gitropolis is an interactive 3D developer metropolis powered by Next.js, TypeScript, Three.js, and Supabase. Every GitHub developer gets a persistent plot inside one shared, procedurally generated global 3D city where their building's height, architectural tier, and skyline presence reflect their **2026 public GitHub commits**.
 
 ---
 
 ## Core Product Idea & Principles
 
-- **The 3D World Is the Product**: CommitCity feels like an indie city-building game (inspired by Minecraft, SimCity, and stylized low-poly worlds) rather than a conventional analytics dashboard.
+- **The 3D World Is the Product**: Gitropolis feels like an indie city-building game (inspired by Minecraft, SimCity, and stylized low-poly worlds) rather than a conventional analytics dashboard.
 - **One Unified Global Metropolis**: Every searched GitHub developer is placed into one shared global city organized into four distinct districts (`Downtown Core`, `Innovation District`, `Residential Quarter`, `Skyline Promenade`).
 - **Indefinite Outward Expansion**: The city grows concentrically outward in rings (`Ring 0`, `Ring 1`, `Ring 2`, ...) around `(0, 0)` as more developers join, without ever moving existing developers' plots.
 - **Plot Persistence Independent of Commit Rank**: A developer's plot is permanently locked in the database; when their 2026 commits increase, their tower grows taller in-place on the exact same plot.
@@ -31,7 +31,7 @@ CommitCity is an interactive 3D developer metropolis powered by Next.js, TypeScr
 ## Tower Height & Architectural Tiers
 
 ### Height Formula
-Virtual height (`virtualHeight` in meters) is computed in [towerHeight.ts](file:///Users/ajit/Documents/Github/commitCity/lib/calculations/towerHeight.ts) using a softened power-log curve so low-commit contributors appear as cozy 1–3 story workshops while high-commit contributors soar as skyscrapers:
+Virtual height (`virtualHeight` in meters) is computed in [towerHeight.ts](lib/calculations/towerHeight.ts) using a softened power-log curve so low-commit contributors appear as cozy 1–3 story workshops while high-commit contributors soar as skyscrapers:
 
 $$H = 5 + 7.2 \times \left(\log_{10}(\text{commits} + 1)\right)^{1.65}$$
 
@@ -49,16 +49,16 @@ Scene world height uses `sceneScale = 0.92`.
 
 ## Procedural City & Outward Ring Architecture
 
-- **Deterministic Generation** ([SeededRandom.ts](file:///Users/ajit/Documents/Github/commitCity/game/core/SeededRandom.ts)): Mulberry32 PRNG + FNV-1a string hashing ensures identical seeds and usernames always yield identical city layouts, colors, and tower variants.
-- **Concentric Ring Grid** ([RoadGenerator.ts](file:///Users/ajit/Documents/Github/commitCity/game/generation/RoadGenerator.ts), [PlotGenerator.ts](file:///Users/ajit/Documents/Github/commitCity/game/generation/PlotGenerator.ts), [CityGenerator.ts](file:///Users/ajit/Documents/Github/commitCity/game/generation/CityGenerator.ts)):
+- **Deterministic Generation** ([SeededRandom.ts](game/core/SeededRandom.ts)): Mulberry32 PRNG + FNV-1a string hashing ensures identical seeds and usernames always yield identical city layouts, colors, and tower variants.
+- **Concentric Ring Grid** ([RoadGenerator.ts](game/generation/RoadGenerator.ts), [PlotGenerator.ts](game/generation/PlotGenerator.ts), [CityGenerator.ts](game/generation/CityGenerator.ts)):
   - Blocks sit on fixed origin-centered `(bx, bz)` coordinates (`(bx + 0.5) * cellPitch`).
   - `Ring 0` forms the central `4×4` blocks around the civic plaza fountain; `Ring 1`, `Ring 2`, `Ring 3`, ... expand outward as needed (`plots.length >= developers.length + 12`).
   - Plot IDs follow `GLB-R<ring>-<DISTRICT>-<number>` (e.g. `GLB-R02-INNOVATION-000048`).
 - **3D Rendering & Simulation** (`game/`):
   - **Batched Instancing**: Roads, lane stripes, zebra crosswalks, streetlights, trees, filler buildings, vehicles (with headlights), pedestrians, and multi-layer towers are rendered via `InstancedMesh`.
-  - **Environment** ([Environment.ts](file:///Users/ajit/Documents/Github/commitCity/game/world/Environment.ts)): Gradient sky dome shader, night starfield, surrounding ocean bay, coastal seawall, low-poly horizon hills, and drifting voxel clouds.
-  - **Lighting** ([LightingSystem.ts](file:///Users/ajit/Documents/Github/commitCity/game/systems/LightingSystem.ts)): `Day`, `Dusk`, `Night`, and `Auto Cycle` modes adjusting sun arc, sky colors, fog, streetlights, vehicle headlights, and window emissive glow.
-  - **Camera Modes** ([CameraManager.ts](file:///Users/ajit/Documents/Github/commitCity/game/core/CameraManager.ts)):
+  - **Environment** ([Environment.ts](game/world/Environment.ts)): Gradient sky dome shader, night starfield, surrounding ocean bay, coastal seawall, low-poly horizon hills, and drifting voxel clouds.
+  - **Lighting** ([LightingSystem.ts](game/systems/LightingSystem.ts)): `Day`, `Dusk`, `Night`, and `Auto Cycle` modes adjusting sun arc, sky colors, fog, streetlights, vehicle headlights, and window emissive glow.
+  - **Camera Modes** ([CameraManager.ts](game/core/CameraManager.ts)):
     - **Orbit**: Damped `OrbitControls`, `WASD`/Arrow panning, zoom, and curved parabolic fly-to transitions.
     - **Fly (`F`)**: Free-flight drone camera (`Drag` to steer, `WASD` to fly, `Space`/`Shift` to ascend/descend, scroll wheel speed `16–160 m/s`, plus mobile touch thrusters).
     - **Tour (`T`)**: Closed `CatmullRomCurve3` autopilot skyline tour.
@@ -67,23 +67,25 @@ Scene world height uses `sceneScale = 0.92`.
 
 ## Database Schema (PostgreSQL / Supabase & SQLite)
 
-Defined in [001_initial_schema.sql](file:///Users/ajit/Documents/Github/commitCity/supabase/migrations/001_initial_schema.sql) with Row Level Security enabled (public read-only `SELECT`, server-only writes via `SUPABASE_SECRET_KEY`):
+Defined in [001_initial_schema.sql](supabase/migrations/001_initial_schema.sql) with Row Level Security enabled (public read-only `SELECT`, server-only writes via `SUPABASE_SECRET_KEY`):
 
 1. **`developers`** — Public GitHub identity & 2026 commit stats (`id`, `github_user_id`, `github_username`, `display_name`, `avatar_url`, `profile_url`, `bio`, `primary_language`, `top_repo`, `public_commits`, `streak_days`, `data_quality`, `data_note`, `calendar`, `last_synced_at`, timestamps).
 2. **`plots`** — Persistent virtual land slots (`id`, `ring`, `district_type`, `plot_number`, `position_x`, `position_z`, `is_occupied`).
 3. **`towers`** — Assigned 2026 tower per developer & plot (`id`, `developer_id`, `plot_id`, `virtual_height`, `scene_height`, `building_tier`, `appearance_seed`, timestamps).
 
-[repository.ts](file:///Users/ajit/Documents/Github/commitCity/lib/db/repository.ts) uses Supabase PostgreSQL ([supabaseStore.ts](file:///Users/ajit/Documents/Github/commitCity/lib/db/supabaseStore.ts)) as the primary read/write database when configured, and falls back to local SQLite ([sqliteStore.ts](file:///Users/ajit/Documents/Github/commitCity/lib/db/sqliteStore.ts)) for local/offline tests.
+[repository.ts](lib/db/repository.ts) uses Supabase PostgreSQL ([supabaseStore.ts](lib/db/supabaseStore.ts)) as the primary read/write database when configured, and falls back to local SQLite ([sqliteStore.ts](lib/db/sqliteStore.ts)) for local/offline tests.
 
 ---
 
 ## Pages & API Endpoints
 
 ### Pages
-- `/` — Landing experience with live interactive 3D world background, search, and global stats
+- `/` — Landing experience with live interactive 3D world background, search, FAQ, and global stats
+- `/github-wrapped-2026` — Dedicated free 2026 GitHub Wrapped generator & guide
 - `/world` — Fullscreen 3D World Explorer (`?focus=<username>`, `?mode=fly|tour`), City Radar Minimap, district jumps, and slide-over Tower Inspector
 - `/developer/[username]` — Developer profile, 2026 public commit breakdown, persistent plot code, activity heatmap, and `1200×630` share card preview
 - `/leaderboard` — Global ranking of persisted developer towers with direct `Fly` links
+- `/llms.txt`, `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` — Search & AI crawler metadata endpoints
 
 ### API Routes
 - `GET /api/world` — Generated world payload from persisted developers
@@ -99,7 +101,7 @@ Defined in [001_initial_schema.sql](file:///Users/ajit/Documents/Github/commitCi
 ## Project Structure
 
 ```text
-commitCity/
+gitropolis/
 ├── app/                   # Next.js App Router pages, OG/icon routes & API handlers
 ├── components/            # React UI, HUD, search, share actions & dynamic 3D canvas wrapper
 ├── config/                # Game & camera constants
@@ -119,7 +121,7 @@ commitCity/
    ```bash
    npm install
    ```
-2. Create `.env` (see [.env.example](file:///Users/ajit/Documents/Github/commitCity/.env.example)):
+2. Create `.env` (see [.env.example](.env.example)):
    ```env
    GITHUB_TOKEN=your_github_token
    NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
@@ -127,7 +129,7 @@ commitCity/
    SUPABASE_SECRET_KEY=your_secret_key
    NEXT_PUBLIC_SITE_URL=http://localhost:3000
    ```
-3. Apply [001_initial_schema.sql](file:///Users/ajit/Documents/Github/commitCity/supabase/migrations/001_initial_schema.sql) in your Supabase SQL Editor.
+3. Apply [001_initial_schema.sql](supabase/migrations/001_initial_schema.sql) in your Supabase SQL Editor.
 4. Start the development server:
    ```bash
    npm run dev

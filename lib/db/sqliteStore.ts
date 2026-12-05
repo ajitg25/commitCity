@@ -1,13 +1,30 @@
 import fs from "node:fs";
+import { createRequire } from "node:module";
+import os from "node:os";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync as DatabaseSyncType } from "node:sqlite";
 
-const DEFAULT_DB_PATH = path.join(process.cwd(), ".data", "commitcity.db");
+const require = createRequire(import.meta.url);
 
-let singletonDb: DatabaseSync | null = null;
+let singletonDb: DatabaseSyncType | null = null;
 let initializedPath: string | null = null;
 
-function applySchema(db: DatabaseSync): void {
+function resolveDefaultDbPath(): string {
+  // Vercel and AWS Lambda mount the deployment bundle read-only; /tmp is writable.
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return path.join(os.tmpdir(), "gitropolis.db");
+  }
+  return path.join(process.cwd(), ".data", "gitropolis.db");
+}
+
+function loadDatabaseSync(): typeof DatabaseSyncType {
+  const sqliteMod = require("node:sqlite") as {
+    DatabaseSync: typeof DatabaseSyncType;
+  };
+  return sqliteMod.DatabaseSync;
+}
+
+function applySchema(db: DatabaseSyncType): void {
   // Migrate cleanly if older 5-table schema exists without public_commits on developers
   const cols = db
     .prepare("PRAGMA table_info(developers)")
@@ -75,8 +92,9 @@ function applySchema(db: DatabaseSync): void {
   `);
 }
 
-export function getSqliteDatabase(customPath?: string): DatabaseSync {
-  const targetPath = customPath ?? DEFAULT_DB_PATH;
+export function getSqliteDatabase(customPath?: string): DatabaseSyncType {
+  const DatabaseSync = loadDatabaseSync();
+  const targetPath = customPath ?? resolveDefaultDbPath();
 
   if (customPath) {
     if (customPath !== ":memory:") {
@@ -96,4 +114,18 @@ export function getSqliteDatabase(customPath?: string): DatabaseSync {
   initializedPath = targetPath;
   applySchema(singletonDb);
   return singletonDb;
+}
+
+/**
+ * Attempts to open SQLite gracefully; returns null if `node:sqlite` or
+ * writable storage is unavailable in the current serverless runtime.
+ */
+export function tryGetSqliteDatabase(
+  customPath?: string
+): DatabaseSyncType | null {
+  try {
+    return getSqliteDatabase(customPath);
+  } catch {
+    return null;
+  }
 }

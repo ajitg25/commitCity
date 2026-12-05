@@ -6,7 +6,7 @@ import {
   createHowToSchema,
   createWebAppSchema,
 } from "@/components/seo/JsonLd";
-import { getCommitCityRepository } from "@/lib/db/repository";
+import { getGitropolisRepository } from "@/lib/db/repository";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const developers = await getCommitCityRepository().listAllDevelopers();
+  const developers = await getGitropolisRepository().listAllDevelopers();
   return (
     <>
       <JsonLd data={createWebAppSchema()} />

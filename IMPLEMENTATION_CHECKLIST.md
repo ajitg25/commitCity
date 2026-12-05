@@ -1,4 +1,4 @@
-# CommitCity Implementation Checklist
+# Gitropolis Implementation Checklist
 
 ## Phase 1: Foundation
 - [x] Initialize Next.js App Router + TypeScript + Tailwind CSS

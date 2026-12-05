@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
-import { getCommitCityRepository } from "@/lib/db/repository";
+import { getGitropolisRepository } from "@/lib/db/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Invalid leaderboard query" }, { status: 400 });
   }
 
-  const developers = await getCommitCityRepository().listAllDevelopers();
+  const developers = await getGitropolisRepository().listAllDevelopers();
   const world = generateCityWorld({ cityId: "global", developers });
   const towers = world.towers
     .slice()

@@ -33,7 +33,7 @@ export interface GitHubRestCommit {
 function getHeaders(): HeadersInit {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
-    "User-Agent": "CommitCity-App/1.0",
+    "User-Agent": "Gitropolis-App/1.0",
   };
   const token = process.env.GITHUB_TOKEN;
   if (token) {

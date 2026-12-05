@@ -11,7 +11,7 @@ import {
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
-import { getCommitCityRepository } from "@/lib/db/repository";
+import { getGitropolisRepository } from "@/lib/db/repository";
 import { SITE_URL } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
@@ -19,26 +19,26 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "2026 Global Leaderboard",
   description:
-    "Discover the tallest GitHub developer towers and top 2026 public commit contributors in CommitCity.",
+    "Discover the tallest GitHub developer towers and top 2026 public commit contributors in Gitropolis.",
   alternates: {
     canonical: "/leaderboard",
   },
   openGraph: {
-    title: "2026 Global Leaderboard · CommitCity",
+    title: "2026 Global Leaderboard · Gitropolis",
     description:
-      "Compare 2026 public GitHub commits, tower heights, and architectural tiers across CommitCity.",
+      "Compare 2026 public GitHub commits, tower heights, and architectural tiers across Gitropolis.",
     url: "/leaderboard",
   },
   twitter: {
     card: "summary_large_image",
-    title: "2026 Global Leaderboard · CommitCity",
+    title: "2026 Global Leaderboard · Gitropolis",
     description:
-      "Compare 2026 public GitHub commits and tallest developer towers in CommitCity.",
+      "Compare 2026 public GitHub commits and tallest developer towers in Gitropolis.",
   },
 };
 
 export default async function LeaderboardPage() {
-  const repo = getCommitCityRepository();
+  const repo = getGitropolisRepository();
   const developers = await repo.listAllDevelopers();
   const world = generateCityWorld({ cityId: "global", developers });
 
@@ -54,7 +54,7 @@ export default async function LeaderboardPage() {
     <div className="flex min-h-screen flex-col bg-[#070d1a] text-slate-100">
       <JsonLd
         data={createWebAppSchema({
-          name: "CommitCity 2026 Global Leaderboard",
+          name: "Gitropolis 2026 Global Leaderboard",
           url: `${SITE_URL}/leaderboard`,
           description:
             "Global ranking of GitHub developer towers by 2026 public commit volume and height.",
@@ -73,7 +73,7 @@ export default async function LeaderboardPage() {
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
               <Trophy className="h-3.5 w-3.5" />
-              <span>2026 Global CommitCity Rankings</span>
+              <span>2026 Global Gitropolis Rankings</span>
             </div>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white">
               Global Skyline Leaderboard

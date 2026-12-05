@@ -15,7 +15,7 @@ interface OgCardOptions {
   accentColor?: string;
 }
 
-export function renderCommitCityOgCard({
+export function renderGitropolisOgCard({
   badge,
   headlinePrimary,
   headlineAccent,
@@ -55,7 +55,7 @@ export function renderCommitCityOgCard({
             <div style={{ width: 8, height: 28, background: "#fbbf24", borderRadius: 2 }} />
             <div style={{ width: 7, height: 20, background: "#091224", borderRadius: 2 }} />
           </div>
-          <span style={{ fontSize: 30, fontWeight: 800 }}>CommitCity</span>
+          <span style={{ fontSize: 30, fontWeight: 800 }}>Gitropolis</span>
           <span
             style={{
               fontSize: 14,

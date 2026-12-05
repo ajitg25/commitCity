@@ -22,7 +22,7 @@ import {
 } from "@/components/seo/JsonLd";
 import { BUILDING_TIERS } from "@/lib/calculations/buildingTier";
 import { calculateVirtualTowerHeight } from "@/lib/calculations/towerHeight";
-import { getCommitCityRepository } from "@/lib/db/repository";
+import { getGitropolisRepository } from "@/lib/db/repository";
 import { SITE_URL } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
@@ -35,21 +35,21 @@ export const metadata: Metadata = {
     canonical: "/github-wrapped-2026",
   },
   openGraph: {
-    title: "Free 2026 GitHub Wrapped Generator · CommitCity",
+    title: "Free 2026 GitHub Wrapped Generator · Gitropolis",
     description:
       "Turn your 2026 public GitHub commits into a persistent 3D tower and downloadable 1200x630 X share card — no login required.",
     url: "/github-wrapped-2026",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Free 2026 GitHub Wrapped Generator · CommitCity",
+    title: "Free 2026 GitHub Wrapped Generator · Gitropolis",
     description:
       "Get your 2026 GitHub Wrapped 3D tower and shareable X card in seconds with zero OAuth.",
   },
 };
 
 export default async function GitHubWrapped2026Page() {
-  const developers = await getCommitCityRepository().listAllDevelopers();
+  const developers = await getGitropolisRepository().listAllDevelopers();
   const realSynced = developers
     .filter((d) => d.dataQuality !== "mock")
     .slice(0, 6);
@@ -60,7 +60,7 @@ export default async function GitHubWrapped2026Page() {
     <div className="flex min-h-screen flex-col bg-[#070d1a] text-slate-100">
       <JsonLd
         data={createWebAppSchema({
-          name: "CommitCity — Free 2026 GitHub Wrapped Generator",
+          name: "Gitropolis — Free 2026 GitHub Wrapped Generator",
           url: `${SITE_URL}/github-wrapped-2026`,
           description:
             "Free 2026 GitHub Wrapped tool turning public GitHub commits into a 3D skyscraper and shareable X card with no OAuth login required.",
@@ -93,7 +93,7 @@ export default async function GitHubWrapped2026Page() {
           </h1>
 
           <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-300">
-            Unlike static summary graphics, CommitCity turns your 2026 public
+            Unlike static summary graphics, Gitropolis turns your 2026 public
             GitHub commits into a permanent building inside a shared global 3D
             metropolis — complete with a downloadable 1200×630 PNG card ready
             for X.
@@ -121,7 +121,7 @@ export default async function GitHubWrapped2026Page() {
           </div>
         </section>
 
-        {/* Why CommitCity */}
+        {/* Why Gitropolis */}
         <section className="grid gap-4 sm:grid-cols-3">
           <article className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-5">
             <LockOpen className="h-5 w-5 text-emerald-400" />

@@ -1,7 +1,7 @@
 import {
   OG_IMAGE_CONTENT_TYPE,
   OG_IMAGE_SIZE,
-  renderCommitCityOgCard,
+  renderGitropolisOgCard,
 } from "@/components/seo/OgCardTemplate";
 
 export const alt =
@@ -10,7 +10,7 @@ export const size = OG_IMAGE_SIZE;
 export const contentType = OG_IMAGE_CONTENT_TYPE;
 
 export default function WrappedOpenGraphImage() {
-  return renderCommitCityOgCard({
+  return renderGitropolisOgCard({
     badge: "2026 GITHUB WRAPPED",
     headlinePrimary: "Free 2026 GitHub Wrapped.",
     headlineAccent: "Built as a 3D Tower.",

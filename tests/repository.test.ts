@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { CommitCityRepository } from "@/lib/db/repository";
+import { GitropolisRepository } from "@/lib/db/repository";
 import type { DeveloperProfile } from "@/types/developer";
 
 describe("SQLite Persistent Repository", () => {
   it("seeds global residents, persists new GitHub developers, and locks their assigned plot on update", async () => {
-    const repo = new CommitCityRepository(":memory:");
+    const repo = new GitropolisRepository(":memory:");
     const initial = await repo.listAllDevelopers();
     expect(initial.length).toBe(140);
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { BUILDING_TIERS } from "@/lib/calculations/buildingTier";
-import { COMMITCITY_FAQ_ITEMS } from "@/lib/seo/faq-data";
+import { GITROPOLIS_FAQ_ITEMS } from "@/lib/seo/faq-data";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/site";
 
 export const dynamic = "force-static";
@@ -11,7 +11,7 @@ export function GET() {
       `- Tier ${t.tier} (${t.name}): ${t.minCommits}+ public commits — ${t.description}`
   ).join("\n");
 
-  const faqLines = COMMITCITY_FAQ_ITEMS.map(
+  const faqLines = GITROPOLIS_FAQ_ITEMS.map(
     (f) => `### ${f.question}\n${f.answer}`
   ).join("\n\n");
 

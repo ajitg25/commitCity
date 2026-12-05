@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getCommitCityRepository } from "@/lib/db/repository";
+import { getGitropolisRepository } from "@/lib/db/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Invalid query parameters" }, { status: 400 });
   }
 
-  const developers = (await getCommitCityRepository().listAllDevelopers()).slice(
+  const developers = (await getGitropolisRepository().listAllDevelopers()).slice(
     0,
     parsed.data.limit
   );

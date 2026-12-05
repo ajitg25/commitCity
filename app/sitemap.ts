@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getCommitCityRepository } from "@/lib/db/repository";
+import { getGitropolisRepository } from "@/lib/db/repository";
 import { SITE_URL, STATIC_LAST_MODIFIED } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const developers = await getCommitCityRepository().listAllDevelopers();
+    const developers = await getGitropolisRepository().listAllDevelopers();
     const realAndTop = developers
       .filter((d) => d.dataQuality !== "mock")
       .concat(developers.filter((d) => d.dataQuality === "mock").slice(0, 20));

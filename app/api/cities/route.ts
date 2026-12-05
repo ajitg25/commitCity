@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { GLOBAL_CITY_CONFIG } from "@/constants/cities";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
-import { getCommitCityRepository } from "@/lib/db/repository";
+import { getGitropolisRepository } from "@/lib/db/repository";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const developers = await getCommitCityRepository().listAllDevelopers();
+  const developers = await getGitropolisRepository().listAllDevelopers();
   const world = generateCityWorld({ cityId: "global", developers });
 
   return NextResponse.json({

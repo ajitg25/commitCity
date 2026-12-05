@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
-import { getCommitCityRepository } from "@/lib/db/repository";
+import { getGitropolisRepository } from "@/lib/db/repository";
 import { lookupPublicGitHubDeveloper } from "@/lib/github/service";
 import { checkRateLimit } from "@/lib/validation/rateLimit";
 
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
 
   const cleaned = parsed.data.username.replace(/^@/, "");
   const forceRefresh = parsed.data.refresh === "1";
-  const repo = getCommitCityRepository();
+  const repo = getGitropolisRepository();
   const existing = await repo.getDeveloperByUsername(cleaned);
 
   // Return stored resident or fresh-enough synced GitHub profile without re-hitting GitHub

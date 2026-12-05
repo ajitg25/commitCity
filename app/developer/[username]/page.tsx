@@ -25,7 +25,7 @@ import { DISTRICT_SPECS } from "@/constants/districts";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
-import { getCommitCityRepository } from "@/lib/db/repository";
+import { getGitropolisRepository } from "@/lib/db/repository";
 import { lookupPublicGitHubDeveloper } from "@/lib/github/service";
 
 export const dynamic = "force-dynamic";
@@ -39,7 +39,7 @@ export async function generateMetadata({
 }: DeveloperPageProps): Promise<Metadata> {
   const { username } = await params;
   const decoded = decodeURIComponent(username).replace(/^@/, "");
-  const repo = getCommitCityRepository();
+  const repo = getGitropolisRepository();
   const dev = await repo.getDeveloperByUsername(decoded);
 
   const canonicalSlug = encodeURIComponent(dev?.username ?? decoded);
@@ -52,12 +52,12 @@ export async function generateMetadata({
 
   return {
     title: `${displayName} (@${dev?.username ?? decoded})`,
-    description: `${displayName}'s CommitCity 2026 tower (${commitsText}). Explore their persistent plot in the Global Metropolis.`,
+    description: `${displayName}'s Gitropolis 2026 tower (${commitsText}). Explore their persistent plot in the Global Metropolis.`,
     alternates: {
       canonical: profilePath,
     },
     openGraph: {
-      title: `${displayName} (@${dev?.username ?? decoded}) in CommitCity`,
+      title: `${displayName} (@${dev?.username ?? decoded}) in Gitropolis`,
       description: `${commitsText} • 2026 Global Developer Metropolis`,
       url: profilePath,
       images: [{ url: ogImage, width: 1200, height: 630 }],
@@ -65,7 +65,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${displayName} (@${dev?.username ?? decoded}) in CommitCity`,
+      title: `${displayName} (@${dev?.username ?? decoded}) in Gitropolis`,
       description: `${commitsText} • Claim your 2026 GitHub tower`,
       images: [ogImage],
     },
@@ -95,7 +95,7 @@ export default async function DeveloperProfilePage({
 }: DeveloperPageProps) {
   const { username } = await params;
   const decodedUsername = decodeURIComponent(username).replace(/^@/, "");
-  const repo = getCommitCityRepository();
+  const repo = getGitropolisRepository();
   let matchedDev = await repo.getDeveloperByUsername(decodedUsername);
   let lookupError: string | null = null;
 
@@ -196,7 +196,7 @@ export default async function DeveloperProfilePage({
         data={createProfileSchema({
           username: matchedDev.username,
           displayName: matchedDev.displayName,
-          description: `${matchedDev.displayName} (@${matchedDev.username}) — ${matchedDev.publicCommits.toLocaleString()} public 2026 commits, ${tower.virtualHeight.toFixed(1)}m CommitCity tower.`,
+          description: `${matchedDev.displayName} (@${matchedDev.username}) — ${matchedDev.publicCommits.toLocaleString()} public 2026 commits, ${tower.virtualHeight.toFixed(1)}m Gitropolis tower.`,
           avatarUrl: matchedDev.avatarUrl,
           githubUrl: matchedDev.profileUrl,
           profilePath,
@@ -409,7 +409,7 @@ export default async function DeveloperProfilePage({
                   Shareable Tower Card (1200×630)
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Preview shown when sharing your CommitCity profile link on X or downloading as PNG.
+                  Preview shown when sharing your Gitropolis profile link on X or downloading as PNG.
                 </p>
               </div>
               <ShareTowerActions tower={tower} />
@@ -419,7 +419,7 @@ export default async function DeveloperProfilePage({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`/api/og/${encodeURIComponent(matchedDev.username)}`}
-                alt={`${matchedDev.username} CommitCity 2026 share card`}
+                alt={`${matchedDev.username} Gitropolis 2026 share card`}
                 className="aspect-[1200/630] w-full object-cover"
               />
             </div>

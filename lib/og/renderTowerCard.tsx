@@ -20,7 +20,7 @@ function buildWindowRows(rows: number, cols: number, seed: number) {
 }
 
 /**
- * Renders a 1200x630 Open Graph / X share card PNG for a CommitCity developer tower.
+ * Renders a 1200x630 Open Graph / X share card PNG for a Gitropolis developer tower.
  */
 export function renderDeveloperShareCardImage(
   tower: TowerData,
@@ -45,7 +45,7 @@ export function renderDeveloperShareCardImage(
     "Cache-Control": "public, max-age=300, s-maxage=900",
   };
   if (asAttachment) {
-    headers["Content-Disposition"] = `attachment; filename="commitcity-${dev.username}-2026.png"`;
+    headers["Content-Disposition"] = `attachment; filename="gitropolis-${dev.username}-2026.png"`;
   }
 
   return new ImageResponse(
@@ -74,7 +74,7 @@ export function renderDeveloperShareCardImage(
             width: "62%",
           }}
         >
-          {/* CommitCity Brand Header */}
+          {/* Gitropolis Brand Header */}
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <div
               style={{
@@ -94,7 +94,7 @@ export function renderDeveloperShareCardImage(
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontSize: 24, fontWeight: 800, color: "#ffffff" }}>
-                CommitCity
+                Gitropolis
               </span>
               <span
                 style={{

@@ -1,14 +1,14 @@
 import type { CityConfig } from "@/types/city";
 
 /**
- * Unified Global CommitCity World configuration.
+ * Unified Global Gitropolis World configuration.
  * Starts at Ring 0-2 and expands outward in concentric rings indefinitely
  * as new developers join the world without moving any existing plots.
  */
 export const GLOBAL_CITY_CONFIG: CityConfig = {
   id: "global",
   slug: "global",
-  name: "CommitCity Global",
+  name: "Gitropolis Global",
   country: "Earth",
   countryCode: "GLB",
   code: "WLD",

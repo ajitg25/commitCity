@@ -137,7 +137,7 @@ export function getMockDevelopersForCity(
       avatarUrl: createAvatarDataUri(username),
       profileUrl: `https://github.com/${username}`,
       bio: rng.pick(BIOS),
-      location: "CommitCity Global",
+      location: "Gitropolis Global",
       cityId: world.id,
       cityName: world.name,
       country: "Global",

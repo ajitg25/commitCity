@@ -116,7 +116,7 @@ async function fetchPublicContributionCalendar(
     )}/contributions?from=2026-01-01&to=2026-12-31`;
     const res = await fetch(url, {
       headers: {
-        "User-Agent": "CommitCity-App/1.0",
+        "User-Agent": "Gitropolis-App/1.0",
         Accept: "text/html",
       },
       next: { revalidate: 900 },

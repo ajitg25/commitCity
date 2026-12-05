@@ -6,7 +6,7 @@ export const size = {
 };
 export const contentType = "image/png";
 
-export function createCommitCityIconResponse(iconSize = 32) {
+export function createGitropolisIconResponse(iconSize = 32) {
   return new ImageResponse(
     (
       <div
@@ -59,5 +59,5 @@ export function createCommitCityIconResponse(iconSize = 32) {
 }
 
 export default function Icon() {
-  return createCommitCityIconResponse(32);
+  return createGitropolisIconResponse(32);
 }

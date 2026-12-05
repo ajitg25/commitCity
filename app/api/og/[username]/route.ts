@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
-import { getCommitCityRepository } from "@/lib/db/repository";
+import { getGitropolisRepository } from "@/lib/db/repository";
 import { lookupPublicGitHubDeveloper } from "@/lib/github/service";
 import { renderDeveloperShareCardImage } from "@/lib/og/renderTowerCard";
 
@@ -14,7 +14,7 @@ export async function GET(
   const decoded = decodeURIComponent(username).trim().replace(/^@/, "");
   const asAttachment = request.nextUrl.searchParams.get("download") === "1";
 
-  const repo = getCommitCityRepository();
+  const repo = getGitropolisRepository();
   let matchedDev = await repo.getDeveloperByUsername(decoded);
 
   if (!matchedDev) {

@@ -1,4 +1,4 @@
--- CommitCity 2026 Global World Schema (PostgreSQL)
+-- Gitropolis 2026 Global World Schema (PostgreSQL)
 -- Clean 3-table design: developers (profile + 2026 stats), plots (land), towers (assigned 3D tower).
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;

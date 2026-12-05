@@ -1,5 +1,5 @@
-import { createCommitCityIconResponse } from "@/app/icon";
+import { createGitropolisIconResponse } from "@/app/icon";
 
 export function GET() {
-  return createCommitCityIconResponse(32);
+  return createGitropolisIconResponse(32);
 }

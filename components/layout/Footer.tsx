@@ -12,7 +12,7 @@ export function Footer({ transparent = false }: FooterProps) {
       }`}
     >
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 sm:flex-row sm:px-2">
-        <span>© 2026 CommitCity. All rights reserved.</span>
+        <span>© 2026 Gitropolis. All rights reserved.</span>
 
         <nav
           aria-label="Footer"

@@ -44,7 +44,7 @@ export interface TowerData {
   districtId: string;
   districtType: DistrictType;
   year: number;
-  /** Logical height in meters from the CommitCity logarithmic formula */
+  /** Logical height in meters from the Gitropolis logarithmic formula */
   virtualHeight: number;
   /** World-space Y height used by the 3D engine */
   sceneHeight: number;

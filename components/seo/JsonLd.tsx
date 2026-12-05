@@ -1,6 +1,6 @@
 import {
-  COMMITCITY_FAQ_ITEMS,
-  COMMITCITY_HOWTO_STEPS,
+  GITROPOLIS_FAQ_ITEMS,
+  GITROPOLIS_HOWTO_STEPS,
   type FaqItem,
   type HowToStepItem,
 } from "@/lib/seo/faq-data";
@@ -15,7 +15,7 @@ export function createWebAppSchema(options?: {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: options?.name ?? `${SITE_NAME} — 2026 GitHub Wrapped & 3D Developer City`,
-    alternateName: ["CommitCity", "CommitCity 2026", "2026 GitHub Wrapped"],
+    alternateName: ["Gitropolis", "Gitropolis 2026", "2026 GitHub Wrapped"],
     url: options?.url ?? SITE_URL,
     description: options?.description ?? SITE_DESCRIPTION,
     applicationCategory: "DeveloperApplication",
@@ -45,7 +45,7 @@ export function createWebAppSchema(options?: {
   };
 }
 
-export function createFaqSchema(items: readonly FaqItem[] = COMMITCITY_FAQ_ITEMS) {
+export function createFaqSchema(items: readonly FaqItem[] = GITROPOLIS_FAQ_ITEMS) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -61,14 +61,14 @@ export function createFaqSchema(items: readonly FaqItem[] = COMMITCITY_FAQ_ITEMS
 }
 
 export function createHowToSchema(
-  steps: readonly HowToStepItem[] = COMMITCITY_HOWTO_STEPS
+  steps: readonly HowToStepItem[] = GITROPOLIS_HOWTO_STEPS
 ) {
   return {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    name: "How to generate your free 2026 GitHub Wrapped tower in CommitCity",
+    name: "How to generate your free 2026 GitHub Wrapped tower in Gitropolis",
     description:
-      "Turn your 2026 public GitHub commits into a 3D skyscraper in CommitCity without logging in and share your tower card on X.",
+      "Turn your 2026 public GitHub commits into a 3D skyscraper in Gitropolis without logging in and share your tower card on X.",
     totalTime: "PT30S",
     step: steps.map((step, index) => ({
       "@type": "HowToStep",
@@ -107,7 +107,7 @@ export function createProfileSchema(options: {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     url: `${SITE_URL}${options.profilePath}`,
-    name: `${options.displayName} (@${options.username}) — 2026 GitHub Wrapped · CommitCity`,
+    name: `${options.displayName} (@${options.username}) — 2026 GitHub Wrapped · Gitropolis`,
     description: options.description,
     mainEntity: {
       "@type": "Person",

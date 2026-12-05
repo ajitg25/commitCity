@@ -2,7 +2,7 @@ import type { DatabaseSync } from "node:sqlite";
 import { getCityConfig } from "@/constants/cities";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getMockDevelopersForCity } from "@/lib/data/mockDevelopers";
-import { getSqliteDatabase } from "@/lib/db/sqliteStore";
+import { tryGetSqliteDatabase } from "@/lib/db/sqliteStore";
 import {
   getDeveloperByUsernameFromSupabase,
   isSupabaseConfigured,
@@ -72,26 +72,55 @@ function rowToProfile(row: DeveloperJoinRow): DeveloperProfile {
 }
 
 /**
- * Primary CommitCity database repository.
+ * Primary Gitropolis database repository.
  * - Uses Supabase PostgreSQL directly as the primary read/write database whenever
  *   `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SECRET_KEY` are configured.
  * - Falls back to local SQLite (`node:sqlite`) when Supabase is unconfigured or
  *   when instantiated with a custom test DB path (`:memory:`).
  */
-export class CommitCityRepository {
-  private db: DatabaseSync;
+export class GitropolisRepository {
+  private db: DatabaseSync | null = null;
+  private dbAttempted = false;
+  private readonly customDbPath?: string;
   private useRemoteSupabase: boolean;
   private localSeeded = false;
   private remoteSeedChecked = false;
+  private memoryRoster: DeveloperProfile[] | null = null;
 
   constructor(customDbPath?: string) {
-    this.db = getSqliteDatabase(customDbPath);
+    this.customDbPath = customDbPath;
     this.useRemoteSupabase = !customDbPath && isSupabaseConfigured();
   }
 
-  private ensureLocalSeeded(): void {
+  private getLocalDb(): DatabaseSync | null {
+    if (!this.dbAttempted) {
+      this.dbAttempted = true;
+      this.db = tryGetSqliteDatabase(this.customDbPath);
+    }
+    return this.db;
+  }
+
+  private getMemoryRoster(): DeveloperProfile[] {
+    if (!this.memoryRoster) {
+      const starterDevs = getMockDevelopersForCity("global", 140);
+      const initialWorld = generateCityWorld({
+        cityId: "global",
+        developers: starterDevs,
+      });
+      this.memoryRoster = initialWorld.towers
+        .map((t) => t.developer)
+        .sort(
+          (a, b) =>
+            b.publicCommits - a.publicCommits ||
+            a.username.localeCompare(b.username)
+        );
+    }
+    return this.memoryRoster;
+  }
+
+  private ensureLocalSeeded(db: DatabaseSync): void {
     if (this.localSeeded) return;
-    const countRow = this.db
+    const countRow = db
       .prepare("SELECT COUNT(*) as total FROM developers")
       .get() as { total: number };
 
@@ -101,17 +130,21 @@ export class CommitCityRepository {
         cityId: "global",
         developers: starterDevs,
       });
-      this.persistLocalBatch(initialWorld.towers, initialWorld.plots);
+      this.persistLocalBatch(db, initialWorld.towers, initialWorld.plots);
     }
 
     this.localSeeded = true;
   }
 
-  private persistLocalBatch(towers: TowerData[], plots: PlotData[]): void {
+  private persistLocalBatch(
+    db: DatabaseSync,
+    towers: TowerData[],
+    plots: PlotData[]
+  ): void {
     const plotByCode = new Map(plots.map((p) => [p.plotCode, p]));
     const now = new Date().toISOString();
 
-    const insertDev = this.db.prepare(`
+    const insertDev = db.prepare(`
       INSERT OR REPLACE INTO developers (
         id, github_user_id, github_username, display_name, avatar_url,
         profile_url, bio, primary_language, top_repo, public_commits,
@@ -120,20 +153,20 @@ export class CommitCityRepository {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
-    const insertPlot = this.db.prepare(`
+    const insertPlot = db.prepare(`
       INSERT OR REPLACE INTO plots (
         id, ring, district_type, plot_number, position_x, position_z, is_occupied
       ) VALUES (?, ?, ?, ?, ?, ?, 1)
     `);
 
-    const insertTower = this.db.prepare(`
+    const insertTower = db.prepare(`
       INSERT OR REPLACE INTO towers (
         id, developer_id, plot_id, virtual_height, scene_height,
         building_tier, appearance_seed, created_at, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
-    this.db.exec("BEGIN");
+    db.exec("BEGIN");
     try {
       for (const tower of towers) {
         const dev = tower.developer;
@@ -181,9 +214,9 @@ export class CommitCityRepository {
           now
         );
       }
-      this.db.exec("COMMIT");
+      db.exec("COMMIT");
     } catch (err) {
-      this.db.exec("ROLLBACK");
+      db.exec("ROLLBACK");
       throw err;
     }
   }
@@ -212,8 +245,13 @@ export class CommitCityRepository {
       }
     }
 
-    this.ensureLocalSeeded();
-    const rows = this.db
+    const db = this.getLocalDb();
+    if (!db) {
+      return [...this.getMemoryRoster()];
+    }
+
+    this.ensureLocalSeeded(db);
+    const rows = db
       .prepare(
         `
         SELECT d.*, t.plot_id
@@ -245,8 +283,17 @@ export class CommitCityRepository {
       }
     }
 
-    this.ensureLocalSeeded();
-    const row = this.db
+    const db = this.getLocalDb();
+    if (!db) {
+      return (
+        this.getMemoryRoster().find(
+          (d) => d.username.toLowerCase() === cleaned.toLowerCase()
+        ) ?? null
+      );
+    }
+
+    this.ensureLocalSeeded(db);
+    const row = db
       .prepare(
         `
         SELECT d.*, t.plot_id
@@ -310,16 +357,31 @@ export class CommitCityRepository {
       }
     }
 
-    this.persistLocalBatch([tower], [plot]);
+    const db = this.getLocalDb();
+    if (db && (!this.useRemoteSupabase || this.customDbPath)) {
+      this.persistLocalBatch(db, [tower], [plot]);
+    } else if (!this.useRemoteSupabase) {
+      const roster = this.getMemoryRoster().filter(
+        (d) => d.username.toLowerCase() !== persistedDev.username.toLowerCase()
+      );
+      roster.push(persistedDev);
+      roster.sort(
+        (a, b) =>
+          b.publicCommits - a.publicCommits ||
+          a.username.localeCompare(b.username)
+      );
+      this.memoryRoster = roster;
+    }
+
     return { developer: persistedDev, tower };
   }
 }
 
-let defaultRepo: CommitCityRepository | null = null;
+let defaultRepo: GitropolisRepository | null = null;
 
-export function getCommitCityRepository(): CommitCityRepository {
+export function getGitropolisRepository(): GitropolisRepository {
   if (!defaultRepo) {
-    defaultRepo = new CommitCityRepository();
+    defaultRepo = new GitropolisRepository();
   }
   return defaultRepo;
 }

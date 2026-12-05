@@ -73,7 +73,7 @@ export function ShareTowerActions({
 
   const handleShareOnX = async () => {
     const shareUrl = buildShareUrl();
-    const tweetText = `My 2026 @CommitCity tower is ${tower.virtualHeight.toFixed(
+    const tweetText = `My 2026 Gitropolis tower is ${tower.virtualHeight.toFixed(
       1
     )}m tall (Tier ${tower.tier} • ${tower.tierName}) with ${tower.developer.publicCommits.toLocaleString()} public commits in ${districtLabel}!\n\nExplore my tower:`;
 
@@ -99,13 +99,13 @@ export function ShareTowerActions({
           (await fetch(ogImagePath).then((r) => (r.ok ? r.blob() : null)));
 
         if (blob) {
-          const file = new File([blob], `commitcity-${username}-2026.png`, {
+          const file = new File([blob], `gitropolis-${username}-2026.png`, {
             type: "image/png",
           });
           if (navigator.canShare({ files: [file] })) {
             await navigator.share({
               files: [file],
-              title: `${tower.developer.displayName} in CommitCity 2026`,
+              title: `${tower.developer.displayName} in Gitropolis 2026`,
               text: `${tweetText} ${shareUrl}`,
             });
             return;
@@ -157,7 +157,7 @@ export function ShareTowerActions({
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2000);
     } catch {
-      window.prompt("Copy your CommitCity tower URL:", url);
+      window.prompt("Copy your Gitropolis tower URL:", url);
     }
   };
 
@@ -188,7 +188,7 @@ export function ShareTowerActions({
 
         <a
           href={downloadHref}
-          download={`commitcity-${username}-2026.png`}
+          download={`gitropolis-${username}-2026.png`}
           className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-sky-400/35 bg-sky-500/15 font-semibold text-sky-200 transition hover:bg-sky-500/25 ${
             compact ? "px-3 py-2 text-xs" : "px-4 py-2.5 text-sm"
           }`}

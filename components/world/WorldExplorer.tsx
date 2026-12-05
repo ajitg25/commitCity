@@ -46,7 +46,7 @@ const DynamicCityCanvas = dynamic(
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
           <p className="text-sm font-medium tracking-wide">
-            Loading Global CommitCity World...
+            Loading Global Gitropolis World...
           </p>
         </div>
       </div>
@@ -202,7 +202,7 @@ export function WorldExplorer({
             </div>
             <div className="hidden sm:block">
               <span className="block text-sm font-bold leading-none text-white">
-                CommitCity
+                Gitropolis
               </span>
               <span className="flex items-center gap-1 text-[10px] font-medium text-sky-300">
                 <Globe2 className="h-2.5 w-2.5" />

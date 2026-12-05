@@ -29,7 +29,7 @@ const TIME_MODE_VALUES: Record<Exclude<TimeOfDayMode, "cycle">, number> = {
 };
 
 /**
- * Main CommitCity 3D game engine coordinator.
+ * Main Gitropolis 3D game engine coordinator.
  * Completely independent of React rendering; mounts into a DOM element and
  * communicates with UI HUD layers via clean callbacks.
  */

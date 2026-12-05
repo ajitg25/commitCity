@@ -1,7 +1,7 @@
 {
-  "name": "commitcity",
+  "name": "gitropolis",
   "version": "1.0.0",
-  "description": "CommitCity — Your year in code. Your place in the city.",
+  "description": "Gitropolis — Your year in code. Your place in the city.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

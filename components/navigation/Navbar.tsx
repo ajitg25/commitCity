@@ -48,7 +48,7 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
           </div>
           <div className="leading-tight">
             <span className="block text-sm font-bold tracking-tight text-white sm:text-base">
-              CommitCity
+              Gitropolis
             </span>
             <span className="hidden text-[10px] font-medium uppercase tracking-widest text-sky-300/80 sm:block">
               2026 Edition

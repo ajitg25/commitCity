@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
-import { getCommitCityRepository } from "@/lib/db/repository";
+import { getGitropolisRepository } from "@/lib/db/repository";
 import { lookupPublicGitHubDeveloper } from "@/lib/github/service";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ export async function GET(
   const forceRefresh = request.nextUrl.searchParams.get("refresh") === "1";
   const normalized = decodeURIComponent(username).trim().replace(/^@/, "");
 
-  const repo = getCommitCityRepository();
+  const repo = getGitropolisRepository();
   let developer = await repo.getDeveloperByUsername(normalized);
 
   if (!developer || (forceRefresh && developer.dataQuality !== "mock")) {
