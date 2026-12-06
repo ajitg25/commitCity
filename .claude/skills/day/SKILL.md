@@ -9,7 +9,7 @@ Produces `Day-N.mp4` (16:9, full frame, no frame, no padding, with voiceover) us
 Site: https://www.gitropolis.space
 
 ## Inputs
-- Day number N: from the argument (`/day 3`). If omitted, read `.claude/skills/day/state.json` (`{"lastDay": n}`) and use n+1. Confirm N in one line, then continue.
+- Day number N: from the argument (`/day 3`). If omitted, read `.claude/skills/day/state.json` (`{"lastDay": n}`) and use n+1. State N in one line, then continue without asking.
 
 ## 1. Gather today's changes (for the narration)
 - `curl -s "https://www.gitropolis.space/api/leaderboard?limit=10"` and save the result to `.claude/skills/day/snapshots/day-N.json` (create the folder).
@@ -17,13 +17,36 @@ Site: https://www.gitropolis.space
 - If the Supabase MCP is authenticated, read richer numbers from the developers table (read-only SELECT: username, public commits, rank, joined today, language) and use them for the narration. Otherwise the API snapshot is enough.
 - Never include private data; usernames and public commit counts only.
 
-## 2. Script (fixed intro and outro, variable middle)
-1. "Welcome to Gitropolis, a city built by developers' commits."
-2. "It's Day N. Let's see what changed and explore."
-3. Middle: today's 2-3 headline facts, in the order they appear on screen.
-4. Outro: "Find your tower at gitropolis.space. See you tomorrow on Day N+1."
+## 2. Script (different every day)
+Fixed anchors only: say "Gitropolis" and "Day N" somewhere in the first two lines, and say "gitropolis.space" in the last line. Everything else changes daily.
 
-Print the full script for the user before recording. They read it aloud as narration (microphone is recorded). Keep the total under about 60 seconds.
+**No repeats.** Read the last 3 days' `videos/daily/day-*/script.txt` and `state.json` (`usedOpenings`, `usedClosings`). Pick an opening and a closing that are not among them, and never reuse the same first or last sentence. Record the chosen ones in `state.json`.
+
+**Openings** (rotate, or write a fresh one in the same spirit; mention the city and Day N):
+- "Welcome to Gitropolis, a city built by developers' commits. It's Day N. Let's see and explore."
+- "Day N of Gitropolis, the city that grows with every commit. Let's see who moved."
+- "Back in Gitropolis for Day N. The skyline changed overnight, so let's take a look."
+- "Gitropolis, Day N. Every tower here is a developer's year of commits. Let's fly in."
+- A hook from the data: "Somebody just took the number one spot in Gitropolis. It's Day N, let's look."
+
+**Closings** (rotate or write fresh, always include gitropolis.space and a tease for Day N+1):
+- "Find your tower at gitropolis.space. See you tomorrow on Day N+1."
+- "Want a tower of your own? Search your username at gitropolis.space. Day N+1 is next."
+- "That's Day N. Claim your plot at gitropolis.space, and we'll see who climbs by Day N+1."
+- A closing that teases something from today's data ("will mitchellh hold second? Find out on Day N+1").
+
+**Middle: 2 or 3 data stories, in the order they appear on screen.** Pick from this menu using the Supabase read-only data and the diff against yesterday's snapshot. Prefer the stories that changed, and rotate away from ones used yesterday:
+- Newest joinee and where they landed ("Pranshu Gupta just joined and landed at number eight").
+- The 10th place cutoff ("levelsio sits at number ten with a 90-day streak"), and anyone who entered or fell out of the top 10.
+- A new number one, or any rank swap in the top 3.
+- Biggest climber or biggest commit jump since yesterday.
+- Longest active streak in the city.
+- Totals: developers, towers, plots, rings; a milestone ("we passed 25 developers").
+- A language story ("JavaScript owns four of the top ten").
+- Highest tower, or the lowest-ranked newcomer.
+Say numbers in words, spell names for TTS (mitchellh = "Mitchell H"), no private data.
+
+Print the full script for the user, as plain text, before generating the voice or starting the capture. This is display only: do not ask for approval and do not wait, go straight on to the next step. Keep it to about 30 to 40 seconds. Save it as `videos/daily/day-N/script.txt`.
 
 ## 3. Voiceover (HyperFrames Voice Turbo, free plan is 3 min a month)
 - `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs auth status` (if signed out, ask the user to run `! npx hyperframes auth login`).

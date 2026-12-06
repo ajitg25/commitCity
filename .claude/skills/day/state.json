@@ -1,1 +1,9 @@
-{"lastDay": 0}
+{
+  "lastDay": 0,
+  "usedOpenings": [
+    "Welcome to Gitropolis, a city built by developers' commits."
+  ],
+  "usedClosings": [
+    "Find your tower at gitropolis.space. See you tomorrow on Day 1."
+  ]
+}
