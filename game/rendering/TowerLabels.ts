@@ -116,6 +116,46 @@ function createLabelSprite(
   return sprite;
 }
 
+function createNameSprite(
+  tower: TowerData,
+  resources: ResourceManager
+): THREE.Sprite {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 56;
+  const ctx = canvas.getContext("2d");
+
+  if (ctx) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "rgba(9, 18, 36, 0.78)";
+    ctx.beginPath();
+    ctx.roundRect(4, 6, 248, 44, 22);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+    ctx.stroke();
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "bold 22px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`@${tower.developer.username}`, 128, 29, 228);
+  }
+
+  const texture = resources.trackTexture(new THREE.CanvasTexture(canvas));
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const material = resources.trackMaterial(
+    new THREE.SpriteMaterial({
+      map: texture,
+      transparent: true,
+      depthTest: true,
+      depthWrite: false,
+    })
+  );
+  const sprite = new THREE.Sprite(material);
+  sprite.scale.set(7.2, 1.58, 1);
+  return sprite;
+}
+
 /**
  * Renders dynamic floating 3D rank sky markers over the city's Top 10 towers
  * so users can immediately spot the Top 3 Gold/Silver/Bronze crowns and Top 10 leaders.
@@ -135,6 +175,14 @@ export class TowerLabels {
       const verticalOffset =
         tower.cityRank === 1 ? 8.2 : tower.cityRank <= 3 ? 7.5 : 5.4;
       sprite.position.set(summit.x, summit.y + verticalOffset, summit.z);
+      this.group.add(sprite);
+    }
+
+    for (const tower of towers) {
+      if (tower.isTopTen) continue;
+      const sprite = createNameSprite(tower, resources);
+      const summit = getTowerSummitPosition(tower, 1);
+      sprite.position.set(summit.x, summit.y + 2.4, summit.z);
       this.group.add(sprite);
     }
   }
