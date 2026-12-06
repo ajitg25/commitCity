@@ -1,5 +1,5 @@
 """
-Builds the low-poly trees, plaza fountain and street light used by the city.
+Builds the low-poly trees, plaza fountain, street light and clouds used by the city.
 
 Run headless:
     blender --background --python tools/blender/build_nature.py
@@ -191,6 +191,106 @@ def build_streetlight():
 
 
 # --------------------------------------------------------------------------
+# Clouds
+# --------------------------------------------------------------------------
+CLOUD_BOTTOM = "#e3ebf7"  # very light, barely cool underside
+CLOUD_TOP = "#ffffff"
+
+
+def _cloud(name, blobs, height):
+    """Soft cluster of overlapping puffs with a flat base, light grey-blue to white."""
+    part = PartBuilder()
+    for x, y, z, r, sz in blobs:
+        # Bigger puffs get more facets so the silhouette stays round and soft
+        part.blob(
+            (x, y, z), r, "#ffffff", scale=(1.0, 1.0, sz), subdivisions=3 if r > 3.6 else 2
+        )
+    part.flatten_floor(0.0)
+    part.shade_by_height(0.0, height, CLOUD_BOTTOM, CLOUD_TOP)
+    return part.to_object(name, smooth=True)
+
+
+def build_clouds():
+    """Three puffy shapes. About 32 units wide; the engine scales each instance."""
+    long_cloud = _cloud(
+        "cloud_long",
+        [
+            (-13.0, 0.4, 1.8, 3.4, 0.8),
+            (-8.8, -0.8, 2.6, 4.4, 0.85),
+            (-3.6, 0.6, 3.6, 5.4, 0.9),
+            (2.0, -0.4, 4.4, 6.4, 0.9),
+            (8.2, 0.6, 3.4, 5.2, 0.88),
+            (13.2, -0.4, 2.2, 4.0, 0.82),
+            (16.4, 0.2, 1.5, 2.6, 0.78),
+            (-6.0, -4.2, 2.0, 3.8, 0.8),
+            (0.5, -4.8, 2.4, 4.4, 0.8),
+            (6.5, -4.0, 2.0, 3.6, 0.8),
+            (-2.0, 4.4, 2.2, 4.0, 0.8),
+            (5.0, 4.6, 2.3, 4.2, 0.8),
+            (1.0, 0.2, 7.2, 3.8, 0.9),
+        ],
+        height=10.5,
+    )
+    tall_cloud = _cloud(
+        "cloud_tall",
+        [
+            (0.0, 0.0, 4.8, 6.0, 0.92),
+            (-5.6, 1.0, 3.2, 4.6, 0.88),
+            (5.6, -1.0, 3.2, 4.8, 0.88),
+            (-9.4, 0.4, 2.0, 3.2, 0.8),
+            (9.6, 0.2, 2.1, 3.4, 0.8),
+            (1.0, -4.6, 3.0, 4.2, 0.85),
+            (-1.0, 4.6, 3.2, 4.0, 0.85),
+            (0.6, 0.4, 8.8, 4.4, 0.92),
+            (-3.0, -0.8, 7.4, 3.4, 0.9),
+            (3.2, 0.8, 7.2, 3.2, 0.9),
+            (0.2, 0.2, 11.4, 2.4, 0.95),
+        ],
+        height=13.0,
+    )
+    wisp = _cloud(
+        "cloud_wisp",
+        [
+            (-7.0, 0.0, 1.6, 3.0, 0.72),
+            (-2.6, 0.2, 2.4, 4.2, 0.78),
+            (2.6, -0.2, 2.8, 4.6, 0.8),
+            (7.6, 0.4, 1.8, 3.4, 0.74),
+            (11.0, 0.0, 1.2, 2.2, 0.7),
+            (0.2, -3.2, 1.6, 2.8, 0.72),
+            (3.0, 3.2, 1.6, 2.6, 0.72),
+        ],
+        height=7.0,
+    )
+    return long_cloud, tall_cloud, wisp
+
+
+def render_clouds_preview(clouds):
+    scene = bpy.context.scene
+    for o in bpy.data.objects:
+        if o.type == "MESH" and o not in clouds:
+            o.hide_render = True
+    for o, x in zip(clouds, (-26.0, 26.0, 0.0)):
+        o.location = (x, 0, 0)
+    for o in bpy.data.objects:
+        if o.type == "CAMERA":
+            bpy.data.objects.remove(o)
+    cam_data = bpy.data.cameras.new("cam3")
+    cam = bpy.data.objects.new("cam3", cam_data)
+    bpy.context.collection.objects.link(cam)
+    scene.camera = cam
+    cam_data.type = "ORTHO"
+    cam_data.ortho_scale = 84
+    scene.render.resolution_x = 1400
+    scene.render.resolution_y = 800
+    cam.location = (0.0, -40.0, 10.0)
+    direction = Vector((0.0, 0.0, 5.0)) - cam.location
+    cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    scene.world.color = (0.35, 0.6, 0.85)
+    scene.render.filepath = os.path.join(OUT_DIR, "clouds_preview.png")
+    bpy.ops.render.render(write_still=True)
+
+
+# --------------------------------------------------------------------------
 def render_preview(objects_by_group):
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_WORKBENCH"
@@ -254,12 +354,18 @@ def main():
     rnd = build_round()
     fountain = build_fountain()
     streetlight = build_streetlight()
+    clouds = build_clouds()
 
     data = {
         "trees": {
             "oak": {"trunk": mesh_to_dict(oak[0]), "foliage": mesh_to_dict(oak[1])},
             "pine": {"trunk": mesh_to_dict(pine[0]), "foliage": mesh_to_dict(pine[1])},
             "voxel": {"trunk": mesh_to_dict(rnd[0]), "foliage": mesh_to_dict(rnd[1])},
+        },
+        "clouds": {
+            "long": mesh_to_dict(clouds[0]),
+            "tall": mesh_to_dict(clouds[1]),
+            "wisp": mesh_to_dict(clouds[2]),
         },
         "streetlight": {
             "pole": mesh_to_dict(streetlight[0]),
@@ -279,6 +385,8 @@ def main():
     export_glb(list(streetlight), "streetlight")
     render_preview([oak, pine, rnd, fountain, streetlight])
     render_streetlight_closeup(list(streetlight))
+    export_glb(list(clouds), "clouds")
+    render_clouds_preview(list(clouds))
 
     def tris(part):
         return len(part["positions"]) // 9
@@ -288,6 +396,7 @@ def main():
         {k: {p: tris(v) for p, v in parts.items()} for k, parts in data["trees"].items()},
         {p: tris(v) for p, v in data["fountain"].items()},
         {p: tris(v) for p, v in data["streetlight"].items()},
+        {p: tris(v) for p, v in data["clouds"].items()},
     )
     print("Wrote", OUT_JSON)
 

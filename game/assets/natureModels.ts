@@ -3,7 +3,7 @@ import modelData from "./natureModels.json";
 import type { TreeInstanceData } from "@/types/city";
 
 /**
- * Low-poly trees, plaza fountain and street light authored in Blender
+ * Low-poly trees, plaza fountain, street light and clouds authored in Blender
  * (see tools/blender/build_nature.py). Origin is at ground level.
  */
 interface RawPart {
@@ -68,6 +68,14 @@ export function createStreetlightModel(): StreetlightModelGeometry {
     pole: buildGeometry(model.pole),
     bulb: buildGeometry(model.bulb),
   };
+}
+
+export type CloudVariant = "long" | "tall" | "wisp";
+
+/** Puffy clouds about 30 units wide with a flat base; scale per instance. */
+export function createCloudModel(variant: CloudVariant): THREE.BufferGeometry {
+  const model = modelData.clouds as Record<CloudVariant, RawPart>;
+  return buildGeometry(model[variant]);
 }
 
 export function createFountainModel(): FountainModelGeometry {

@@ -168,7 +168,22 @@ class PartBuilder:
             for loop in f.loops:
                 loop[self.layer] = rgba
 
-    def to_object(self, name):
+    def flatten_floor(self, z):
+        """Clamp everything below z up to z, giving blob clusters a flat underside."""
+        for v in self.bm.verts:
+            if v.co.z < z:
+                v.co.z = z
+
+    def shade_by_height(self, z_min, z_max, bottom, top):
+        """Overwrite vertex colours with a bottom-to-top gradient (soft baked shading)."""
+        lo, hi = hex_to_linear(bottom), hex_to_linear(top)
+        span = max(z_max - z_min, 1e-6)
+        for f in self.bm.faces:
+            for loop in f.loops:
+                t = min(1.0, max(0.0, (loop.vert.co.z - z_min) / span))
+                loop[self.layer] = tuple(a + (b - a) * t for a, b in zip(lo, hi))
+
+    def to_object(self, name, smooth=False):
         # Every part is built from closed shapes, so make all normals face outward
         bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces[:])
         bmesh.ops.triangulate(self.bm, faces=self.bm.faces[:])
@@ -176,10 +191,11 @@ class PartBuilder:
         self.bm.to_mesh(mesh)
         self.bm.free()
         for poly in mesh.polygons:
-            poly.use_smooth = False
+            poly.use_smooth = smooth
         mesh.color_attributes.active_color = mesh.color_attributes["Col"]
         mesh.color_attributes.render_color_index = 0
         obj = bpy.data.objects.new(name, mesh)
+        obj["smooth"] = smooth
         bpy.context.collection.objects.link(obj)
         return obj
 
@@ -195,14 +211,19 @@ def mesh_to_dict(obj):
     mesh = obj.data
     mesh.calc_loop_triangles()
     color_layer = mesh.color_attributes["Col"]
+    smooth = bool(obj.get("smooth", False))
     positions, normals, colors = [], [], []
     for tri in mesh.loop_triangles:
-        normal = to_engine_space(tri.normal)
+        flat_normal = to_engine_space(tri.normal)
         # (x, y, z) -> (x, z, -y) is a pure rotation, so winding is kept as is
         for i in (0, 1, 2):
             loop_index = tri.loops[i]
             vert = mesh.vertices[mesh.loops[loop_index].vertex_index].co
             positions.extend(round(c, 4) for c in to_engine_space(vert))
+            if smooth:
+                normal = to_engine_space(mesh.corner_normals[loop_index].vector)
+            else:
+                normal = flat_normal
             normals.extend(round(c, 4) for c in normal)
             col = color_layer.data[loop_index].color
             colors.extend(round(c, 4) for c in col[:3])
