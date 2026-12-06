@@ -1,8 +1,12 @@
 import * as THREE from "three";
 import { DISTRICT_SPECS } from "@/constants/districts";
+import { createFountainModel } from "@/game/assets/natureModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import type { CityWorldData } from "@/types/game";
 import type { CityMaterialSet } from "./Materials";
+
+/** Lawn surface height; the fountain model sits on it. */
+const FOUNTAIN_BASE_Y = 0.4;
 
 /**
  * Renders the static/instanced urban fabric:
@@ -134,6 +138,10 @@ export function createCityEnvironmentMeshes(
     const lawnGeo = resources.trackGeometry(new THREE.BoxGeometry(1, 0.44, 1));
     const curbMesh = new THREE.InstancedMesh(curbGeo, materials.plazaStone, parkBlocks.length);
     const lawnMesh = new THREE.InstancedMesh(lawnGeo, materials.parkGrass, parkBlocks.length);
+    const fountainModel = createFountainModel();
+    resources.trackGeometry(fountainModel.stone);
+    resources.trackGeometry(fountainModel.water);
+    resources.trackGeometry(fountainModel.spray);
     curbMesh.receiveShadow = true;
     lawnMesh.receiveShadow = true;
 
@@ -150,29 +158,19 @@ export function createCityEnvironmentMeshes(
       lawnMesh.setMatrixAt(i, dummy.matrix);
 
       if (park.isPublicSquare) {
-        // Add a central stylized civic fountain & plaza ring
-        const plazaRing = new THREE.Mesh(
-          resources.trackGeometry(new THREE.CylinderGeometry(5.2, 5.6, 0.35, 8)),
-          materials.plazaStone
-        );
-        plazaRing.position.set(park.x, 0.45, park.z);
-        plazaRing.receiveShadow = true;
-        group.add(plazaRing);
-
-        const pool = new THREE.Mesh(
-          resources.trackGeometry(new THREE.CylinderGeometry(3.4, 3.4, 0.25, 8)),
-          materials.water
-        );
-        pool.position.set(park.x, 0.62, park.z);
-        group.add(pool);
-
-        const spire = new THREE.Mesh(
-          resources.trackGeometry(new THREE.BoxGeometry(1.1, 3.8, 1.1)),
-          materials.towerAccent
-        );
-        spire.position.set(park.x, 2.4, park.z);
-        spire.castShadow = true;
-        group.add(spire);
+        // Central civic plaza: paved apron, basin, tiered fountain, spray and benches
+        const parts: [THREE.BufferGeometry, THREE.Material, boolean][] = [
+          [fountainModel.stone, materials.fountainStone, true],
+          [fountainModel.water, materials.water, false],
+          [fountainModel.spray, materials.fountainSpray, false],
+        ];
+        for (const [geometry, material, castsShadow] of parts) {
+          const mesh = new THREE.Mesh(geometry, material);
+          mesh.position.set(park.x, FOUNTAIN_BASE_Y, park.z);
+          mesh.castShadow = castsShadow;
+          mesh.receiveShadow = castsShadow;
+          group.add(mesh);
+        }
       }
     });
 

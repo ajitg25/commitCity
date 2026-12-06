@@ -23,6 +23,8 @@ export interface CityMaterialSet {
   vehicleHeadlight: THREE.MeshStandardMaterial;
   pedestrianBody: THREE.MeshStandardMaterial;
   vehicleDetails: THREE.MeshStandardMaterial;
+  fountainStone: THREE.MeshStandardMaterial;
+  fountainSpray: THREE.MeshStandardMaterial;
 }
 
 /**
@@ -239,6 +241,7 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
   const treeFoliage = resources.trackMaterial(
     new THREE.MeshStandardMaterial({
       color: "#ffffff",
+      vertexColors: true,
       roughness: 0.8,
       metalness: 0.02,
       flatShading: true,
@@ -297,6 +300,27 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
     })
   );
 
+  const fountainStone = resources.trackMaterial(
+    new THREE.MeshStandardMaterial({
+      color: "#ffffff",
+      vertexColors: true,
+      roughness: 0.72,
+      metalness: 0.08,
+    })
+  );
+
+  const fountainSpray = resources.trackMaterial(
+    new THREE.MeshStandardMaterial({
+      color: "#e0f2fe",
+      roughness: 0.15,
+      metalness: 0.1,
+      emissive: new THREE.Color("#7dd3fc"),
+      emissiveIntensity: 0.35,
+      transparent: true,
+      opacity: 0.85,
+    })
+  );
+
   return {
     ground,
     road,
@@ -319,5 +343,7 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
     vehicleHeadlight,
     pedestrianBody,
     vehicleDetails,
+    fountainStone,
+    fountainSpray,
   };
 }

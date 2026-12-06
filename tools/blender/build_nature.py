@@ -1,0 +1,234 @@
+"""
+Builds the low-poly trees and the plaza fountain used by the city.
+
+Run headless:
+    blender --background --python tools/blender/build_nature.py
+
+Outputs
+    game/assets/natureModels.json    geometry the engine loads synchronously
+    tools/blender/out/trees.glb, fountain.glb, nature_preview.png
+
+Trees are split into a fixed-colour `trunk` and a `foliage` part that the engine
+tints per instance. Vertex colours on the foliage are light-to-dark greys so each
+canopy keeps some depth once tinted green. The fountain is split into `stone`
+(vertex coloured), `water` and `spray` so each can use its own material.
+
+Blender is Z-up; export converts to the engine's Y-up space. Origin is at ground level.
+"""
+
+import json
+import os
+import sys
+
+import bpy
+from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from common import OUT_DIR, ROOT, PartBuilder, export_glb, mesh_to_dict  # noqa: E402
+
+OUT_JSON = os.path.join(ROOT, "game", "assets", "natureModels.json")
+WHITE = "#ffffff"
+
+
+# --------------------------------------------------------------------------
+# Trees
+# --------------------------------------------------------------------------
+def build_oak():
+    """Broad, lumpy canopy built from overlapping blobs (about 3.9 units tall)."""
+    trunk = PartBuilder()
+    trunk.cylinder((0, 0, 0.1), 0.4, 0.3, WHITE, segments=6, top_ratio=0.7)  # root flare
+    trunk.cylinder((0, 0, 0.85), 0.27, 1.5, WHITE, segments=6, top_ratio=0.75)
+    # Two branch stubs reaching into the canopy
+    trunk.cylinder((0.3, 0, 1.75), 0.1, 0.7, WHITE, segments=5)
+    trunk.cylinder((-0.28, 0.1, 1.7), 0.1, 0.6, WHITE, segments=5)
+
+    foliage = PartBuilder()
+    foliage.blob((0.0, 0.0, 2.55), 1.35, "#ffffff", scale=(1.0, 1.0, 0.88))
+    foliage.blob((0.1, -0.1, 3.2), 0.9, "#ffffff")
+    foliage.blob((-0.9, 0.15, 2.2), 1.0, "#ececec")
+    foliage.blob((0.85, 0.35, 2.3), 0.95, "#f3f3f3")
+    foliage.blob((-0.1, -0.85, 2.15), 0.9, "#e6e6e6")
+    foliage.blob((0.2, 0.85, 2.4), 0.9, "#eeeeee")
+    return trunk.to_object("oak_trunk"), foliage.to_object("oak_foliage")
+
+
+def build_pine():
+    """Four stacked cone tiers over a short trunk (about 4.6 units tall)."""
+    trunk = PartBuilder()
+    trunk.cylinder((0, 0, 0.1), 0.3, 0.3, WHITE, segments=6, top_ratio=0.7)
+    trunk.cylinder((0, 0, 0.65), 0.2, 1.1, WHITE, segments=6, top_ratio=0.8)
+
+    foliage = PartBuilder()
+    tiers = [
+        (1.45, 1.5, 1.45, "#e2e2e2"),
+        (1.15, 1.4, 2.3, "#ebebeb"),
+        (0.82, 1.3, 3.15, "#f4f4f4"),
+        (0.48, 1.3, 3.95, "#ffffff"),
+    ]
+    for radius, depth, z, color in tiers:
+        foliage.cylinder((0, 0, z), radius, depth, color, segments=7, top_ratio=0.04)
+    return trunk.to_object("pine_trunk"), foliage.to_object("pine_foliage")
+
+
+def build_round():
+    """Slimmer ornamental tree with a tall oval crown (about 3.6 units tall)."""
+    trunk = PartBuilder()
+    trunk.cylinder((0, 0, 0.1), 0.28, 0.3, WHITE, segments=6, top_ratio=0.7)
+    trunk.cylinder((0, 0, 0.95), 0.2, 1.9, WHITE, segments=6, top_ratio=0.8)
+
+    foliage = PartBuilder()
+    foliage.blob((0.0, 0.0, 2.55), 1.0, "#ffffff", scale=(0.9, 0.9, 1.4))
+    foliage.blob((0.42, 0.2, 1.95), 0.58, "#ebebeb")
+    foliage.blob((-0.4, -0.2, 3.2), 0.52, "#f8f8f8")
+    foliage.blob((-0.35, 0.3, 1.95), 0.5, "#e4e4e4")
+    return trunk.to_object("round_trunk"), foliage.to_object("round_foliage")
+
+
+# --------------------------------------------------------------------------
+# Fountain
+# --------------------------------------------------------------------------
+def build_fountain():
+    """Octagonal plaza with a basin, two-tier fountain, spray and four benches.
+
+    Fits inside a radius of about 4.7 (trees are kept 4.5 clear of the centre).
+    """
+    stone = PartBuilder()
+    water = PartBuilder()
+    spray = PartBuilder()
+
+    paving, rim, column, bowl = "#dfe5ec", "#b7c1ce", "#eef1f5", "#cfd7e1"
+
+    # Paved apron and basin wall
+    stone.cylinder((0, 0, 0.05), 4.65, 0.1, paving, segments=8)
+    stone.ring((0, 0, 0.36), 3.6, 3.1, 0.52, rim, segments=8)
+    # Basin floor
+    stone.cylinder((0, 0, 0.14), 3.1, 0.08, "#9fb0c2", segments=8)
+
+    # Lower pedestal and wide bowl
+    stone.cylinder((0, 0, 0.95), 0.55, 1.1, column, segments=8, top_ratio=0.75)
+    stone.cylinder((0, 0, 1.45), 0.5, 0.36, bowl, segments=8, top_ratio=3.3)
+    # Upper column and small bowl
+    stone.cylinder((0, 0, 2.05), 0.22, 0.9, column, segments=8)
+    stone.cylinder((0, 0, 2.52), 0.2, 0.24, bowl, segments=8, top_ratio=3.6)
+    # Finial
+    stone.blob((0, 0, 2.78), 0.13, "#ffffff", subdivisions=1)
+
+    # Benches on the four sides
+    wood, leg = "#c08a4f", "#94a3b8"
+    for sx, sy, along_x in ((0, 4.0, True), (0, -4.0, True), (4.0, 0, False), (-4.0, 0, False)):
+        size = (1.6, 0.42, 0.1) if along_x else (0.42, 1.6, 0.1)
+        stone.box((sx, sy, 0.46), size, wood)
+        offsets = (-0.6, 0.6)
+        for o in offsets:
+            lx, ly = (sx + o, sy) if along_x else (sx, sy + o)
+            lsize = (0.12, 0.36, 0.36) if along_x else (0.36, 0.12, 0.36)
+            stone.box((lx, ly, 0.28), lsize, leg)
+
+    # Water surfaces
+    water.cylinder((0, 0, 0.41), 3.1, 0.06, "#ffffff", segments=8)
+    water.cylinder((0, 0, 1.64), 1.62, 0.05, "#ffffff", segments=8)
+    water.cylinder((0, 0, 2.65), 0.7, 0.04, "#ffffff", segments=8)
+
+    # Spray jet and falling droplets
+    spray.cylinder((0, 0, 3.25), 0.14, 1.1, "#ffffff", segments=6, top_ratio=0.1)
+    for i in range(6):
+        import math
+
+        ang = i * math.tau / 6
+        spray.blob(
+            (0.55 * math.cos(ang), 0.55 * math.sin(ang), 2.95),
+            0.1,
+            "#ffffff",
+            subdivisions=1,
+        )
+        spray.blob(
+            (1.1 * math.cos(ang + 0.5), 1.1 * math.sin(ang + 0.5), 2.2),
+            0.08,
+            "#ffffff",
+            subdivisions=1,
+        )
+
+    return (
+        stone.to_object("fountain_stone"),
+        water.to_object("fountain_water"),
+        spray.to_object("fountain_spray"),
+    )
+
+
+# --------------------------------------------------------------------------
+def render_preview(objects_by_group):
+    scene = bpy.context.scene
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "STUDIO"
+    scene.display.shading.color_type = "VERTEX"
+    scene.render.resolution_x = 1600
+    scene.render.resolution_y = 700
+    scene.world = bpy.data.worlds.new("w")
+    scene.world.color = (0.55, 0.62, 0.7)
+
+    # Lay the models out in a row: oak, pine, round, fountain
+    xs = [-8.5, -4.2, -0.8, 5.8]
+    for objs, x in zip(objects_by_group, xs):
+        for o in objs:
+            o.location.x = x
+
+    cam_data = bpy.data.cameras.new("cam")
+    cam = bpy.data.objects.new("cam", cam_data)
+    bpy.context.collection.objects.link(cam)
+    scene.camera = cam
+    cam_data.type = "ORTHO"
+    cam_data.ortho_scale = 21
+    cam.location = (0.0, -14.0, 9.0)
+    direction = Vector((-1.2, 0.0, 1.6)) - cam.location
+    cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+
+    scene.render.filepath = os.path.join(OUT_DIR, "nature_preview.png")
+    bpy.ops.render.render(write_still=True)
+
+
+def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+    oak = build_oak()
+    pine = build_pine()
+    rnd = build_round()
+    fountain = build_fountain()
+
+    data = {
+        "trees": {
+            "oak": {"trunk": mesh_to_dict(oak[0]), "foliage": mesh_to_dict(oak[1])},
+            "pine": {"trunk": mesh_to_dict(pine[0]), "foliage": mesh_to_dict(pine[1])},
+            "voxel": {"trunk": mesh_to_dict(rnd[0]), "foliage": mesh_to_dict(rnd[1])},
+        },
+        "fountain": {
+            "stone": mesh_to_dict(fountain[0]),
+            "water": mesh_to_dict(fountain[1]),
+            "spray": mesh_to_dict(fountain[2]),
+        },
+    }
+    with open(OUT_JSON, "w") as fh:
+        json.dump(data, fh, separators=(",", ":"))
+
+    export_glb([*oak, *pine, *rnd], "trees")
+    export_glb(list(fountain), "fountain")
+    render_preview([oak, pine, rnd, fountain])
+
+    def tris(part):
+        return len(part["positions"]) // 9
+
+    print(
+        "Triangles:",
+        {k: {p: tris(v) for p, v in parts.items()} for k, parts in data["trees"].items()},
+        {p: tris(v) for p, v in data["fountain"].items()},
+    )
+    print("Wrote", OUT_JSON)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print("BUILD FAILED:", exc, file=sys.stderr)
+        raise
