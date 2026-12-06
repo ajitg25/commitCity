@@ -38,7 +38,10 @@ export function createOrganizationSchema() {
       name: "Ajit J Gupta",
       url: "https://x.com/unfiltered_ajit",
     },
-    sameAs: ["https://x.com/unfiltered_ajit"],
+    sameAs: [
+      "https://x.com/unfiltered_ajit",
+      "https://github.com/ajitg25",
+    ],
   };
 }
 

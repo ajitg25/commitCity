@@ -33,6 +33,7 @@ ${SITE_DESCRIPTION}
 - [GitHub Wrapped 2026](${SITE_URL}/github-wrapped-2026): Dedicated free 2026 GitHub Wrapped generator and tier guide
 - [Developer Wrapped 2026](${SITE_URL}/developer-wrapped-2026): Architectural tiers, city districts, and builder comparison guide
 - [GitHub Year in Review 2026](${SITE_URL}/github-year-in-review): Coding recap, streak telemetry, and heatmap overview
+- [GitHub Wrapped Alternatives](${SITE_URL}/github-wrapped-alternatives): Comparison of Gitropolis, GitHub Skyline and README stats cards
 - [2026 City Statistics](${SITE_URL}/stats): Live database aggregate report covering towers, commits, languages, and districts
 - [How It Works](${SITE_URL}/how-it-works): Tower height formula, GraphQL data pipeline, and concentric ring generation
 - [Data & Privacy](${SITE_URL}/data-and-privacy): Zero-OAuth policy, private repo exclusion, and indexability rules

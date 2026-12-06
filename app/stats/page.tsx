@@ -17,11 +17,14 @@ import { WrappedLookupForm } from "@/components/search/WrappedLookupForm";
 import {
   JsonLd,
   createBreadcrumbSchema,
+  createFaqSchema,
   createSoftwareAppSchema,
 } from "@/components/seo/JsonLd";
+import { PageFaq } from "@/components/seo/PageFaq";
 import { getGitropolisRepository } from "@/lib/db/repository";
 import { computeCityAggregateStats } from "@/lib/seo/cityStats";
 import { getDeveloperYearPath } from "@/lib/seo/profile";
+import { STATS_FAQ_ITEMS } from "@/lib/seo/page-faq-data";
 import { SITE_URL } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
@@ -67,6 +70,7 @@ export default async function CityStatsPage() {
           { name: "2026 City Statistics", path: "/stats" },
         ])}
       />
+      <JsonLd data={createFaqSchema(STATS_FAQ_ITEMS)} />
       <Navbar activeRoute="stats" />
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-10 px-4 py-10 sm:px-6">
@@ -311,6 +315,12 @@ export default async function CityStatsPage() {
             </span>
           </div>
         </section>
+
+        <PageFaq
+          id="stats-faq"
+          heading="About these statistics"
+          items={STATS_FAQ_ITEMS}
+        />
       </main>
 
       <Footer />

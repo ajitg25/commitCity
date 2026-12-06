@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarDays, Code2, Flame, Share2 } from "lucide-react";
 import { SeoGuideShell } from "@/components/seo/SeoGuideShell";
-import { createSoftwareAppSchema, JsonLd } from "@/components/seo/JsonLd";
+import {
+  createFaqSchema,
+  createSoftwareAppSchema,
+  JsonLd,
+} from "@/components/seo/JsonLd";
+import { PageFaq } from "@/components/seo/PageFaq";
+import { YEAR_IN_REVIEW_FAQ_ITEMS } from "@/lib/seo/page-faq-data";
 import { SITE_URL } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
@@ -48,6 +54,8 @@ export default function GitHubYearInReviewPage() {
             "Free 2026 GitHub year in review and contribution visualizer turning public commits into a persistent 3D tower and share card.",
         })}
       />
+
+      <JsonLd data={createFaqSchema(YEAR_IN_REVIEW_FAQ_ITEMS)} />
 
       {/* What your 2026 coding recap includes */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -142,6 +150,12 @@ export default function GitHubYearInReviewPage() {
           </div>
         </div>
       </section>
+
+      <PageFaq
+        id="year-in-review-faq"
+        heading="GitHub Year in Review 2026: common questions"
+        items={YEAR_IN_REVIEW_FAQ_ITEMS}
+      />
     </SeoGuideShell>
   );
 }

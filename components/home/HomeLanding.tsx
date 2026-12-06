@@ -84,7 +84,7 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#070d1a] text-slate-50">
+    <div className="relative min-h-screen overflow-x-clip bg-[#070d1a] text-slate-50">
       {/* Live 3D Global City Background */}
       <div className="fixed inset-0 z-0">
         <DynamicCityCanvas worldData={previewWorld} />
@@ -316,6 +316,8 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
 
         <div className="pointer-events-auto">
           <FaqSection />
+        </div>
+        <div className="pointer-events-auto z-20 sm:sticky sm:bottom-0">
           <Footer transparent />
         </div>
       </div>

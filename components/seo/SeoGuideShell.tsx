@@ -29,6 +29,11 @@ const ALL_GUIDE_LINKS: readonly RelatedLink[] = [
     description: "2026 coding recap, heatmaps & streak highlights.",
   },
   {
+    href: "/github-wrapped-alternatives",
+    label: "Wrapped Alternatives",
+    description: "Gitropolis vs GitHub Skyline vs README stats cards.",
+  },
+  {
     href: "/stats",
     label: "City Statistics",
     description: "Live 2026 developer metrics, languages & districts.",
