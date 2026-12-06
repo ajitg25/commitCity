@@ -112,6 +112,9 @@ export class Game {
       return;
     }
 
+    // Leave browser shortcuts alone (Cmd+R reload, Cmd+F find, Cmd+T new tab, ...)
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+
     const key = event.key.toLowerCase();
     if (event.key === "Escape") {
       this.selectTower(null, false);
