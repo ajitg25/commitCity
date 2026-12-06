@@ -5,7 +5,7 @@ Decorations that mark the creator's tower as **founder**, not **winner**, so the
 | Idea | What people see | Effort | Status |
 | --- | --- | --- | --- |
 | Founder's Beacon | A soft light beam rising from your roof, visible across the city, brighter at night | Small | Idea |
-| Blimp | A slow airship circling your tower with a "@ajitg25 • Founder" banner | Medium | Built |
+| Blimp | A slow airship circling your tower with a "@ajitg25 • Builder" banner | Medium | Built |
 | City Hall plaza | Your plot gets golden paving, flags, lamps and a "Built by Ajit" plaque | Small to medium | Idea |
 | Construction crane | A rotating crane on your roof, meaning "still building this city" | Medium | Idea |
 | Holographic sign | A floating, rotating Gitropolis logo above your tower | Small to medium | Idea |
