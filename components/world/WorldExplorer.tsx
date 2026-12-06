@@ -487,7 +487,7 @@ export function WorldExplorer({
       <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-col gap-2 sm:inset-x-4 sm:bottom-4 sm:flex-row sm:items-end sm:justify-between">
         {/* Bottom Left: District Quick-Jump & Global Ring Stats */}
         <div className="flex min-w-0 flex-col gap-2">
-          <div className="pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1.5 shadow-xl backdrop-blur-xl sm:flex-wrap sm:p-2">
+          <div className="pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1.5 shadow-xl backdrop-blur-xl [scrollbar-width:none] sm:p-2 [&::-webkit-scrollbar]:hidden">
             <span className="flex shrink-0 items-center gap-1 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 sm:px-2 sm:text-[11px]">
               <MapPin className="h-3 w-3 text-sky-400 sm:h-3.5 sm:w-3.5" />
               <span className="hidden sm:inline">Districts</span>
