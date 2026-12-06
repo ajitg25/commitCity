@@ -23,8 +23,36 @@ export async function generateMetadata({
   const params = await searchParams;
   const hasParams = Boolean(params.focus || params.mode);
 
+  const focusName = params.focus?.trim().replace(/^@/, "");
+  let focused: Awaited<
+    ReturnType<ReturnType<typeof getGitropolisRepository>["getDeveloperByUsername"]>
+  > = null;
+  if (focusName) {
+    try {
+      focused = await getGitropolisRepository().getDeveloperByUsername(focusName);
+    } catch {
+      focused = null;
+    }
+  }
+
+  const title = focused
+    ? `${focused.displayName} (@${focused.username}) — 2026 Gitropolis Tower`
+    : "3D World Explorer · Gitropolis";
+  const description = focused
+    ? `${focused.publicCommits.toLocaleString()} public 2026 commits. Fly to ${focused.displayName}'s tower in the Gitropolis 3D developer city.`
+    : "Fly through the 2026 procedural 3D GitHub skyline, search developers, and inspect persistent towers.";
+  const images = focused
+    ? [
+        {
+          url: `/api/og/${encodeURIComponent(focused.username)}`,
+          width: 1200,
+          height: 630,
+        },
+      ]
+    : undefined;
+
   return {
-    title: "3D World Explorer",
+    title: focused ? title : "3D World Explorer",
     description:
       "Explore the 2026 Gitropolis 3D developer city. Orbit, free-fly, or take an autopilot skyline tour through GitHub contributor towers across four districts.",
     alternates: {
@@ -32,16 +60,16 @@ export async function generateMetadata({
     },
     ...(hasParams ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
-      title: "3D World Explorer · Gitropolis",
-      description:
-        "Fly through the 2026 procedural 3D GitHub skyline, search developers, and inspect persistent towers.",
-      url: "/world",
+      title,
+      description,
+      url: focused ? `/world?focus=${encodeURIComponent(focused.username)}` : "/world",
+      ...(images ? { images } : {}),
     },
     twitter: {
       card: "summary_large_image",
-      title: "3D World Explorer · Gitropolis",
-      description:
-        "Fly through the 2026 procedural 3D GitHub skyline and inspect developer towers.",
+      title,
+      description,
+      ...(images ? { images: images.map((i) => i.url) } : {}),
     },
   };
 }
