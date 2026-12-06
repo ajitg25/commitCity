@@ -75,7 +75,7 @@ export class World {
       this.materials,
       this.resources
     );
-    this.root.add(this.pedestrians.mesh);
+    this.root.add(this.pedestrians.group);
 
     this.founderBlimp = new FounderBlimp(worldData, this.resources);
     this.root.add(this.founderBlimp.group);

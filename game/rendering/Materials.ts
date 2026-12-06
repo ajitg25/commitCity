@@ -22,6 +22,7 @@ export interface CityMaterialSet {
   vehicleBody: THREE.MeshStandardMaterial;
   vehicleHeadlight: THREE.MeshStandardMaterial;
   pedestrianBody: THREE.MeshStandardMaterial;
+  vehicleDetails: THREE.MeshStandardMaterial;
 }
 
 /**
@@ -281,8 +282,18 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
   const pedestrianBody = resources.trackMaterial(
     new THREE.MeshStandardMaterial({
       color: "#ffffff",
+      vertexColors: true,
       roughness: 0.68,
       metalness: 0.05,
+    })
+  );
+
+  const vehicleDetails = resources.trackMaterial(
+    new THREE.MeshStandardMaterial({
+      color: "#ffffff",
+      vertexColors: true,
+      roughness: 0.5,
+      metalness: 0.2,
     })
   );
 
@@ -307,5 +318,6 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
     vehicleBody,
     vehicleHeadlight,
     pedestrianBody,
+    vehicleDetails,
   };
 }

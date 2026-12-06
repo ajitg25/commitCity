@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { PERSON_JOINTS, createPersonModel } from "@/game/assets/trafficModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
 import type { CityMaterialSet } from "@/game/rendering/Materials";
@@ -12,24 +13,77 @@ interface PedestrianAgent {
   progress: number;
   speed: number;
   direction: 1 | -1;
+  /** Walk-cycle phase in radians, advanced by distance travelled. */
+  stridePhase: number;
 }
 
-const PEDESTRIAN_COLORS = [
+/** Model origin is at the feet; this is the sidewalk surface height. */
+const PEDESTRIAN_GROUND_Y = 0.345;
+/** Radians of stride per world unit walked. */
+const STRIDE_RATE = 3.4;
+const LEG_SWING = 0.6;
+const ARM_SWING = 0.5;
+
+const SHIRT_COLORS = [
   "#f8fafc",
   "#fde047",
   "#60a5fa",
   "#f472b6",
   "#4ade80",
   "#fb923c",
+  "#a78bfa",
+  "#ef4444",
+  "#14b8a6",
+  "#64748b",
+] as const;
+
+const PANTS_COLORS = [
+  "#1e293b",
+  "#334155",
+  "#1e3a8a",
+  "#44403c",
+  "#78716c",
+  "#3f3f46",
+] as const;
+
+const SKIN_TONES = [
+  "#f5d0b0",
+  "#e8b48a",
+  "#d29a6a",
+  "#a8714a",
+  "#7a4b2f",
+  "#52331f",
+] as const;
+
+const HAIR_COLORS = [
+  "#1f1a17",
+  "#3b2a20",
+  "#6b4423",
+  "#a9743a",
+  "#d9b86c",
+  "#8a8a8a",
+  "#9b2c2c",
 ] as const;
 
 /**
  * Lightweight instanced pedestrians strolling along block perimeters and parks.
+ * Each person is five instanced parts (torso, head, hair, legs, arms) so skin,
+ * hair, shirt and trousers vary per person and arms and legs swing as they walk.
  */
 export class PedestrianSystem {
-  readonly mesh: THREE.InstancedMesh;
+  readonly group = new THREE.Group();
+  private torsoMesh: THREE.InstancedMesh;
+  private headMesh: THREE.InstancedMesh;
+  private hairMesh: THREE.InstancedMesh;
+  /** Two instances per person: index 2i is left, 2i + 1 is right. */
+  private legMesh: THREE.InstancedMesh;
+  private armMesh: THREE.InstancedMesh;
   private agents: PedestrianAgent[] = [];
-  private dummy = new THREE.Object3D();
+
+  private base = new THREE.Object3D();
+  private limbOffset = new THREE.Matrix4();
+  private limbRotation = new THREE.Matrix4();
+  private limbMatrix = new THREE.Matrix4();
 
   constructor(
     world: CityWorldData,
@@ -37,13 +91,33 @@ export class PedestrianSystem {
     materials: CityMaterialSet,
     resources: ResourceManager
   ) {
-    const rng = new SeededRandom(hashString(`pedestrians:${world.config.id}:${world.config.seed}`));
-    const pedGeo = resources.trackGeometry(new THREE.BoxGeometry(0.42, 1.15, 0.42));
+    this.group.name = "Pedestrians";
+    const rng = new SeededRandom(
+      hashString(`pedestrians:${world.config.id}:${world.config.seed}`)
+    );
 
-    this.mesh = new THREE.InstancedMesh(pedGeo, materials.pedestrianBody, count);
-    this.mesh.castShadow = true;
+    const model = createPersonModel();
+    const make = (geometry: THREE.BufferGeometry, instances: number) => {
+      const mesh = new THREE.InstancedMesh(
+        resources.trackGeometry(geometry),
+        materials.pedestrianBody,
+        instances
+      );
+      mesh.castShadow = true;
+      this.group.add(mesh);
+      return mesh;
+    };
+    this.torsoMesh = make(model.torso, count);
+    this.headMesh = make(model.head, count);
+    this.hairMesh = make(model.hair, count);
+    this.legMesh = make(model.legs, count * 2);
+    this.armMesh = make(model.arms, count * 2);
 
-    const color = new THREE.Color();
+    const shirt = new THREE.Color();
+    const skin = new THREE.Color();
+    const hair = new THREE.Color();
+    const pants = new THREE.Color();
+
     for (let i = 0; i < count; i += 1) {
       const block = rng.pick(world.blocks);
       this.agents.push({
@@ -52,21 +126,60 @@ export class PedestrianSystem {
         halfW: block.width * 0.47,
         halfD: block.depth * 0.47,
         progress: rng.range(0, 4),
-        speed: rng.range(0.14, 0.28),
+        speed: rng.range(0.055, 0.11),
         direction: rng.chance(0.5) ? 1 : -1,
+        stridePhase: rng.range(0, Math.PI * 2),
       });
-      color.set(rng.pick(PEDESTRIAN_COLORS));
-      this.mesh.setColorAt(i, color);
+
+      shirt.set(rng.pick(SHIRT_COLORS));
+      skin.set(rng.pick(SKIN_TONES));
+      hair.set(rng.pick(HAIR_COLORS));
+      pants.set(rng.pick(PANTS_COLORS));
+
+      this.torsoMesh.setColorAt(i, shirt);
+      this.headMesh.setColorAt(i, skin);
+      this.hairMesh.setColorAt(i, hair);
+      this.legMesh.setColorAt(i * 2, pants);
+      this.legMesh.setColorAt(i * 2 + 1, pants);
+      this.armMesh.setColorAt(i * 2, skin);
+      this.armMesh.setColorAt(i * 2 + 1, skin);
     }
 
-    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    for (const mesh of [
+      this.torsoMesh,
+      this.headMesh,
+      this.hairMesh,
+      this.legMesh,
+      this.armMesh,
+    ]) {
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
     this.update(0);
+  }
+
+  private setLimb(
+    mesh: THREE.InstancedMesh,
+    index: number,
+    offsetX: number,
+    jointY: number,
+    angle: number
+  ): void {
+    this.limbOffset.makeTranslation(offsetX, jointY, 0);
+    this.limbRotation.makeRotationX(angle);
+    this.limbMatrix
+      .copy(this.base.matrix)
+      .multiply(this.limbOffset)
+      .multiply(this.limbRotation);
+    mesh.setMatrixAt(index, this.limbMatrix);
   }
 
   update(deltaSeconds: number): void {
     for (let i = 0; i < this.agents.length; i += 1) {
       const p = this.agents[i];
+      const edgeLength = (Math.floor(p.progress) % 2 === 0 ? p.halfW : p.halfD) * 2;
+      const worldSpeed = p.speed * edgeLength;
       p.progress = (p.progress + p.speed * p.direction * deltaSeconds + 4) % 4;
+      p.stridePhase += worldSpeed * STRIDE_RATE * deltaSeconds;
 
       let x = p.centerX;
       let z = p.centerZ;
@@ -85,12 +198,33 @@ export class PedestrianSystem {
         z += p.halfD - (t - 3) * (p.halfD * 2);
       }
 
-      const bob = Math.abs(Math.sin(t * Math.PI * 10)) * 0.08;
-      this.dummy.position.set(x, 0.92 + bob, z);
-      this.dummy.rotation.set(0, 0, 0);
-      this.dummy.updateMatrix();
-      this.mesh.setMatrixAt(i, this.dummy.matrix);
+      // Face the way they are walking along the block edge (model faces +Z)
+      const edge = Math.floor(t) % 4;
+      const heading = [Math.PI / 2, 0, -Math.PI / 2, Math.PI][edge];
+      const facing = p.direction > 0 ? heading : heading + Math.PI;
+
+      const swing = Math.sin(p.stridePhase);
+      const bob = Math.abs(swing) * 0.035;
+      this.base.position.set(x, PEDESTRIAN_GROUND_Y + bob, z);
+      this.base.rotation.set(0, facing, 0);
+      this.base.updateMatrix();
+
+      this.torsoMesh.setMatrixAt(i, this.base.matrix);
+      this.headMesh.setMatrixAt(i, this.base.matrix);
+      this.hairMesh.setMatrixAt(i, this.base.matrix);
+
+      const { hipX, hipY, shoulderX, shoulderY } = PERSON_JOINTS;
+      this.setLimb(this.legMesh, i * 2, -hipX, hipY, swing * LEG_SWING);
+      this.setLimb(this.legMesh, i * 2 + 1, hipX, hipY, -swing * LEG_SWING);
+      // Arms swing opposite to the leg on the same side
+      this.setLimb(this.armMesh, i * 2, -shoulderX, shoulderY, -swing * ARM_SWING);
+      this.setLimb(this.armMesh, i * 2 + 1, shoulderX, shoulderY, swing * ARM_SWING);
     }
-    this.mesh.instanceMatrix.needsUpdate = true;
+
+    this.torsoMesh.instanceMatrix.needsUpdate = true;
+    this.headMesh.instanceMatrix.needsUpdate = true;
+    this.hairMesh.instanceMatrix.needsUpdate = true;
+    this.legMesh.instanceMatrix.needsUpdate = true;
+    this.armMesh.instanceMatrix.needsUpdate = true;
   }
 }
