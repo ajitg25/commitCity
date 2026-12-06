@@ -27,7 +27,7 @@ export function PageFaq({ id, heading, items }: PageFaqProps) {
         {items.map((item) => (
           <details
             key={item.question}
-            className="group rounded-2xl border border-slate-400/15 bg-slate-900/65 px-4 py-3.5 transition open:border-sky-400/35 open:bg-slate-900/90"
+            className="faq-item group rounded-2xl border border-slate-400/15 bg-slate-900/65 px-4 py-3.5 transition open:border-sky-400/35 open:bg-slate-900/90"
           >
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-white">
               <span>{item.question}</span>
