@@ -1,5 +1,5 @@
-import { createGitropolisIconResponse } from "@/app/icon";
+import { createMarkResponse } from "@/lib/brand/mark";
 
 export function GET() {
-  return createGitropolisIconResponse(32);
+  return createMarkResponse(48);
 }

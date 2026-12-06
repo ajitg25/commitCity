@@ -32,7 +32,7 @@ export function createOrganizationSchema() {
     "@type": "Organization",
     name: SITE_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/icon`,
+    logo: `${SITE_URL}/icon-512`,
     founder: {
       "@type": "Person",
       name: "Ajit J Gupta",
