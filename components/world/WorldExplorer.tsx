@@ -111,7 +111,10 @@ export function WorldExplorer({
     if (match && canvasRef.current) {
       handledInitialFocusRef.current = focusKey;
       canvasRef.current.selectTower(match, true);
-      setSelectedTower(match);
+      // Phones: the visitor just left this tower's profile, so skip repeating it as a
+      // full-screen card and show the city instead (tap the tower to open the card).
+      const isPhone = window.matchMedia("(max-width: 639px)").matches;
+      setSelectedTower(isPhone ? null : match);
     }
   }, [engineReady, initialFocusUsername, worldData]);
 
