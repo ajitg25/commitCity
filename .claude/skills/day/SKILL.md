@@ -40,7 +40,7 @@ Print the full script for the user before recording. They read it aloud as narra
 2. `createProject` from `base.mp4`, titled `Gitropolis Day N`.
 3. `setEditorSettings`: `frame none, padding 0, borderRadius 0, shadowIntensity 0, backgroundBlur 0, wallpaper #000000, aspectRatio 16:9, cursor.show false`.
 4. `addAnnotation`: title `Gitropolis · Day N` (80, bold, pop) 0.3s to 3.8s, then a small `Day N` badge at x 43, y 5 (clear of the site's header) to the end.
-5. `exportVideo` to `~/Movies/Gitropolis/Day-N.mp4`, good, 30fps; check with `getContactSheet`.
+5. `exportVideo` to `<repo>/videos/daily/day-N/Day-N.mp4` (absolute path, create the folder first), good, 30fps; check with `getContactSheet`. Also write `script.txt` (the narration) and `caption.txt` (the post text) in the same folder. Commit the mp4 with the text files (GitHub rejects files over 100 MB).
 
 ## 6. Finish
 - Update `state.json` with `lastDay: N`.

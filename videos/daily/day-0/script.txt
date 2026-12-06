@@ -1,0 +1,5 @@
+Welcome to Gitropolis, a city built by developers' commits.
+It's Day 0. Let's see and explore.
+Fourteen developers have built towers so far. Torvalds leads with 3,744 commits. Mitchell H is second with a 340-day streak, and Karpathy is third.
+Levels I O sits at number ten with a 90-day streak, and Pranshu Gupta just joined and landed at number eight.
+Find your tower at gitropolis.space. See you tomorrow on Day 1.
