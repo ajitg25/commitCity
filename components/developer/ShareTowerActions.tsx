@@ -2,10 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download, Image as ImageIcon, Share2 } from "lucide-react";
-import { DISTRICT_SPECS } from "@/constants/districts";
 import { trackTowerShare } from "@/lib/analytics/events";
-import { getDeveloperYearPath } from "@/lib/seo/profile";
-import { PRODUCTION_SITE_URL } from "@/lib/seo/site";
 import { triggerHaptic } from "@/lib/ux/haptics";
 import type { TowerData } from "@/types/developer";
 
@@ -22,8 +19,6 @@ export function ShareTowerActions({
   const preloadedBlobRef = useRef<Blob | null>(null);
 
   const username = tower.developer.username;
-  const districtLabel = DISTRICT_SPECS[tower.districtType].label;
-  const profilePath = getDeveloperYearPath(username);
   const ogImagePath = `/api/og/${encodeURIComponent(username)}`;
   const downloadHref = `${ogImagePath}?download=1`;
 
@@ -71,10 +66,22 @@ export function ShareTowerActions({
 
   const handleShareOnX = async () => {
     triggerHaptic("medium");
-    const shareUrl = `${PRODUCTION_SITE_URL}${profilePath}`;
-    const tweetText = `My 2026 Gitropolis tower is ${tower.virtualHeight.toFixed(
-      1
-    )}m tall (Tier ${tower.tier} • ${tower.tierName}) with ${tower.developer.publicCommits.toLocaleString()} public commits in ${districtLabel}!\n\nExplore my tower:`;
+    const dev = tower.developer;
+    const commits = dev.publicCommits.toLocaleString();
+    const stats = [
+      `🏙️ ${tower.virtualHeight.toFixed(1)}m tall • Tier ${tower.tier} ${tower.tierName}`,
+      `🏆 Rank #${tower.cityRank.toLocaleString()} in the city`,
+      `⚡ ${commits} commits`,
+      dev.dataQuality === "verified" && dev.streakDays > 1
+        ? `🔥 Best streak: ${dev.streakDays} days`
+        : null,
+      dev.primaryLanguage && dev.primaryLanguage !== "Unknown"
+        ? `💻 Top language: ${dev.primaryLanguage}`
+        : null,
+    ].filter(Boolean);
+    const tweetText = `My GitHub Wrapped 2026 is here 🎁\n\n${stats.join(
+      "\n"
+    )}\n\nThink you can build taller? Find yours 👇\ngitropolis.space\n\n#BeatTorvalds #Gitropolis`;
 
     const isMobileDevice =
       typeof navigator !== "undefined" &&
@@ -106,7 +113,7 @@ export function ShareTowerActions({
             await navigator.share({
               files: [file],
               title: `${tower.developer.displayName} in Gitropolis 2026`,
-              text: `${tweetText} ${shareUrl}`,
+              text: tweetText,
             });
             return;
           }
@@ -120,7 +127,7 @@ export function ShareTowerActions({
 
     const intentUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
       tweetText
-    )}&url=${encodeURIComponent(shareUrl)}`;
+    )}`;
 
     trackTowerShare("x_intent", username, tower.tier);
     window.open(intentUrl, "_blank", "noopener,noreferrer");
