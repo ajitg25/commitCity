@@ -132,6 +132,11 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
       color: "#f1f5f9",
       roughness: 0.68,
       metalness: 0.05,
+      // Pull paint toward the camera in depth so it never z-fights with the asphalt,
+      // even far away where depth precision is lowest
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
     })
   );
 

@@ -5,6 +5,16 @@ import { ResourceManager } from "@/game/core/ResourceManager";
 import type { CityWorldData } from "@/types/game";
 import type { CityMaterialSet } from "./Materials";
 
+/** Top surface of the asphalt base box (-0.02 centre, 0.18 tall). */
+const ROAD_TOP_Y = 0.07;
+const MARKING_HEIGHT = 0.05;
+/**
+ * Markings are boxes whose top sits clearly above the asphalt. Putting it exactly
+ * level with the road (as before) made both surfaces fight for the same depth value,
+ * which flickers whenever the camera moves.
+ */
+const MARKING_Y = ROAD_TOP_Y + MARKING_HEIGHT / 2;
+
 /** Lawn surface height; the fountain model sits on it. */
 const FOUNTAIN_BASE_Y = 0.4;
 /** Sidewalk surface height; street light bases sit slightly into it. */
@@ -40,7 +50,7 @@ export function createCityEnvironmentMeshes(
   group.add(roadBaseMesh);
 
   // 2. Road lane markings (instanced dashes along each road segment)
-  const laneGeo = resources.trackGeometry(new THREE.BoxGeometry(1, 0.04, 0.22));
+  const laneGeo = resources.trackGeometry(new THREE.BoxGeometry(1, MARKING_HEIGHT, 0.3));
   const laneCount = world.roads.length * 3;
   const laneMesh = new THREE.InstancedMesh(laneGeo, materials.roadMarking, laneCount);
   laneMesh.receiveShadow = true;
@@ -50,11 +60,11 @@ export function createCityEnvironmentMeshes(
     for (let k = -1; k <= 1; k += 1) {
       const offset = k * (road.length * 0.28);
       if (road.orientation === "horizontal") {
-        dummy.position.set(road.x + offset, 0.05, road.z);
+        dummy.position.set(road.x + offset, MARKING_Y, road.z);
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(2.4, 1, road.isAvenue ? 1.4 : 1);
       } else {
-        dummy.position.set(road.x, 0.05, road.z + offset);
+        dummy.position.set(road.x, MARKING_Y, road.z + offset);
         dummy.rotation.set(0, Math.PI / 2, 0);
         dummy.scale.set(2.4, 1, road.isAvenue ? 1.4 : 1);
       }
@@ -68,7 +78,7 @@ export function createCityEnvironmentMeshes(
   // 3. Crosswalk zebra bars at internal intersections
   const crosswalkInts = world.intersections.filter((i) => i.hasCrosswalk);
   if (crosswalkInts.length > 0) {
-    const stripeGeo = resources.trackGeometry(new THREE.BoxGeometry(0.35, 0.04, 1.3));
+    const stripeGeo = resources.trackGeometry(new THREE.BoxGeometry(0.4, MARKING_HEIGHT, 1.3));
     const stripesPerInt = 8; // 2 per approach * 4 approaches (stylized)
     const crosswalkMesh = new THREE.InstancedMesh(
       stripeGeo,
@@ -80,23 +90,23 @@ export function createCityEnvironmentMeshes(
       const r = inter.size * 0.45;
       for (const s of [-0.9, 0.9]) {
         // North & South
-        dummy.position.set(inter.x + s, 0.05, inter.z - r);
+        dummy.position.set(inter.x + s, MARKING_Y, inter.z - r);
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
         crosswalkMesh.setMatrixAt(cwIdx++, dummy.matrix);
 
-        dummy.position.set(inter.x + s, 0.05, inter.z + r);
+        dummy.position.set(inter.x + s, MARKING_Y, inter.z + r);
         dummy.updateMatrix();
         crosswalkMesh.setMatrixAt(cwIdx++, dummy.matrix);
 
         // East & West
-        dummy.position.set(inter.x - r, 0.05, inter.z + s);
+        dummy.position.set(inter.x - r, MARKING_Y, inter.z + s);
         dummy.rotation.set(0, Math.PI / 2, 0);
         dummy.updateMatrix();
         crosswalkMesh.setMatrixAt(cwIdx++, dummy.matrix);
 
-        dummy.position.set(inter.x + r, 0.05, inter.z + s);
+        dummy.position.set(inter.x + r, MARKING_Y, inter.z + s);
         dummy.updateMatrix();
         crosswalkMesh.setMatrixAt(cwIdx++, dummy.matrix);
       }
