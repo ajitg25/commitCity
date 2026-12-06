@@ -122,7 +122,7 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
                   a unique virtual tower inside a persistent 3D developer city.
                   Search any GitHub username to discover your 2026 developer
                   recap, see your tower and district, compare with builders
-                  worldwide, and share your developer identity — zero login
+                  worldwide, and share your developer identity. Zero login
                   required.
                 </p>
               </div>
@@ -317,7 +317,7 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
         <div className="pointer-events-auto">
           <FaqSection />
         </div>
-        <div className="pointer-events-auto z-20 sm:sticky sm:bottom-0">
+        <div className="pointer-events-auto sticky bottom-0 z-20">
           <Footer transparent />
         </div>
       </div>
