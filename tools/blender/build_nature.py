@@ -1,5 +1,5 @@
 """
-Builds the low-poly trees and the plaza fountain used by the city.
+Builds the low-poly trees, plaza fountain and street light used by the city.
 
 Run headless:
     blender --background --python tools/blender/build_nature.py
@@ -156,6 +156,41 @@ def build_fountain():
 
 
 # --------------------------------------------------------------------------
+# Street light
+# --------------------------------------------------------------------------
+def build_streetlight():
+    """Tapered pole with a curved arm and a lamp head reaching toward the road.
+
+    The arm points along -Y in Blender (engine +Z), so the engine rotates the model
+    to face the road. About 3.7 units tall, arm reach about 1.2.
+    """
+    metal = "#51607a"
+    head_metal = "#3b4a60"
+
+    pole = PartBuilder()
+    # Base plate and collar
+    pole.cylinder((0, 0, 0.07), 0.24, 0.14, "#6b7a90", segments=8)
+    pole.cylinder((0, 0, 0.36), 0.15, 0.44, "#566680", segments=8, top_ratio=0.7)
+    # Tapered pole
+    pole.cylinder((0, 0, 1.95), 0.115, 3.2, metal, segments=8, top_ratio=0.62)
+    # Decorative ring below the arm
+    pole.cylinder((0, 0, 3.25), 0.12, 0.08, "#6b7a90", segments=8)
+    # Curved arm: rises, bends, then runs out over the road
+    pole.rod((0, 0, 3.5), (0, -0.2, 3.78), 0.07, metal, segments=6)
+    pole.rod((0, -0.2, 3.78), (0, -0.62, 3.9), 0.065, metal, segments=6)
+    pole.rod((0, -0.62, 3.9), (0, -1.05, 3.84), 0.06, metal, segments=6)
+    # Lamp housing (tapered box) and cap
+    pole.box((0, -1.2, 3.82), (0.34, 0.62, 0.12), head_metal, top_scale=(0.8, 0.85))
+    pole.box((0, -1.2, 3.92), (0.22, 0.36, 0.05), "#6b7a90")
+
+    bulb = PartBuilder()
+    # Glowing lens under the housing
+    bulb.box((0, -1.2, 3.74), (0.28, 0.5, 0.05), "#ffffff")
+
+    return pole.to_object("streetlight_pole"), bulb.to_object("streetlight_bulb")
+
+
+# --------------------------------------------------------------------------
 def render_preview(objects_by_group):
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_WORKBENCH"
@@ -167,7 +202,7 @@ def render_preview(objects_by_group):
     scene.world.color = (0.55, 0.62, 0.7)
 
     # Lay the models out in a row: oak, pine, round, fountain
-    xs = [-8.5, -4.2, -0.8, 5.8]
+    xs = [-8.5, -4.2, -0.8, 5.8, -12.2]
     for objs, x in zip(objects_by_group, xs):
         for o in objs:
             o.location.x = x
@@ -177,12 +212,35 @@ def render_preview(objects_by_group):
     bpy.context.collection.objects.link(cam)
     scene.camera = cam
     cam_data.type = "ORTHO"
-    cam_data.ortho_scale = 21
+    cam_data.ortho_scale = 27
     cam.location = (0.0, -14.0, 9.0)
     direction = Vector((-1.2, 0.0, 1.6)) - cam.location
     cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
 
     scene.render.filepath = os.path.join(OUT_DIR, "nature_preview.png")
+    bpy.ops.render.render(write_still=True)
+
+
+def render_streetlight_closeup(objs):
+    """Side-on render with the lamp arm pointing left so the shape is easy to judge."""
+    scene = bpy.context.scene
+    for o in objs:
+        o.location = (0, 0, 0)
+    for o in bpy.data.objects:
+        if o.type == "CAMERA":
+            bpy.data.objects.remove(o)
+    cam_data = bpy.data.cameras.new("cam2")
+    cam = bpy.data.objects.new("cam2", cam_data)
+    bpy.context.collection.objects.link(cam)
+    scene.camera = cam
+    cam_data.type = "ORTHO"
+    cam_data.ortho_scale = 5.2
+    scene.render.resolution_x = 700
+    scene.render.resolution_y = 900
+    cam.location = (9.0, -3.0, 6.0)
+    direction = Vector((0.0, -0.55, 1.95)) - cam.location
+    cam.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+    scene.render.filepath = os.path.join(OUT_DIR, "streetlight_preview.png")
     bpy.ops.render.render(write_still=True)
 
 
@@ -195,12 +253,17 @@ def main():
     pine = build_pine()
     rnd = build_round()
     fountain = build_fountain()
+    streetlight = build_streetlight()
 
     data = {
         "trees": {
             "oak": {"trunk": mesh_to_dict(oak[0]), "foliage": mesh_to_dict(oak[1])},
             "pine": {"trunk": mesh_to_dict(pine[0]), "foliage": mesh_to_dict(pine[1])},
             "voxel": {"trunk": mesh_to_dict(rnd[0]), "foliage": mesh_to_dict(rnd[1])},
+        },
+        "streetlight": {
+            "pole": mesh_to_dict(streetlight[0]),
+            "bulb": mesh_to_dict(streetlight[1]),
         },
         "fountain": {
             "stone": mesh_to_dict(fountain[0]),
@@ -213,7 +276,9 @@ def main():
 
     export_glb([*oak, *pine, *rnd], "trees")
     export_glb(list(fountain), "fountain")
-    render_preview([oak, pine, rnd, fountain])
+    export_glb(list(streetlight), "streetlight")
+    render_preview([oak, pine, rnd, fountain, streetlight])
+    render_streetlight_closeup(list(streetlight))
 
     def tris(part):
         return len(part["positions"]) // 9
@@ -222,6 +287,7 @@ def main():
         "Triangles:",
         {k: {p: tris(v) for p, v in parts.items()} for k, parts in data["trees"].items()},
         {p: tris(v) for p, v in data["fountain"].items()},
+        {p: tris(v) for p, v in data["streetlight"].items()},
     )
     print("Wrote", OUT_JSON)
 

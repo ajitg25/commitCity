@@ -3,7 +3,7 @@ import modelData from "./natureModels.json";
 import type { TreeInstanceData } from "@/types/city";
 
 /**
- * Low-poly trees and plaza fountain authored in Blender
+ * Low-poly trees, plaza fountain and street light authored in Blender
  * (see tools/blender/build_nature.py). Origin is at ground level.
  */
 interface RawPart {
@@ -49,6 +49,24 @@ export function createTreeModel(variant: TreeVariant): TreeModelGeometry {
   return {
     trunk: buildGeometry(model.trunk),
     foliage: buildGeometry(model.foliage),
+  };
+}
+
+export interface StreetlightModelGeometry {
+  pole: THREE.BufferGeometry;
+  /** Glowing lens; rendered with the night-reactive lamp material. */
+  bulb: THREE.BufferGeometry;
+}
+
+/** The lamp arm points along +Z; rotate the instance so +Z faces the road. */
+export function createStreetlightModel(): StreetlightModelGeometry {
+  const model = modelData.streetlight as Record<
+    keyof StreetlightModelGeometry,
+    RawPart
+  >;
+  return {
+    pole: buildGeometry(model.pole),
+    bulb: buildGeometry(model.bulb),
   };
 }
 

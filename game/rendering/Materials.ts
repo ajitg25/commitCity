@@ -250,9 +250,10 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
 
   const poleMetal = resources.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: "#475569",
-      roughness: 0.48,
-      metalness: 0.68,
+      color: "#ffffff",
+      vertexColors: true,
+      roughness: 0.5,
+      metalness: 0.3,
     })
   );
 

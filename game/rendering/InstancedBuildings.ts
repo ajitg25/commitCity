@@ -1,12 +1,14 @@
 import * as THREE from "three";
 import { DISTRICT_SPECS } from "@/constants/districts";
-import { createFountainModel } from "@/game/assets/natureModels";
+import { createFountainModel, createStreetlightModel } from "@/game/assets/natureModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import type { CityWorldData } from "@/types/game";
 import type { CityMaterialSet } from "./Materials";
 
 /** Lawn surface height; the fountain model sits on it. */
 const FOUNTAIN_BASE_Y = 0.4;
+/** Sidewalk surface height; street light bases sit slightly into it. */
+const STREETLIGHT_BASE_Y = 0.3;
 
 /**
  * Renders the static/instanced urban fabric:
@@ -182,8 +184,9 @@ export function createCityEnvironmentMeshes(
 
   // 5. Streetlights (poles + warm glowing bulbs)
   if (world.streetlights.length > 0) {
-    const poleGeo = resources.trackGeometry(new THREE.CylinderGeometry(0.09, 0.13, 3.2, 6));
-    const bulbGeo = resources.trackGeometry(new THREE.BoxGeometry(0.42, 0.24, 0.42));
+    const lightModel = createStreetlightModel();
+    const poleGeo = resources.trackGeometry(lightModel.pole);
+    const bulbGeo = resources.trackGeometry(lightModel.bulb);
 
     const poleMesh = new THREE.InstancedMesh(
       poleGeo,
@@ -195,16 +198,15 @@ export function createCityEnvironmentMeshes(
       materials.lampBulb,
       world.streetlights.length
     );
+    poleMesh.castShadow = true;
 
+    // rotationY orients +Z toward the road, so the lamp arm hangs over the street
     world.streetlights.forEach((light, i) => {
-      dummy.position.set(light.x, 1.8, light.z);
+      dummy.position.set(light.x, STREETLIGHT_BASE_Y, light.z);
       dummy.rotation.set(0, light.rotationY, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       poleMesh.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(light.x, 3.48, light.z);
-      dummy.updateMatrix();
       bulbMesh.setMatrixAt(i, dummy.matrix);
     });
     poleMesh.instanceMatrix.needsUpdate = true;

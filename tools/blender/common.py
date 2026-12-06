@@ -102,6 +102,27 @@ class PartBuilder:
             vert.co += Vector(center)
         self._paint(verts, color)
 
+    def rod(self, start, end, radius, color, segments=6, end_radius=None):
+        """Cylinder between two points (for pipes, arms and angled supports)."""
+        p0, p1 = Vector(start), Vector(end)
+        direction = p1 - p0
+        length = direction.length
+        ratio = 1.0 if end_radius is None else end_radius / radius
+        ret = bmesh.ops.create_cone(
+            self.bm,
+            cap_ends=True,
+            cap_tris=False,
+            segments=segments,
+            radius1=radius,
+            radius2=radius * ratio,
+            depth=length,
+        )
+        verts = ret["verts"]
+        rotation = Vector((0, 0, 1)).rotation_difference(direction).to_matrix()
+        bmesh.ops.rotate(self.bm, verts=verts, cent=(0, 0, 0), matrix=rotation)
+        bmesh.ops.translate(self.bm, verts=verts, vec=(p0 + p1) / 2)
+        self._paint(verts, color)
+
     def blob(self, center, radius, color, scale=(1.0, 1.0, 1.0), subdivisions=2):
         """Faceted low-poly ball (icosphere), good for foliage."""
         ret = bmesh.ops.create_icosphere(
