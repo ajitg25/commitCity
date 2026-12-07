@@ -2,10 +2,10 @@
   "date": "2026-12-07",
   "day": 1,
   "totals": {
-    "developers": 42,
-    "totalCommits": 41122,
+    "developers": 43,
+    "totalCommits": 41207,
     "byQuality": {
-      "verified": 42
+      "verified": 43
     },
     "zeroCommit": 6
   },
@@ -42,7 +42,7 @@
       "rank": 4,
       "username": "KunjShah95",
       "name": "Kunj SHAH",
-      "commits": 3131,
+      "commits": 3133,
       "streak": 47,
       "language": "TypeScript",
       "quality": "verified"
@@ -150,7 +150,7 @@
       "rank": 16,
       "username": "Rupam-Mondal",
       "name": "Rupam",
-      "commits": 244,
+      "commits": 248,
       "streak": 10,
       "language": "JavaScript",
       "quality": "verified"
@@ -169,7 +169,7 @@
       "username": "ajitg25",
       "name": "Ajit J Gupta",
       "commits": 213,
-      "streak": 7,
+      "streak": 8,
       "language": "Python",
       "quality": "verified"
     },
@@ -195,7 +195,7 @@
       "rank": 21,
       "username": "hariomkhonde108",
       "name": "Hariom  Khonde",
-      "commits": 98,
+      "commits": 100,
       "streak": 3,
       "language": "JavaScript",
       "quality": "verified"
@@ -220,6 +220,15 @@
     },
     {
       "rank": 24,
+      "username": "backuprp2temp-oss",
+      "name": "no one",
+      "commits": 77,
+      "streak": 4,
+      "language": "JavaScript",
+      "quality": "verified"
+    },
+    {
+      "rank": 25,
       "username": "tahaxerel",
       "name": "Taha Erel",
       "commits": 74,
@@ -228,7 +237,7 @@
       "quality": "verified"
     },
     {
-      "rank": 25,
+      "rank": 26,
       "username": "Vyom-26",
       "name": "Vyom Goyal",
       "commits": 72,
@@ -237,7 +246,7 @@
       "quality": "verified"
     },
     {
-      "rank": 26,
+      "rank": 27,
       "username": "snehshahh",
       "name": "Sneh Shah",
       "commits": 70,
@@ -246,7 +255,7 @@
       "quality": "verified"
     },
     {
-      "rank": 27,
+      "rank": 28,
       "username": "itsviv0",
       "name": "Vivek Ganesh Sindagi",
       "commits": 58,
@@ -255,7 +264,7 @@
       "quality": "verified"
     },
     {
-      "rank": 28,
+      "rank": 29,
       "username": "sh1vanshgaur",
       "name": "Shivansh Gaur",
       "commits": 57,
@@ -264,7 +273,7 @@
       "quality": "verified"
     },
     {
-      "rank": 29,
+      "rank": 30,
       "username": "pranshugupta01",
       "name": "PRANSHU GUPTA",
       "commits": 52,
@@ -273,7 +282,7 @@
       "quality": "verified"
     },
     {
-      "rank": 30,
+      "rank": 31,
       "username": "Pratyush",
       "name": "Pratyush Mishra",
       "commits": 48,
@@ -282,7 +291,7 @@
       "quality": "verified"
     },
     {
-      "rank": 31,
+      "rank": 32,
       "username": "Shravan-Parikh",
       "name": "Shravan Parikh",
       "commits": 45,
@@ -291,7 +300,7 @@
       "quality": "verified"
     },
     {
-      "rank": 32,
+      "rank": 33,
       "username": "levelsio",
       "name": "levelsio",
       "commits": 39,
@@ -300,7 +309,7 @@
       "quality": "verified"
     },
     {
-      "rank": 33,
+      "rank": 34,
       "username": "Atharv12377",
       "name": "AtharvNayak",
       "commits": 34,
@@ -309,7 +318,7 @@
       "quality": "verified"
     },
     {
-      "rank": 34,
+      "rank": 35,
       "username": "jaishankar101",
       "name": "Jai Shankar K S",
       "commits": 11,
@@ -318,7 +327,7 @@
       "quality": "verified"
     },
     {
-      "rank": 35,
+      "rank": 36,
       "username": "guptabittu998",
       "name": "guptabittu998",
       "commits": 8,
@@ -327,7 +336,7 @@
       "quality": "verified"
     },
     {
-      "rank": 36,
+      "rank": 37,
       "username": "swaroopb2001",
       "name": "Swaroop Bharadwaj",
       "commits": 4,
@@ -336,7 +345,7 @@
       "quality": "verified"
     },
     {
-      "rank": 37,
+      "rank": 38,
       "username": "nisha-2408",
       "name": "Nisha P",
       "commits": 0,
@@ -345,7 +354,7 @@
       "quality": "verified"
     },
     {
-      "rank": 38,
+      "rank": 39,
       "username": "abc",
       "name": "Blake Campbell",
       "commits": 0,
@@ -354,7 +363,7 @@
       "quality": "verified"
     },
     {
-      "rank": 39,
+      "rank": 40,
       "username": "akankshkonduruu",
       "name": "Akanksh Konduru",
       "commits": 0,
@@ -363,7 +372,7 @@
       "quality": "verified"
     },
     {
-      "rank": 40,
+      "rank": 41,
       "username": "ShyDev",
       "name": "Yury Sinev",
       "commits": 0,
@@ -372,7 +381,7 @@
       "quality": "verified"
     },
     {
-      "rank": 41,
+      "rank": 42,
       "username": "Dev778g",
       "name": "Dev778g",
       "commits": 0,
@@ -381,7 +390,7 @@
       "quality": "verified"
     },
     {
-      "rank": 42,
+      "rank": 43,
       "username": "pratyush-1966",
       "name": "PRATYUSH PANDEY",
       "commits": 0,
@@ -414,6 +423,7 @@
     "hariomkhonde108",
     "Sandipan-seth",
     "Vicentesan",
+    "backuprp2temp-oss",
     "tahaxerel",
     "Vyom-26",
     "snehshahh",
