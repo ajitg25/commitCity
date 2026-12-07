@@ -21,6 +21,9 @@ export function Footer({ transparent = false }: FooterProps) {
           <Link href="/how-it-works" className="transition hover:text-white">
             How It Works
           </Link>
+          <Link href="/contact" className="transition hover:text-white">
+            Contact
+          </Link>
           <Link href="/data-and-privacy" className="transition hover:text-white">
             Privacy
           </Link>

@@ -137,6 +137,7 @@ export class CameraManager {
   };
 
   private handleKeyDown = (event: KeyboardEvent): void => {
+    if (typeof event.key !== "string") return;
     const target = event.target as HTMLElement | null;
     if (
       target &&
@@ -157,6 +158,8 @@ export class CameraManager {
   };
 
   private handleKeyUp = (event: KeyboardEvent): void => {
+    // Browser autofill / password managers dispatch key events with no `key`.
+    if (typeof event.key !== "string") return;
     if (event.key === "Meta" || event.key === "Control" || event.key === "Alt") {
       this.keysPressed.clear();
       return;
