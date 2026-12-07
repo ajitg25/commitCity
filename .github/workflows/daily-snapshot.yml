@@ -2,12 +2,11 @@ name: Daily snapshot
 
 on:
   schedule:
-    - cron: "5 0 * * *" # 00:05 UTC every day
+    - cron: "30 11 * * *" # 11:30 UTC = 17:00 IST every day
   workflow_dispatch:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   snapshot:
@@ -32,20 +31,13 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/city-screenshot.mjs
 
-      - name: Open PR
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Commit to main
         run: |
           date=$(date -u +%F)
-          branch="snapshot/$date"
           git add data/snapshots
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B "$branch"
           git commit -m "Daily snapshot $date"
-          git push --force origin "$branch"
-          gh pr create --base main --head "$branch" \
-            --title "Daily snapshot $date" \
-            --body "Automated Gitropolis snapshot from Supabase (headcount + leaderboard). See data/snapshots/$date.json." \
-            || gh pr edit "$branch" --body "Updated snapshot for $date."
+          git pull --rebase origin main
+          git push origin HEAD:main
