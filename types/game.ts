@@ -53,6 +53,17 @@ export interface HoveredTowerInfo {
   screenY: number;
 }
 
+/** Hover card for clickable flying objects (founder blimp, sponsor aircraft). */
+export interface HoveredPerkInfo {
+  title: string;
+  badge: string;
+  subtitle: string;
+  /** Where a click goes, shown as the call to action. */
+  hint: string;
+  screenX: number;
+  screenY: number;
+}
+
 export interface GameHUDState {
   selectedTower: TowerData | null;
   hoveredTower: HoveredTowerInfo | null;

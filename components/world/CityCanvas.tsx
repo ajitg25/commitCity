@@ -12,6 +12,7 @@ import type {
   CameraMode,
   CameraTelemetry,
   CityWorldData,
+  HoveredPerkInfo,
   HoveredTowerInfo,
   TimeOfDayMode,
 } from "@/types/game";
@@ -35,6 +36,7 @@ interface CityCanvasProps {
   worldData: CityWorldData;
   onTowerSelect?: (tower: TowerData | null) => void;
   onTowerHover?: (info: HoveredTowerInfo | null) => void;
+  onPerkHover?: (info: HoveredPerkInfo | null) => void;
   onCameraModeChange?: (mode: CameraMode) => void;
   onTelemetry?: (telemetry: CameraTelemetry) => void;
   onReady?: () => void;
@@ -46,6 +48,7 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       worldData,
       onTowerSelect,
       onTowerHover,
+      onPerkHover,
       onCameraModeChange,
       onTelemetry,
       onReady,
@@ -58,6 +61,7 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
     const callbacksRef = useRef({
       onTowerSelect,
       onTowerHover,
+      onPerkHover,
       onCameraModeChange,
       onTelemetry,
       onReady,
@@ -67,11 +71,12 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       callbacksRef.current = {
         onTowerSelect,
         onTowerHover,
+      onPerkHover,
         onCameraModeChange,
         onTelemetry,
         onReady,
       };
-    }, [onTowerSelect, onTowerHover, onCameraModeChange, onTelemetry, onReady]);
+    }, [onTowerSelect, onTowerHover, onPerkHover, onCameraModeChange, onTelemetry, onReady]);
 
     useEffect(() => {
       const container = containerRef.current;
@@ -80,6 +85,7 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       const game = new Game(container, worldData, {
         onTowerSelect: (tower) => callbacksRef.current.onTowerSelect?.(tower),
         onTowerHover: (info) => callbacksRef.current.onTowerHover?.(info),
+        onPerkHover: (info) => callbacksRef.current.onPerkHover?.(info),
         onCameraModeChange: (mode) =>
           callbacksRef.current.onCameraModeChange?.(mode),
         onTelemetry: (telemetry) =>

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createHutModel, HUT_MODEL_HEIGHT, HUT_PLOT_RATIO } from "@/game/assets/hutModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import type { TowerData } from "@/types/developer";
 import {
@@ -7,6 +8,20 @@ import {
   type TopTenMarkerEntry,
 } from "./CrownMarker";
 import type { CityMaterialSet } from "./Materials";
+
+/** Developers with no public commits yet get a small plain house instead of a building. */
+export function isHutTower(tower: TowerData): boolean {
+  return tower.developer.publicCommits === 0;
+}
+
+function hutScale(tower: TowerData): number {
+  return Math.min(tower.width, tower.depth) * HUT_PLOT_RATIO;
+}
+
+/** Rendered height of a tower, used for hover/selection outlines. */
+function visualHeight(tower: TowerData): number {
+  return isHutTower(tower) ? HUT_MODEL_HEIGHT * hutScale(tower) : tower.sceneHeight;
+}
 
 interface SpireEntry {
   towerIndex: number;
@@ -33,6 +48,9 @@ export class TowerRenderer {
   private crownMesh!: THREE.InstancedMesh;
   private haloMesh: THREE.InstancedMesh | null = null;
   private spireMesh: THREE.InstancedMesh | null = null;
+  private hutMesh: THREE.InstancedMesh | null = null;
+  private hutGlowMesh: THREE.InstancedMesh | null = null;
+  private hutIndices: number[] = [];
 
   private boxIndices: number[] = [];
   private octIndices: number[] = [];
@@ -136,7 +154,12 @@ export class TowerRenderer {
     const haloIds: number[] = [];
     const spires: SpireEntry[] = [];
 
+    const hutIds: number[] = [];
     this.towers.forEach((tower, i) => {
+      if (isHutTower(tower)) {
+        hutIds.push(i);
+        return;
+      }
       // Tiers 3-5 with styleVariant != 0 use sleek chamfered octagonal glass bodies
       const useOctagonal = tower.tier >= 3 && tower.styleVariant !== 0;
       if (useOctagonal) {
@@ -171,6 +194,7 @@ export class TowerRenderer {
       this.crownMesh.setColorAt(i, color);
     });
 
+    this.hutIndices = hutIds;
     this.boxIndices = boxIds;
     this.octIndices = octIds;
     this.haloIndices = haloIds;
@@ -184,6 +208,33 @@ export class TowerRenderer {
     }
 
     this.pickableMeshes = [this.podiumMesh, this.upperMesh, this.crownMesh];
+
+    if (hutIds.length > 0) {
+      const hutModel = createHutModel();
+      resources.trackGeometry(hutModel.hut);
+      resources.trackGeometry(hutModel.glow);
+      this.hutMesh = new THREE.InstancedMesh(
+        hutModel.hut,
+        resources.trackMaterial(
+          new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 })
+        ),
+        hutIds.length
+      );
+      this.hutMesh.castShadow = true;
+      this.hutMesh.receiveShadow = true;
+      this.hutMesh.userData.resolveIndex = (id: number) => this.hutIndices[id];
+      this.group.add(this.hutMesh);
+      this.pickableMeshes.push(this.hutMesh);
+
+      // Windows, lantern and campfire stay bright so the hut looks lived-in at night
+      this.hutGlowMesh = new THREE.InstancedMesh(
+        hutModel.glow,
+        resources.trackMaterial(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })),
+        hutIds.length
+      );
+      this.hutGlowMesh.userData.resolveIndex = (id: number) => this.hutIndices[id];
+      this.group.add(this.hutGlowMesh);
+    }
 
     if (boxIds.length > 0) {
       this.boxBodyMesh = new THREE.InstancedMesh(
@@ -273,6 +324,17 @@ export class TowerRenderer {
     };
 
     this.towers.forEach((tower, i) => {
+      if (isHutTower(tower)) {
+        // Hidden building pieces: zero scale keeps instance indices aligned with towers
+        dummy.position.set(tower.worldX, baseY, tower.worldZ);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(0, 0, 0);
+        dummy.updateMatrix();
+        this.podiumMesh.setMatrixAt(i, dummy.matrix);
+        this.upperMesh.setMatrixAt(i, dummy.matrix);
+        this.crownMesh.setMatrixAt(i, dummy.matrix);
+        return;
+      }
       const { h, podiumH, bodyH, upperH } = getBodyAndUpper(tower);
       const w = tower.width;
       const d = tower.depth;
@@ -309,6 +371,22 @@ export class TowerRenderer {
       dummy.updateMatrix();
       this.crownMesh.setMatrixAt(i, dummy.matrix);
     });
+
+    if (this.hutMesh && this.hutGlowMesh) {
+      this.hutIndices.forEach((towerIdx, localIdx) => {
+        const tower = this.towers[towerIdx];
+        const scale = hutScale(tower);
+        // Door faces a grid direction picked from the tower's seed
+        dummy.position.set(tower.worldX, baseY, tower.worldZ);
+        dummy.rotation.set(0, (tower.appearanceSeed % 4) * (Math.PI / 2), 0);
+        dummy.scale.set(scale, scale * Math.max(growth, 0.05), scale);
+        dummy.updateMatrix();
+        this.hutMesh!.setMatrixAt(localIdx, dummy.matrix);
+        this.hutGlowMesh!.setMatrixAt(localIdx, dummy.matrix);
+      });
+      this.hutMesh.instanceMatrix.needsUpdate = true;
+      this.hutGlowMesh.instanceMatrix.needsUpdate = true;
+    }
 
     if (this.boxBodyMesh) {
       this.boxIndices.forEach((towerIdx, localIdx) => {
@@ -436,16 +514,9 @@ export class TowerRenderer {
       return;
     }
     this.hoverOutline.visible = true;
-    this.hoverOutline.position.set(
-      tower.worldX,
-      0.34 + tower.sceneHeight / 2,
-      tower.worldZ
-    );
-    this.hoverOutline.scale.set(
-      tower.width + 0.9,
-      tower.sceneHeight + 1.1,
-      tower.depth + 0.9
-    );
+    const height = visualHeight(tower);
+    this.hoverOutline.position.set(tower.worldX, 0.34 + height / 2, tower.worldZ);
+    this.hoverOutline.scale.set(tower.width + 0.9, height + 1.1, tower.depth + 0.9);
   }
 
   setSelectedTower(tower: TowerData | null): void {
@@ -455,16 +526,9 @@ export class TowerRenderer {
       return;
     }
     this.selectOutline.visible = true;
-    this.selectOutline.position.set(
-      tower.worldX,
-      0.34 + tower.sceneHeight / 2,
-      tower.worldZ
-    );
-    this.selectOutline.scale.set(
-      tower.width + 1.1,
-      tower.sceneHeight + 1.4,
-      tower.depth + 1.1
-    );
+    const height = visualHeight(tower);
+    this.selectOutline.position.set(tower.worldX, 0.34 + height / 2, tower.worldZ);
+    this.selectOutline.scale.set(tower.width + 1.1, height + 1.4, tower.depth + 1.1);
 
     const ringScale = Math.max(tower.width, tower.depth) * 1.12;
     this.selectRing.userData.baseScale = ringScale;

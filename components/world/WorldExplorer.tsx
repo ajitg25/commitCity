@@ -34,6 +34,7 @@ import type { DeveloperProfile, TowerData } from "@/types/developer";
 import type {
   CameraMode,
   CameraTelemetry,
+  HoveredPerkInfo,
   HoveredTowerInfo,
   TimeOfDayMode,
 } from "@/types/game";
@@ -74,6 +75,7 @@ export function WorldExplorer({
   const [developers, setDevelopers] = useState<DeveloperProfile[]>(initialDevelopers);
   const [selectedTower, setSelectedTower] = useState<TowerData | null>(null);
   const [hoveredInfo, setHoveredInfo] = useState<HoveredTowerInfo | null>(null);
+  const [hoveredPerk, setHoveredPerk] = useState<HoveredPerkInfo | null>(null);
   const [timeMode, setTimeMode] = useState<TimeOfDayMode>("day");
   const [cameraMode, setCameraMode] = useState<CameraMode>(initialCameraMode);
   const [telemetry, setTelemetry] = useState<CameraTelemetry | null>(null);
@@ -228,6 +230,7 @@ export function WorldExplorer({
         worldData={worldData}
         onTowerSelect={handleCanvasTowerSelect}
         onTowerHover={setHoveredInfo}
+            onPerkHover={setHoveredPerk}
         onCameraModeChange={setCameraMode}
         onTelemetry={setTelemetry}
         onReady={() => setEngineReady(true)}
@@ -471,6 +474,26 @@ export function WorldExplorer({
           <p className="mt-0.5 text-[10px] text-slate-400">
             {hoveredInfo.tower.tierName} • Ring {hoveredInfo.tower.ring}
           </p>
+        </div>
+      )}
+
+      {/* Flying perk hover card (founder blimp) */}
+      {hoveredPerk && (
+        <div
+          className="pointer-events-none fixed z-30 rounded-xl border border-amber-400/40 bg-[#091224]/92 px-3 py-2 text-xs shadow-xl backdrop-blur-md"
+          style={{
+            left: Math.min(hoveredPerk.screenX + 16, window.innerWidth - 230),
+            top: Math.max(hoveredPerk.screenY - 56, 68),
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono font-bold text-white">{hoveredPerk.title}</p>
+            <span className="rounded bg-amber-400/25 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
+              {hoveredPerk.badge}
+            </span>
+          </div>
+          <p className="mt-0.5 text-[11px] text-slate-300">{hoveredPerk.subtitle}</p>
+          <p className="mt-0.5 text-[10px] font-semibold text-sky-300">{hoveredPerk.hint}</p>
         </div>
       )}
 
