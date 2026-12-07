@@ -254,3 +254,35 @@ export async function upsertBatchToSupabase(
     };
   }
 }
+
+/**
+ * Removes a developer (their tower cascades) and frees the plot they occupied.
+ * Used when GitHub reports the account no longer exists or has been renamed.
+ */
+export async function deleteDeveloperFromSupabase(
+  githubUserId: number,
+  plotId?: string
+): Promise<void> {
+  const config = getSupabaseServerConfig();
+  if (!config) return;
+  const headers = {
+    apikey: config.secretKey,
+    Authorization: `Bearer ${config.secretKey}`,
+  };
+
+  const devRes = await fetch(
+    `${config.url}/rest/v1/developers?github_user_id=eq.${githubUserId}`,
+    { method: "DELETE", headers }
+  );
+  if (!devRes.ok) {
+    throw new Error(`Supabase delete failed (${devRes.status}): ${await devRes.text()}`);
+  }
+
+  if (plotId) {
+    // Tower row is gone (cascade), so the RESTRICT FK no longer blocks this.
+    await fetch(`${config.url}/rest/v1/plots?id=eq.${encodeURIComponent(plotId)}`, {
+      method: "DELETE",
+      headers,
+    });
+  }
+}

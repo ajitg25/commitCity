@@ -47,6 +47,11 @@ function getHeaders(): HeadersInit {
   return headers;
 }
 
+/** Resolves a GitHub account by its permanent numeric id (survives renames). */
+export async function fetchGitHubUserById(id: number) {
+  return fetchGitHubJson<GitHubPublicUser>(`https://api.github.com/user/${id}`);
+}
+
 export function hasServerGitHubToken(): boolean {
   return Boolean(getGitHubToken());
 }

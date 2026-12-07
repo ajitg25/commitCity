@@ -44,6 +44,8 @@ export interface CommitCollectionSummary {
 
 const YEAR_START = "2026-01-01T00:00:00Z";
 const YEAR_END = "2026-12-31T23:59:59Z";
+/** Sanity ceiling: no single developer makes more public commits than this in a year. */
+const MAX_PLAUSIBLE_YEARLY_COMMITS = 200_000;
 
 export function computeLongestStreak(days: ContributionDay[]): number {
   let best = 0;
@@ -260,7 +262,15 @@ export async function collectPublicCommitsForYear(
     `https://api.github.com/search/commits?q=${searchQuery}&per_page=1`
   );
 
-  if (searchRes.data && typeof searchRes.data.total_count === "number") {
+  // GitHub silently drops an `author:` filter it cannot resolve (renamed/deleted account)
+  // and returns site-wide totals (hundreds of millions) flagged `incomplete_results`.
+  // Never trust such a result.
+  if (
+    searchRes.data &&
+    typeof searchRes.data.total_count === "number" &&
+    !searchRes.data.incomplete_results &&
+    searchRes.data.total_count <= MAX_PLAUSIBLE_YEARLY_COMMITS
+  ) {
     return {
       publicCommits: searchRes.data.total_count,
       dataQuality: "estimated",

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { getGitropolisRepository } from "@/lib/db/repository";
-import { hasServerGitHubToken } from "@/lib/github/client";
+import { fetchGitHubUserById, hasServerGitHubToken } from "@/lib/github/client";
 import { lookupPublicGitHubDeveloper } from "@/lib/github/service";
 import { checkRateLimit } from "@/lib/validation/rateLimit";
 
@@ -77,9 +77,29 @@ async function handleSearch(request: NextRequest) {
     }
   }
 
-  const result = await lookupPublicGitHubDeveloper(cleaned, "global");
+  let result = await lookupPublicGitHubDeveloper(cleaned, "global");
+
+  // Guardrail: a stored login that GitHub says is gone is either renamed or deleted.
+  // Resolve by the permanent numeric id, drop the stale row, and re-sync under the
+  // current login (or just drop it if the account no longer exists).
+  if (!result.developer && result.notFound && existing) {
+    const byId = await fetchGitHubUserById(existing.githubUserId);
+    if (byId.data) {
+      await repo.deleteDeveloper(existing);
+      result = await lookupPublicGitHubDeveloper(byId.data.login, "global");
+    } else if (byId.status === 404) {
+      await repo.deleteDeveloper(existing);
+      return NextResponse.json(
+        { error: `GitHub user "@${cleaned}" no longer exists and was removed.` },
+        { status: 404 }
+      );
+    } else {
+      return NextResponse.json({ error: "GitHub is temporarily unavailable." }, { status: 503 });
+    }
+  }
+
   if (!result.developer) {
-    if (existing) {
+    if (existing && !result.notFound) {
       return NextResponse.json({ developer: existing, persisted: true });
     }
     return NextResponse.json(

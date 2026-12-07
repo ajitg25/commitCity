@@ -4,6 +4,7 @@ import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { tryGetSqliteDatabase } from "@/lib/db/sqliteStore";
 import { TemporarilyUnavailableError } from "@/lib/errors";
 import {
+  deleteDeveloperFromSupabase,
   getDeveloperByUsernameFromSupabase,
   isSupabaseConfigured,
   listDevelopersFromSupabase,
@@ -260,6 +261,22 @@ export class GitropolisRepository {
       .get(cleaned) as unknown as DeveloperJoinRow | undefined;
 
     return row ? rowToProfile(row) : null;
+  }
+
+  /** Removes a developer (and tower/plot) from every active store. */
+  async deleteDeveloper(dev: DeveloperProfile): Promise<void> {
+    if (this.useRemoteSupabase) {
+      await deleteDeveloperFromSupabase(dev.githubUserId, dev.assignedPlotCode);
+    }
+    const db = this.getLocalDb();
+    if (db && (!this.useRemoteSupabase || this.customDbPath)) {
+      db.prepare("DELETE FROM towers WHERE developer_id = ?").run(dev.id);
+      db.prepare("DELETE FROM developers WHERE id = ?").run(dev.id);
+      if (dev.assignedPlotCode) {
+        db.prepare("DELETE FROM plots WHERE id = ?").run(dev.assignedPlotCode);
+      }
+    }
+    this.memoryRoster = this.memoryRoster.filter((d) => d.id !== dev.id);
   }
 
   /**
