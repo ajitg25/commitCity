@@ -1,8 +1,24 @@
 import * as THREE from "three";
 import { DISTRICT_SPECS } from "@/constants/districts";
+import { createFountainModel, createStreetlightModel } from "@/game/assets/natureModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import type { CityWorldData } from "@/types/game";
 import type { CityMaterialSet } from "./Materials";
+
+/** Top surface of the asphalt base box (-0.02 centre, 0.18 tall). */
+const ROAD_TOP_Y = 0.07;
+const MARKING_HEIGHT = 0.05;
+/**
+ * Markings are boxes whose top sits clearly above the asphalt. Putting it exactly
+ * level with the road (as before) made both surfaces fight for the same depth value,
+ * which flickers whenever the camera moves.
+ */
+const MARKING_Y = ROAD_TOP_Y + MARKING_HEIGHT / 2;
+
+/** Lawn surface height; the fountain model sits on it. */
+const FOUNTAIN_BASE_Y = 0.4;
+/** Sidewalk surface height; street light bases sit slightly into it. */
+const STREETLIGHT_BASE_Y = 0.3;
 
 /**
  * Renders the static/instanced urban fabric:
@@ -34,7 +50,7 @@ export function createCityEnvironmentMeshes(
   group.add(roadBaseMesh);
 
   // 2. Road lane markings (instanced dashes along each road segment)
-  const laneGeo = resources.trackGeometry(new THREE.BoxGeometry(1, 0.04, 0.22));
+  const laneGeo = resources.trackGeometry(new THREE.BoxGeometry(1, MARKING_HEIGHT, 0.3));
   const laneCount = world.roads.length * 3;
   const laneMesh = new THREE.InstancedMesh(laneGeo, materials.roadMarking, laneCount);
   laneMesh.receiveShadow = true;
@@ -44,11 +60,11 @@ export function createCityEnvironmentMeshes(
     for (let k = -1; k <= 1; k += 1) {
       const offset = k * (road.length * 0.28);
       if (road.orientation === "horizontal") {
-        dummy.position.set(road.x + offset, 0.05, road.z);
+        dummy.position.set(road.x + offset, MARKING_Y, road.z);
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(2.4, 1, road.isAvenue ? 1.4 : 1);
       } else {
-        dummy.position.set(road.x, 0.05, road.z + offset);
+        dummy.position.set(road.x, MARKING_Y, road.z + offset);
         dummy.rotation.set(0, Math.PI / 2, 0);
         dummy.scale.set(2.4, 1, road.isAvenue ? 1.4 : 1);
       }
@@ -62,7 +78,7 @@ export function createCityEnvironmentMeshes(
   // 3. Crosswalk zebra bars at internal intersections
   const crosswalkInts = world.intersections.filter((i) => i.hasCrosswalk);
   if (crosswalkInts.length > 0) {
-    const stripeGeo = resources.trackGeometry(new THREE.BoxGeometry(0.35, 0.04, 1.3));
+    const stripeGeo = resources.trackGeometry(new THREE.BoxGeometry(0.4, MARKING_HEIGHT, 1.3));
     const stripesPerInt = 8; // 2 per approach * 4 approaches (stylized)
     const crosswalkMesh = new THREE.InstancedMesh(
       stripeGeo,
@@ -74,23 +90,23 @@ export function createCityEnvironmentMeshes(
       const r = inter.size * 0.45;
       for (const s of [-0.9, 0.9]) {
         // North & South
-        dummy.position.set(inter.x + s, 0.05, inter.z - r);
+        dummy.position.set(inter.x + s, MARKING_Y, inter.z - r);
         dummy.rotation.set(0, 0, 0);
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
         crosswalkMesh.setMatrixAt(cwIdx++, dummy.matrix);
 
-        dummy.position.set(inter.x + s, 0.05, inter.z + r);
+        dummy.position.set(inter.x + s, MARKING_Y, inter.z + r);
         dummy.updateMatrix();
         crosswalkMesh.setMatrixAt(cwIdx++, dummy.matrix);
 
         // East & West
-        dummy.position.set(inter.x - r, 0.05, inter.z + s);
+        dummy.position.set(inter.x - r, MARKING_Y, inter.z + s);
         dummy.rotation.set(0, Math.PI / 2, 0);
         dummy.updateMatrix();
         crosswalkMesh.setMatrixAt(cwIdx++, dummy.matrix);
 
-        dummy.position.set(inter.x + r, 0.05, inter.z + s);
+        dummy.position.set(inter.x + r, MARKING_Y, inter.z + s);
         dummy.updateMatrix();
         crosswalkMesh.setMatrixAt(cwIdx++, dummy.matrix);
       }
@@ -134,6 +150,10 @@ export function createCityEnvironmentMeshes(
     const lawnGeo = resources.trackGeometry(new THREE.BoxGeometry(1, 0.44, 1));
     const curbMesh = new THREE.InstancedMesh(curbGeo, materials.plazaStone, parkBlocks.length);
     const lawnMesh = new THREE.InstancedMesh(lawnGeo, materials.parkGrass, parkBlocks.length);
+    const fountainModel = createFountainModel();
+    resources.trackGeometry(fountainModel.stone);
+    resources.trackGeometry(fountainModel.water);
+    resources.trackGeometry(fountainModel.spray);
     curbMesh.receiveShadow = true;
     lawnMesh.receiveShadow = true;
 
@@ -150,29 +170,19 @@ export function createCityEnvironmentMeshes(
       lawnMesh.setMatrixAt(i, dummy.matrix);
 
       if (park.isPublicSquare) {
-        // Add a central stylized civic fountain & plaza ring
-        const plazaRing = new THREE.Mesh(
-          resources.trackGeometry(new THREE.CylinderGeometry(5.2, 5.6, 0.35, 8)),
-          materials.plazaStone
-        );
-        plazaRing.position.set(park.x, 0.45, park.z);
-        plazaRing.receiveShadow = true;
-        group.add(plazaRing);
-
-        const pool = new THREE.Mesh(
-          resources.trackGeometry(new THREE.CylinderGeometry(3.4, 3.4, 0.25, 8)),
-          materials.water
-        );
-        pool.position.set(park.x, 0.62, park.z);
-        group.add(pool);
-
-        const spire = new THREE.Mesh(
-          resources.trackGeometry(new THREE.BoxGeometry(1.1, 3.8, 1.1)),
-          materials.towerAccent
-        );
-        spire.position.set(park.x, 2.4, park.z);
-        spire.castShadow = true;
-        group.add(spire);
+        // Central civic plaza: paved apron, basin, tiered fountain, spray and benches
+        const parts: [THREE.BufferGeometry, THREE.Material, boolean][] = [
+          [fountainModel.stone, materials.fountainStone, true],
+          [fountainModel.water, materials.water, false],
+          [fountainModel.spray, materials.fountainSpray, false],
+        ];
+        for (const [geometry, material, castsShadow] of parts) {
+          const mesh = new THREE.Mesh(geometry, material);
+          mesh.position.set(park.x, FOUNTAIN_BASE_Y, park.z);
+          mesh.castShadow = castsShadow;
+          mesh.receiveShadow = castsShadow;
+          group.add(mesh);
+        }
       }
     });
 
@@ -184,8 +194,9 @@ export function createCityEnvironmentMeshes(
 
   // 5. Streetlights (poles + warm glowing bulbs)
   if (world.streetlights.length > 0) {
-    const poleGeo = resources.trackGeometry(new THREE.CylinderGeometry(0.09, 0.13, 3.2, 6));
-    const bulbGeo = resources.trackGeometry(new THREE.BoxGeometry(0.42, 0.24, 0.42));
+    const lightModel = createStreetlightModel();
+    const poleGeo = resources.trackGeometry(lightModel.pole);
+    const bulbGeo = resources.trackGeometry(lightModel.bulb);
 
     const poleMesh = new THREE.InstancedMesh(
       poleGeo,
@@ -197,16 +208,15 @@ export function createCityEnvironmentMeshes(
       materials.lampBulb,
       world.streetlights.length
     );
+    poleMesh.castShadow = true;
 
+    // rotationY orients +Z toward the road, so the lamp arm hangs over the street
     world.streetlights.forEach((light, i) => {
-      dummy.position.set(light.x, 1.8, light.z);
+      dummy.position.set(light.x, STREETLIGHT_BASE_Y, light.z);
       dummy.rotation.set(0, light.rotationY, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       poleMesh.setMatrixAt(i, dummy.matrix);
-
-      dummy.position.set(light.x, 3.48, light.z);
-      dummy.updateMatrix();
       bulbMesh.setMatrixAt(i, dummy.matrix);
     });
     poleMesh.instanceMatrix.needsUpdate = true;

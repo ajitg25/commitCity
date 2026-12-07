@@ -94,6 +94,8 @@ export class CameraManager {
     this.domElement.addEventListener("wheel", this.handleWheel, { passive: true });
     window.addEventListener("keydown", this.handleKeyDown);
     window.addEventListener("keyup", this.handleKeyUp);
+    window.addEventListener("blur", this.clearHeldKeys);
+    document.addEventListener("visibilitychange", this.clearHeldKeys);
   }
 
   private handleUserOrbitStart = (): void => {
@@ -144,11 +146,27 @@ export class CameraManager {
     ) {
       return;
     }
+    // Browser shortcuts (Cmd/Ctrl/Alt + key, e.g. Cmd + "-" to zoom the page) never
+    // deliver a matching keyup on macOS, which would leave the key "stuck" down and
+    // keep the camera drifting. Ignore them and drop anything already held.
+    if (event.metaKey || event.ctrlKey || event.altKey) {
+      this.keysPressed.clear();
+      return;
+    }
     this.keysPressed.add(event.key.toLowerCase());
   };
 
   private handleKeyUp = (event: KeyboardEvent): void => {
+    if (event.key === "Meta" || event.key === "Control" || event.key === "Alt") {
+      this.keysPressed.clear();
+      return;
+    }
     this.keysPressed.delete(event.key.toLowerCase());
+  };
+
+  /** Lose focus (tab switch, devtools, alt-tab) and keyup events never arrive. */
+  private clearHeldKeys = (): void => {
+    this.keysPressed.clear();
   };
 
   setTouchFlightInput(input: {
@@ -519,6 +537,8 @@ export class CameraManager {
     this.domElement.removeEventListener("wheel", this.handleWheel);
     window.removeEventListener("keydown", this.handleKeyDown);
     window.removeEventListener("keyup", this.handleKeyUp);
+    window.removeEventListener("blur", this.clearHeldKeys);
+    document.removeEventListener("visibilitychange", this.clearHeldKeys);
     this.controls.dispose();
   }
 }

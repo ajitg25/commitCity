@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { ResourceManager } from "@/game/core/ResourceManager";
+import { createCarModel } from "@/game/assets/trafficModels";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
 import type { CityMaterialSet } from "@/game/rendering/Materials";
 import type { CityWorldData } from "@/types/game";
@@ -12,6 +14,11 @@ interface VehicleAgent {
   direction: 1 | -1;
   color: string;
 }
+
+/** Model origin sits at wheel level; road surface is just below this. */
+const CAR_GROUND_Y = 0.08;
+const CAR_NOSE_Z = 1.2;
+const CAR_LAMP_HEIGHT = 0.4;
 
 const VEHICLE_COLORS = [
   "#f43f5e",
@@ -29,6 +36,7 @@ const VEHICLE_COLORS = [
 export class VehicleSystem {
   readonly group = new THREE.Group();
   readonly bodyMesh: THREE.InstancedMesh;
+  readonly detailsMesh: THREE.InstancedMesh;
   readonly headlightMesh: THREE.InstancedMesh;
   private agents: VehicleAgent[] = [];
   private halfWorld: number;
@@ -59,11 +67,29 @@ export class VehicleSystem {
       )
     );
 
-    const carGeo = resources.trackGeometry(new THREE.BoxGeometry(1.15, 0.72, 2.15));
-    const lightGeo = resources.trackGeometry(new THREE.BoxGeometry(0.9, 0.2, 0.14));
+    const model = createCarModel();
+    const carBodyGeo = resources.trackGeometry(model.body);
+    const carDetailsGeo = resources.trackGeometry(model.details);
 
-    this.bodyMesh = new THREE.InstancedMesh(carGeo, materials.vehicleBody, count);
+    // Two glowing lamps at the nose that brighten at night
+    const lampLeft = new THREE.BoxGeometry(0.24, 0.12, 0.06);
+    lampLeft.translate(-0.4, CAR_LAMP_HEIGHT, CAR_NOSE_Z);
+    const lampRight = new THREE.BoxGeometry(0.24, 0.12, 0.06);
+    lampRight.translate(0.4, CAR_LAMP_HEIGHT, CAR_NOSE_Z);
+    const lightGeo = resources.trackGeometry(
+      mergeGeometries([lampLeft, lampRight], false)
+    );
+    lampLeft.dispose();
+    lampRight.dispose();
+
+    this.bodyMesh = new THREE.InstancedMesh(carBodyGeo, materials.vehicleBody, count);
     this.bodyMesh.castShadow = true;
+    this.detailsMesh = new THREE.InstancedMesh(
+      carDetailsGeo,
+      materials.vehicleDetails,
+      count
+    );
+    this.detailsMesh.castShadow = true;
 
     this.headlightMesh = new THREE.InstancedMesh(
       lightGeo,
@@ -98,6 +124,7 @@ export class VehicleSystem {
     if (this.bodyMesh.instanceColor) this.bodyMesh.instanceColor.needsUpdate = true;
     this.update(0);
     this.group.add(this.bodyMesh);
+    this.group.add(this.detailsMesh);
     this.group.add(this.headlightMesh);
   }
 
@@ -121,26 +148,18 @@ export class VehicleSystem {
             : Math.PI;
 
       if (a.axis === "x") {
-        this.dummy.position.set(a.pos, 0.44, a.laneCoord);
-        this.dummy.rotation.set(0, rotY, 0);
-        this.dummy.updateMatrix();
-        this.bodyMesh.setMatrixAt(i, this.dummy.matrix);
-
-        this.dummy.position.set(a.pos + a.direction * 1.1, 0.36, a.laneCoord);
-        this.dummy.updateMatrix();
-        this.headlightMesh.setMatrixAt(i, this.dummy.matrix);
+        this.dummy.position.set(a.pos, CAR_GROUND_Y, a.laneCoord);
       } else {
-        this.dummy.position.set(a.laneCoord, 0.44, a.pos);
-        this.dummy.rotation.set(0, rotY, 0);
-        this.dummy.updateMatrix();
-        this.bodyMesh.setMatrixAt(i, this.dummy.matrix);
-
-        this.dummy.position.set(a.laneCoord, 0.36, a.pos + a.direction * 1.1);
-        this.dummy.updateMatrix();
-        this.headlightMesh.setMatrixAt(i, this.dummy.matrix);
+        this.dummy.position.set(a.laneCoord, CAR_GROUND_Y, a.pos);
       }
+      this.dummy.rotation.set(0, rotY, 0);
+      this.dummy.updateMatrix();
+      this.bodyMesh.setMatrixAt(i, this.dummy.matrix);
+      this.detailsMesh.setMatrixAt(i, this.dummy.matrix);
+      this.headlightMesh.setMatrixAt(i, this.dummy.matrix);
     }
     this.bodyMesh.instanceMatrix.needsUpdate = true;
+    this.detailsMesh.instanceMatrix.needsUpdate = true;
     this.headlightMesh.instanceMatrix.needsUpdate = true;
   }
 }

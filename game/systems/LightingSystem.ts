@@ -99,6 +99,10 @@ export class LightingSystem {
         0,
         0.9
       );
+      environment.cloudMaterial.emissiveIntensity = THREE.MathUtils.lerp(0.02, 0.3, dayFactor);
+      environment.cloudMaterial.color
+        .set("#ffffff")
+        .lerp(this.sunsetSun, sunsetBand * 0.45);
       environment.waterMaterial.color
         .copy(this.nightWater)
         .lerp(this.dayWater, dayFactor)

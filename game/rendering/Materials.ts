@@ -22,6 +22,9 @@ export interface CityMaterialSet {
   vehicleBody: THREE.MeshStandardMaterial;
   vehicleHeadlight: THREE.MeshStandardMaterial;
   pedestrianBody: THREE.MeshStandardMaterial;
+  vehicleDetails: THREE.MeshStandardMaterial;
+  fountainStone: THREE.MeshStandardMaterial;
+  fountainSpray: THREE.MeshStandardMaterial;
 }
 
 /**
@@ -129,6 +132,11 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
       color: "#f1f5f9",
       roughness: 0.68,
       metalness: 0.05,
+      // Pull paint toward the camera in depth so it never z-fights with the asphalt,
+      // even far away where depth precision is lowest
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
     })
   );
 
@@ -238,6 +246,7 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
   const treeFoliage = resources.trackMaterial(
     new THREE.MeshStandardMaterial({
       color: "#ffffff",
+      vertexColors: true,
       roughness: 0.8,
       metalness: 0.02,
       flatShading: true,
@@ -246,9 +255,10 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
 
   const poleMetal = resources.trackMaterial(
     new THREE.MeshStandardMaterial({
-      color: "#475569",
-      roughness: 0.48,
-      metalness: 0.68,
+      color: "#ffffff",
+      vertexColors: true,
+      roughness: 0.5,
+      metalness: 0.3,
     })
   );
 
@@ -281,8 +291,39 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
   const pedestrianBody = resources.trackMaterial(
     new THREE.MeshStandardMaterial({
       color: "#ffffff",
+      vertexColors: true,
       roughness: 0.68,
       metalness: 0.05,
+    })
+  );
+
+  const vehicleDetails = resources.trackMaterial(
+    new THREE.MeshStandardMaterial({
+      color: "#ffffff",
+      vertexColors: true,
+      roughness: 0.5,
+      metalness: 0.2,
+    })
+  );
+
+  const fountainStone = resources.trackMaterial(
+    new THREE.MeshStandardMaterial({
+      color: "#ffffff",
+      vertexColors: true,
+      roughness: 0.72,
+      metalness: 0.08,
+    })
+  );
+
+  const fountainSpray = resources.trackMaterial(
+    new THREE.MeshStandardMaterial({
+      color: "#e0f2fe",
+      roughness: 0.15,
+      metalness: 0.1,
+      emissive: new THREE.Color("#7dd3fc"),
+      emissiveIntensity: 0.35,
+      transparent: true,
+      opacity: 0.85,
     })
   );
 
@@ -307,5 +348,8 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
     vehicleBody,
     vehicleHeadlight,
     pedestrianBody,
+    vehicleDetails,
+    fountainStone,
+    fountainSpray,
   };
 }

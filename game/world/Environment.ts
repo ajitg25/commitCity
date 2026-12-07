@@ -1,16 +1,22 @@
 import * as THREE from "three";
+import { createCloudModel, type CloudVariant } from "@/game/assets/natureModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
 
 interface CloudData {
+  variant: CloudVariant;
+  /** Instance slot inside that variant's InstancedMesh. */
+  slot: number;
   x: number;
   y: number;
   z: number;
-  scaleX: number;
-  scaleY: number;
-  scaleZ: number;
+  scale: number;
+  /** Squash so clouds are not all the same proportions. */
+  stretchZ: number;
   speed: number;
 }
+
+const CLOUD_VARIANTS: CloudVariant[] = ["long", "tall", "wisp"];
 
 /**
  * Creates the atmospheric sky dome, night stars, surrounding ocean bay,
@@ -25,10 +31,12 @@ export class WorldEnvironment {
   readonly starMaterial: THREE.PointsMaterial;
   readonly waterMaterial: THREE.MeshStandardMaterial;
 
-  private cloudMesh: THREE.InstancedMesh;
+  /** Tinted by the lighting system so clouds warm up at sunset. */
+  readonly cloudMaterial: THREE.MeshStandardMaterial;
+  private cloudMeshes = new Map<CloudVariant, THREE.InstancedMesh>();
   private clouds: CloudData[] = [];
   private dummy = new THREE.Object3D();
-  private cloudWrapBound = 520;
+  private cloudWrapBound = 420;
 
   constructor(worldSize: number, citySeed: number, resources: ResourceManager) {
     this.group.name = "WorldEnvironment";
@@ -179,48 +187,66 @@ export class WorldEnvironment {
     if (hillMesh.instanceColor) hillMesh.instanceColor.needsUpdate = true;
     this.group.add(hillMesh);
 
-    // 6. Drifting Stylized Voxel Clouds
-    const cloudCount = 42;
-    const cloudGeo = resources.trackGeometry(new THREE.BoxGeometry(1, 1, 1));
-    const cloudMat = resources.trackMaterial(
+    // 6. Drifting low-poly clouds: puffy, opaque, flat-bottomed, three shapes
+    const cloudCount = 48;
+    this.cloudMaterial = resources.trackMaterial(
       new THREE.MeshStandardMaterial({
         color: "#ffffff",
-        roughness: 0.95,
+        vertexColors: true,
+        roughness: 1,
         metalness: 0,
-        transparent: true,
-        opacity: 0.88,
+        // Self-lit a little so clouds stay bright and soft instead of grey in shade
+        emissive: new THREE.Color("#ffffff"),
+        emissiveIntensity: 0.3,
       })
     );
-    this.cloudMesh = new THREE.InstancedMesh(cloudGeo, cloudMat, cloudCount);
 
+    // Spread clouds over the city and the bay; most of them end up in view
+    const cloudSpanZ = Math.max(worldSize * 0.95, 260);
+    const variantOf = (i: number): CloudVariant =>
+      i % 5 === 4 ? "wisp" : i % 2 === 0 ? "long" : "tall";
+    const perVariant: Record<CloudVariant, number> = { long: 0, tall: 0, wisp: 0 };
     for (let i = 0; i < cloudCount; i += 1) {
+      const variant = variantOf(i);
       this.clouds.push({
+        variant,
+        slot: perVariant[variant]++,
         x: rng.range(-this.cloudWrapBound, this.cloudWrapBound),
-        y: rng.range(92, 145),
-        z: rng.range(-this.cloudWrapBound, this.cloudWrapBound),
-        scaleX: rng.range(20, 48),
-        scaleY: rng.range(4, 9),
-        scaleZ: rng.range(14, 28),
+        // Below the default overview camera (y 92) so they are seen from above
+        y: rng.range(56, 82),
+        z: rng.range(-cloudSpanZ, cloudSpanZ),
+        scale: rng.range(0.65, 1.2),
+        stretchZ: rng.range(0.8, 1.3),
         speed: rng.range(2.2, 5.2),
       });
     }
+    for (const variant of CLOUD_VARIANTS) {
+      if (perVariant[variant] === 0) continue;
+      const mesh = new THREE.InstancedMesh(
+        resources.trackGeometry(createCloudModel(variant)),
+        this.cloudMaterial,
+        perVariant[variant]
+      );
+      this.cloudMeshes.set(variant, mesh);
+      this.group.add(mesh);
+    }
     this.update(0);
-    this.group.add(this.cloudMesh);
   }
 
   update(deltaSeconds: number): void {
-    for (let i = 0; i < this.clouds.length; i += 1) {
-      const c = this.clouds[i];
+    for (const c of this.clouds) {
       c.x += c.speed * deltaSeconds;
       if (c.x > this.cloudWrapBound) {
         c.x = -this.cloudWrapBound;
       }
       this.dummy.position.set(c.x, c.y, c.z);
       this.dummy.rotation.set(0, 0, 0);
-      this.dummy.scale.set(c.scaleX, c.scaleY, c.scaleZ);
+      this.dummy.scale.set(c.scale, c.scale, c.scale * c.stretchZ);
       this.dummy.updateMatrix();
-      this.cloudMesh.setMatrixAt(i, this.dummy.matrix);
+      this.cloudMeshes.get(c.variant)?.setMatrixAt(c.slot, this.dummy.matrix);
     }
-    this.cloudMesh.instanceMatrix.needsUpdate = true;
+    for (const mesh of this.cloudMeshes.values()) {
+      mesh.instanceMatrix.needsUpdate = true;
+    }
   }
 }
