@@ -86,7 +86,7 @@ export function generateTowers(assignments: PlotAssignment[]): TowerData[] {
       virtualHeight,
       sceneHeight,
       tier: tierInfo.tier,
-      tierName: tierInfo.name,
+      tierName: developer.publicCommits === 0 ? "Humble House" : tierInfo.name,
       appearanceSeed,
       worldX: plot.worldX,
       worldZ: plot.worldZ,
