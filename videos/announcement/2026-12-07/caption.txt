@@ -1,0 +1,10 @@
+👑 The crowning ceremony in Gitropolis
+
+shydev (@ayush-that) just took the #3 crown with 1,990 commits and a 56.6m tower, dethroning Saman Pandey.
+
+#2 is Mitchell Hashimoto. #1 is still Linus Torvalds at 3,752 commits.
+
+Think you can take the throne?
+gitropolis.space
+
+#GitHub #buildinpublic #opensource
