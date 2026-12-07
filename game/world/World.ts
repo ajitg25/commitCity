@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { GAME_CONFIG } from "@/config/game";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import { FounderBlimp } from "@/game/entities/FounderBlimp";
-import { SponsorHelicopter } from "@/game/entities/SponsorHelicopter";
 import { PedestrianSystem } from "@/game/entities/Pedestrian";
 import { VehicleSystem } from "@/game/entities/Vehicle";
 import { createCityEnvironmentMeshes } from "@/game/rendering/InstancedBuildings";
@@ -26,7 +25,6 @@ export class World {
   readonly vehicles: VehicleSystem;
   readonly pedestrians: PedestrianSystem;
   readonly founderBlimp: FounderBlimp;
-  readonly sponsorHelicopter: SponsorHelicopter;
 
   constructor(worldData: CityWorldData) {
     this.root.name = `CityWorld:${worldData.config.id}`;
@@ -81,9 +79,6 @@ export class World {
 
     this.founderBlimp = new FounderBlimp(worldData, this.resources);
     this.root.add(this.founderBlimp.group);
-
-    this.sponsorHelicopter = new SponsorHelicopter(worldData, this.resources);
-    this.root.add(this.sponsorHelicopter.group);
   }
 
   update(deltaSeconds: number, elapsedSeconds: number): void {
@@ -92,7 +87,6 @@ export class World {
     this.vehicles.update(deltaSeconds);
     this.pedestrians.update(deltaSeconds);
     this.founderBlimp.update(deltaSeconds, elapsedSeconds);
-    this.sponsorHelicopter.update(deltaSeconds, elapsedSeconds);
   }
 
   dispose(): void {
