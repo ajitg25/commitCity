@@ -1,0 +1,4 @@
+Special announcement from Gitropolis! The third crown has changed hands, twice.
+It began with Andrej Karpathy, holding number three. Then Gaurav climbed past him with eight hundred seventy one commits, and took the crown.
+But the crown didn't stay. Saman Pandey just landed a fifty three meter tower, with one thousand four hundred fifty five commits, and is the new number three! Congratulations, Saman!
+Number one is still Linus Torvalds, with three thousand seven hundred fifty two commits. Can you beat him? Find out at gitropolis dot space.

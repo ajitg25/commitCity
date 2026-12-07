@@ -1,0 +1,14 @@
+🚨 Special announcement from Gitropolis 🚨
+
+The #3 crown just changed hands. Twice.
+
+Andrej Karpathy held it.
+Then @itstheanurag took it with 871 commits.
+Then @SamanPandey_in landed a 53m tower with 1,455 commits and took it.
+
+#1 is still Linus Torvalds at 3,752 commits.
+
+Can you beat him? 👀
+Find your tower: gitropolis.space
+
+#GitHub #buildinpublic #opensource
