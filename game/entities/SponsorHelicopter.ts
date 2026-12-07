@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { SPONSOR } from "@/constants/sponsor";
+import { createHelicopterModel, HELICOPTER_ROTORS } from "@/game/assets/helicopterModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import { SeededRandom } from "@/game/core/SeededRandom";
 import { getTowerSummitPosition } from "@/game/rendering/CrownMarker";
@@ -22,8 +23,9 @@ const BANNER_WIDTH = 9;
 const BANNER_HEIGHT = 1.9;
 const BANNER_SEGMENTS = 28;
 /** Local x of the banner's leading edge (rope end) behind the helicopter. */
-const BANNER_START_X = -8.2;
-const TAIL_HOOK = new THREE.Vector3(-4.35, 0.05, 0);
+const BANNER_START_X = -8.5;
+const BANNER_CENTER_Y = -0.45;
+const TAIL_HOOK = new THREE.Vector3(-4.5, 0.5, 0);
 
 interface WavyBanner {
   mesh: THREE.Mesh;
@@ -159,78 +161,48 @@ export class SponsorHelicopter {
   }
 
   private buildModel(resources: ResourceManager): void {
-    const standard = (color: string, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
+    const parts = createHelicopterModel();
+    // Blender model faces +Z; this entity flies along +X
+    const shape = new THREE.Group();
+    shape.rotation.y = Math.PI / 2;
+    this.model.add(shape);
+
+    const paint = (opts: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
       resources.trackMaterial(
-        new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.4, ...opts })
+        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.35, ...opts })
       );
-    const hull = standard("#2563eb", { emissive: new THREE.Color("#1e3a8a"), emissiveIntensity: 0.35 });
-    const belly = standard("#e2e8f0");
-    const stripe = standard("#fbbf24", { emissive: new THREE.Color("#b45309"), emissiveIntensity: 0.5 });
-    const dark = standard("#1e293b", { roughness: 0.6 });
-    const glass = standard("#7dd3fc", {
-      emissive: new THREE.Color("#0ea5e9"),
-      emissiveIntensity: 0.45,
-      metalness: 0.9,
-      roughness: 0.1,
-      transparent: true,
-      opacity: 0.6,
-    });
-    const blade = standard("#0f172a", { roughness: 0.7 });
-
-    const add = (
-      geometry: THREE.BufferGeometry,
-      material: THREE.Material,
-      position: [number, number, number],
-      parent: THREE.Object3D = this.model
-    ) => {
-      const mesh = new THREE.Mesh(resources.trackGeometry(geometry), material);
-      mesh.position.set(...position);
-      parent.add(mesh);
-      return mesh;
-    };
-
-    // Invisible click target covering the aircraft and its banner, forgiving for a fingertip
-    this.hitArea = add(
-      new THREE.BoxGeometry(18, 5, 4),
-      resources.trackMaterial(new THREE.MeshBasicMaterial()),
-      [-5, -0.4, 0]
+    const body = paint();
+    const glass = resources.trackMaterial(
+      new THREE.MeshStandardMaterial({
+        color: "#7dd3fc",
+        emissive: new THREE.Color("#0ea5e9"),
+        emissiveIntensity: 0.4,
+        metalness: 0.9,
+        roughness: 0.08,
+        transparent: true,
+        opacity: 0.55,
+      })
     );
-    this.hitArea.visible = false;
+    const mesh = (name: keyof typeof parts, material: THREE.Material, parent: THREE.Object3D = shape) => {
+      const m = new THREE.Mesh(resources.trackGeometry(parts[name]), material);
+      parent.add(m);
+      return m;
+    };
+    mesh("fuselage", body);
+    mesh("glass", glass);
+    mesh("details", body);
+    mesh("hard", paint({ roughness: 0.55 }));
 
-    // Fuselage (nose points along +X) with white belly and amber waist stripe
-    add(new THREE.SphereGeometry(1, 24, 16), hull, [0, 0, 0]).scale.set(2.0, 1.0, 0.92);
-    add(new THREE.SphereGeometry(1, 24, 10, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.45), belly, [0, -0.02, 0]).scale.set(2.0, 1.0, 0.92);
-    const waist = add(new THREE.TorusGeometry(1, 0.045, 8, 36), stripe, [0.1, -0.12, 0]);
-    waist.rotation.x = Math.PI / 2;
-    waist.scale.set(1.9, 0.86, 1);
+    this.mainRotor.position.set(...HELICOPTER_ROTORS.main);
+    mesh("mainRotor", paint({ roughness: 0.6 }), this.mainRotor);
+    shape.add(this.mainRotor);
+    this.tailRotor.position.set(...HELICOPTER_ROTORS.tail);
+    mesh("tailRotor", paint({ roughness: 0.6 }), this.tailRotor);
+    shape.add(this.tailRotor);
 
-    // Cockpit canopy
-    add(new THREE.SphereGeometry(1, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), glass, [0.95, 0.12, 0]).scale.set(1.05, 0.85, 0.82);
-
-    // Tail boom, fin and stabiliser
-    const boom = add(new THREE.CylinderGeometry(0.1, 0.34, 3.2, 12), hull, [-2.8, 0.16, 0]);
-    boom.rotation.z = Math.PI / 2;
-    const fin = add(new THREE.BoxGeometry(0.85, 1.15, 0.09), hull, [-4.15, 0.62, 0]);
-    fin.rotation.z = -0.35;
-    add(new THREE.BoxGeometry(0.1, 0.14, 0.95), stripe, [-4.36, 1.1, 0]);
-    add(new THREE.BoxGeometry(0.7, 0.07, 1.3), hull, [-3.75, 0.2, 0]);
-
-    // Engine cowling, mast and main rotor
-    add(new THREE.BoxGeometry(1.5, 0.42, 0.85), dark, [-0.25, 0.92, 0]);
-    add(new THREE.CylinderGeometry(0.09, 0.12, 0.35, 10), dark, [-0.1, 1.28, 0]);
-    this.mainRotor.position.set(-0.1, 1.48, 0);
-    add(new THREE.CylinderGeometry(0.2, 0.2, 0.14, 12), dark, [0, 0, 0], this.mainRotor);
-    for (let i = 0; i < 4; i += 1) {
-      const arm = new THREE.Group();
-      arm.rotation.y = (i * Math.PI) / 2;
-      add(new THREE.BoxGeometry(2.85, 0.035, 0.24), blade, [1.5, 0, 0], arm);
-      add(new THREE.BoxGeometry(0.3, 0.04, 0.26), stripe, [2.85, 0, 0], arm);
-      this.mainRotor.add(arm);
-    }
-    this.model.add(this.mainRotor);
     // Faint disc sells the motion blur of a spinning rotor
-    const disc = add(
-      new THREE.CircleGeometry(3.15, 40),
+    const disc = new THREE.Mesh(
+      resources.trackGeometry(new THREE.CircleGeometry(3.15, 48)),
       resources.trackMaterial(
         new THREE.MeshBasicMaterial({
           color: "#bae6fd",
@@ -239,39 +211,35 @@ export class SponsorHelicopter {
           side: THREE.DoubleSide,
           depthWrite: false,
         })
-      ),
-      [-0.1, 1.5, 0]
+      )
     );
+    disc.position.set(...HELICOPTER_ROTORS.main);
+    disc.position.y += 0.02;
     disc.rotation.x = -Math.PI / 2;
+    shape.add(disc);
 
-    // Tail rotor
-    this.tailRotor.position.set(-4.3, 0.75, 0.14);
-    add(new THREE.BoxGeometry(0.07, 0.95, 0.04), blade, [0, 0, 0], this.tailRotor);
-    add(new THREE.BoxGeometry(0.07, 0.04, 0.95), blade, [0, 0, 0], this.tailRotor);
-    this.model.add(this.tailRotor);
+    // Invisible click target covering the aircraft and its banner, forgiving for a fingertip
+    this.hitArea = new THREE.Mesh(
+      resources.trackGeometry(new THREE.BoxGeometry(18, 5, 4)),
+      resources.trackMaterial(new THREE.MeshBasicMaterial())
+    );
+    this.hitArea.position.set(-5, -0.4, 0);
+    this.hitArea.visible = false;
+    this.model.add(this.hitArea);
 
-    // Landing skids with struts
-    for (const z of [-0.72, 0.72]) {
-      const skid = add(new THREE.CylinderGeometry(0.06, 0.06, 3.1, 8), dark, [0.1, -1.18, z]);
-      skid.rotation.z = Math.PI / 2;
-      for (const x of [-0.55, 0.75]) {
-        const strut = add(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 6), dark, [x, -0.95, z * 0.82]);
-        strut.rotation.x = z > 0 ? -0.3 : 0.3;
-      }
-    }
-
-    // Navigation lights: red port, green starboard, white strobe on the fin
-    const lamp = (color: string, pos: [number, number, number], radius = 0.09) => {
-      const mesh = add(
-        new THREE.SphereGeometry(radius, 8, 8),
-        resources.trackMaterial(new THREE.MeshBasicMaterial({ color, toneMapped: false })),
-        pos
+    // Navigation lights: red port, green starboard, white strobe on the fin, amber belly beacon
+    const lamp = (color: string, pos: [number, number, number], radius = 0.08) => {
+      const m = new THREE.Mesh(
+        resources.trackGeometry(new THREE.SphereGeometry(radius, 8, 8)),
+        resources.trackMaterial(new THREE.MeshBasicMaterial({ color, toneMapped: false }))
       );
-      return mesh;
+      m.position.set(...pos);
+      this.model.add(m);
+      return m;
     };
-    lamp("#f87171", [0.2, -0.05, -0.88]);
-    lamp("#4ade80", [0.2, -0.05, 0.88]);
-    this.strobes.push(lamp("#ffffff", [-4.4, 1.22, 0], 0.11), lamp("#fbbf24", [0.4, -0.98, 0], 0.12));
+    lamp("#f87171", [0.35, 0.12, -0.96]);
+    lamp("#4ade80", [0.35, 0.12, 0.96]);
+    this.strobes.push(lamp("#ffffff", [-4.55, 1.45, 0], 0.1), lamp("#fbbf24", [0.4, -0.72, 0], 0.11));
 
     this.buildBanner(resources);
   }
@@ -324,7 +292,7 @@ export class SponsorHelicopter {
       if (side === -1) geometry.rotateY(Math.PI);
       const mesh = new THREE.Mesh(geometry, material);
       mesh.frustumCulled = false;
-      mesh.position.set(centerX - TAIL_HOOK.x, -0.95 - TAIL_HOOK.y, 0);
+      mesh.position.set(centerX - TAIL_HOOK.x, BANNER_CENTER_Y - TAIL_HOOK.y, 0);
       this.bannerRig.add(mesh);
       const pos = geometry.getAttribute("position");
       const baseX = new Float32Array(pos.count);
@@ -338,8 +306,8 @@ export class SponsorHelicopter {
 
     // Tow rope: hook to the top and bottom of the banner's leading edge
     const leadX = BANNER_START_X - TAIL_HOOK.x;
-    const top = -0.95 - TAIL_HOOK.y + BANNER_HEIGHT / 2;
-    const bottom = -0.95 - TAIL_HOOK.y - BANNER_HEIGHT / 2;
+    const top = BANNER_CENTER_Y - TAIL_HOOK.y + BANNER_HEIGHT / 2;
+    const bottom = BANNER_CENTER_Y - TAIL_HOOK.y - BANNER_HEIGHT / 2;
     const ropeGeo = resources.trackGeometry(new THREE.BufferGeometry());
     ropeGeo.setAttribute(
       "position",
@@ -384,7 +352,7 @@ export class SponsorHelicopter {
     this.model.rotation.set(this.roll, heading, -0.1 + Math.sin(elapsedSeconds * 0.8) * 0.015);
 
     this.mainRotor.rotation.y += deltaSeconds * 26;
-    this.tailRotor.rotation.z += deltaSeconds * 34;
+    this.tailRotor.rotation.x += deltaSeconds * 34;
 
     const blink = Math.sin(elapsedSeconds * 6) > 0.6;
     this.strobes.forEach((s, i) => {
