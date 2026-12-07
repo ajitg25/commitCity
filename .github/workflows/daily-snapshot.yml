@@ -25,6 +25,13 @@ jobs:
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
         run: node scripts/daily-snapshot.mjs
 
+      - name: Screenshot the city
+        continue-on-error: true # a failed screenshot must not block the JSON snapshot
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node scripts/city-screenshot.mjs
+
       - name: Open PR
         env:
           GH_TOKEN: ${{ github.token }}
