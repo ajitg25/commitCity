@@ -1,14 +1,9 @@
 "use client";
 
-import emailjs from "@emailjs/browser";
 import { useRef, useState } from "react";
 import { Loader2, Send } from "lucide-react";
 
 type Status = "idle" | "sending" | "success" | "error";
-
-const SERVICE_ID = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-const TEMPLATE_ID = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
 const fieldClass =
   "w-full rounded-xl border border-slate-400/20 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400/40";
@@ -21,28 +16,15 @@ export function ContactForm() {
     e.preventDefault();
     if (status === "sending" || !formRef.current) return;
     const form = formRef.current;
-    // Honeypot: bots fill the hidden field, humans never see it.
-    if ((form.elements.namedItem("website") as HTMLInputElement | null)?.value) return;
-    if (!SERVICE_ID || !TEMPLATE_ID || !PUBLIC_KEY) {
-      setStatus("error");
-      return;
-    }
     setStatus("sending");
     try {
-      const data = new FormData(form);
-      const email = String(data.get("email") ?? "");
-      await emailjs.send(
-        SERVICE_ID,
-        TEMPLATE_ID,
-        {
-          title: `Gitropolis · ${email}`,
-          name: data.get("name"),
-          email,
-          message: data.get("message"),
-          time: new Date().toLocaleString(),
-        },
-        PUBLIC_KEY
-      );
+      const data = Object.fromEntries(new FormData(form));
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error(String(res.status));
       form.reset();
       setStatus("success");
     } catch {
