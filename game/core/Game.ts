@@ -144,6 +144,7 @@ export class Game {
     this.sceneManager.scene.add(nextWorld.root);
     this.interactionSystem.setTowerRenderer(nextWorld.towerRenderer);
     this.interactionSystem.setFounderBlimp(nextWorld.founderBlimp);
+    this.interactionSystem.setSponsorHelicopter(nextWorld.sponsorHelicopter);
     this.cameraManager.setWorldSize(worldData.worldSize);
     this.cameraManager.configureTourFromWorld(worldData.worldSize, worldData.towers);
     this.cameraManager.resetOverview();
