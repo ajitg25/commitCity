@@ -43,6 +43,7 @@ export class CameraManager {
   private lastPointerY = 0;
 
   // Scenic autopilot tour state
+  private towers: TowerData[] = [];
   private tourCurve: THREE.CatmullRomCurve3 | null = null;
   private tourProgress = 0;
   private tourLookAhead = new THREE.Vector3();
@@ -233,6 +234,7 @@ export class CameraManager {
   }
 
   configureTourFromWorld(worldSize: number, towers: TowerData[]): void {
+    this.towers = towers;
     const r = worldSize * 0.36;
     const topTowers = [...towers]
       .sort((a, b) => b.virtualHeight - a.virtualHeight)
@@ -287,10 +289,30 @@ export class CameraManager {
     const endTarget = new THREE.Vector3(tower.worldX, focusY, tower.worldZ);
     const offset = GAME_CONFIG.camera.focusOffset;
     const distanceScale = (1 + tower.sceneHeight * 0.016) * (isFounder ? 1.35 : 1);
+    // Approach from the side of the tower nearest the current camera, so the view is never
+    // from the far side. Falls back to the default direction when the camera is almost
+    // directly above the tower.
+    const horizontalDistance = Math.hypot(offset.x, offset.z) * distanceScale;
+    const cameraY = focusY + offset.y * 0.78 * distanceScale;
+    const towardCamera = new THREE.Vector2(
+      this.camera.position.x - tower.worldX,
+      this.camera.position.z - tower.worldZ
+    );
+    if (towardCamera.lengthSq() < 4) {
+      towardCamera.set(offset.x, offset.z);
+    }
+    towardCamera.normalize();
+    const approach = this.pickClearApproach(
+      tower,
+      towardCamera,
+      horizontalDistance,
+      cameraY,
+      focusY
+    );
     const endPos = new THREE.Vector3(
-      tower.worldX + offset.x * distanceScale,
-      focusY + offset.y * 0.78 * distanceScale,
-      tower.worldZ + offset.z * distanceScale
+      tower.worldX + approach.x * horizontalDistance,
+      cameraY,
+      tower.worldZ + approach.y * horizontalDistance
     );
 
     const travelDist = this.camera.position.distanceTo(endPos);
@@ -298,6 +320,67 @@ export class CameraManager {
     const duration = THREE.MathUtils.clamp(0.65 + travelDist * 0.003, 0.75, 1.25);
 
     this.startTransition(endPos, endTarget, duration, arcLift);
+  }
+
+  /**
+   * Starts from the side nearest the camera and swings up to ~90 degrees either way to the
+   * first angle whose line of sight to the tower is not blocked by a taller neighbour.
+   */
+  private pickClearApproach(
+    tower: TowerData,
+    nearest: THREE.Vector2,
+    distance: number,
+    cameraY: number,
+    targetY: number
+  ): THREE.Vector2 {
+    const blockers = this.towers.filter(
+      (other) =>
+        other.id !== tower.id &&
+        Math.hypot(other.worldX - tower.worldX, other.worldZ - tower.worldZ) < distance + 12
+    );
+    const blockedCount = (dir: THREE.Vector2): number => {
+      const px = tower.worldX + dir.x * distance;
+      const pz = tower.worldZ + dir.y * distance;
+      const dx = tower.worldX - px;
+      const dz = tower.worldZ - pz;
+      const lenSq = dx * dx + dz * dz;
+      let count = 0;
+      for (const other of blockers) {
+        const t = THREE.MathUtils.clamp(
+          ((other.worldX - px) * dx + (other.worldZ - pz) * dz) / lenSq,
+          0,
+          1
+        );
+        if (t > 0.96) continue;
+        const cx = px + dx * t;
+        const cz = pz + dz * t;
+        // A neighbour beside the centre line still hides part of a wide target
+        const reach =
+          Math.max(other.width, other.depth) * 0.5 +
+          Math.max(tower.width, tower.depth) * 0.4 +
+          0.8;
+        if (Math.hypot(other.worldX - cx, other.worldZ - cz) > reach) continue;
+        const rayY = cameraY + (targetY - cameraY) * t;
+        if (other.sceneHeight + 0.34 > rayY) count += 1;
+      }
+      return count;
+    };
+
+    let best = nearest;
+    let bestBlocked = blockedCount(nearest);
+    if (bestBlocked === 0) return nearest;
+    for (const delta of [0.5, 1.0, 1.55]) {
+      for (const sign of [1, -1]) {
+        const dir = nearest.clone().rotateAround(new THREE.Vector2(0, 0), sign * delta);
+        const blocked = blockedCount(dir);
+        if (blocked < bestBlocked) {
+          best = dir;
+          bestBlocked = blocked;
+          if (blocked === 0) return dir;
+        }
+      }
+    }
+    return best;
   }
 
   focusOnDistrict(centerX: number, centerZ: number): void {

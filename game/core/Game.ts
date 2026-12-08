@@ -10,6 +10,7 @@ import type {
   CameraMode,
   CameraTelemetry,
   CityWorldData,
+  HoveredPerkInfo,
   HoveredTowerInfo,
   TimeOfDayMode,
 } from "@/types/game";
@@ -17,6 +18,7 @@ import type {
 export interface GameCallbacks {
   onTowerSelect?: (tower: TowerData | null) => void;
   onTowerHover?: (info: HoveredTowerInfo | null) => void;
+  onPerkHover?: (info: HoveredPerkInfo | null) => void;
   onTimeOfDayChange?: (timeOfDay: number) => void;
   onCameraModeChange?: (mode: CameraMode) => void;
   onTelemetry?: (telemetry: CameraTelemetry) => void;
@@ -80,6 +82,7 @@ export class Game {
       this.cameraManager.camera,
       {
         onTowerHover: (info) => this.callbacks.onTowerHover?.(info),
+        onPerkHover: (info) => this.callbacks.onPerkHover?.(info),
         onTowerSelect: (tower) => {
           if (tower) {
             this.cameraManager.focusOnTower(tower);

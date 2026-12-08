@@ -6,11 +6,12 @@ import type { SponsorHelicopter } from "@/game/entities/SponsorHelicopter";
 import { trackFounderProfileClick, trackSponsorClick } from "@/lib/analytics/events";
 import type { TowerRenderer } from "@/game/rendering/TowerRenderer";
 import type { TowerData } from "@/types/developer";
-import type { HoveredTowerInfo } from "@/types/game";
+import type { HoveredPerkInfo, HoveredTowerInfo } from "@/types/game";
 
 export interface InteractionCallbacks {
   onTowerHover: (info: HoveredTowerInfo | null) => void;
   onTowerSelect: (tower: TowerData | null) => void;
+  onPerkHover?: (info: HoveredPerkInfo | null) => void;
 }
 
 /**
@@ -32,6 +33,9 @@ export class InteractionSystem {
   private lastHoveredId: string | null = null;
   private lastHoverEmitX = -999;
   private lastHoverEmitY = -999;
+  private lastPerk: "founder" | null = null;
+  private lastPerkX = -999;
+  private lastPerkY = -999;
 
   constructor(
     domElement: HTMLElement,
@@ -123,8 +127,9 @@ export class InteractionSystem {
     const { screenX, screenY } = picked;
     const tower = overBlimp ? null : picked.tower;
     this.domElement.style.cursor = overBlimp || tower ? "pointer" : "grab";
-    this.domElement.title =
-      perk === "founder" ? "@unfiltered_ajit on X" : perk === "sponsor" ? `Sponsored by ${SPONSOR.name}` : "";
+    this.domElement.title = perk === "sponsor" ? `Sponsored by ${SPONSOR.name}` : "";
+
+    this.emitPerkHover(perk === "founder" ? "founder" : null, event.clientX, event.clientY);
 
     const nextId = tower?.id ?? null;
     const idChanged = nextId !== this.lastHoveredId;
@@ -145,6 +150,30 @@ export class InteractionSystem {
       this.callbacks.onTowerHover({ tower, screenX, screenY });
     }
   };
+
+  private emitPerkHover(perk: "founder" | null, clientX: number, clientY: number): void {
+    if (!this.callbacks.onPerkHover) return;
+    const rect = this.domElement.getBoundingClientRect();
+    const screenX = clientX - rect.left;
+    const screenY = clientY - rect.top;
+    const moved = Math.hypot(screenX - this.lastPerkX, screenY - this.lastPerkY) > 4;
+    if (perk === this.lastPerk && (perk === null || !moved)) return;
+    this.lastPerk = perk;
+    this.lastPerkX = screenX;
+    this.lastPerkY = screenY;
+    if (perk === "founder") {
+      this.callbacks.onPerkHover({
+        title: "@ajitg25",
+        badge: "Builder",
+        subtitle: "Founder of Gitropolis",
+        hint: "Click to open on X ↗",
+        screenX,
+        screenY,
+      });
+    } else {
+      this.callbacks.onPerkHover(null);
+    }
+  }
 
   private handlePointerDown = (event: PointerEvent): void => {
     this.downX = event.clientX;
@@ -179,6 +208,10 @@ export class InteractionSystem {
   };
 
   private handlePointerLeave = (): void => {
+    if (this.lastPerk !== null) {
+      this.lastPerk = null;
+      this.callbacks.onPerkHover?.(null);
+    }
     if (this.towerRenderer && this.lastHoveredId !== null) {
       this.towerRenderer.setHoveredTower(null);
       this.lastHoveredId = null;

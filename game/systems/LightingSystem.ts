@@ -126,6 +126,8 @@ export class LightingSystem {
     materials.fillerFacade.emissiveIntensity = THREE.MathUtils.lerp(0.08, 0.9, nightFactor);
     materials.lampBulb.emissiveIntensity = THREE.MathUtils.lerp(0.2, 2.5, nightFactor);
     materials.towerAccent.emissiveIntensity = THREE.MathUtils.lerp(0.5, 1.6, nightFactor);
+    materials.towerDetailAccent.emissiveIntensity = THREE.MathUtils.lerp(0.25, 1.1, nightFactor);
+    materials.towerDetailGlow.color.setScalar(THREE.MathUtils.lerp(0.7, 1.5, nightFactor));
     materials.vehicleHeadlight.emissiveIntensity = THREE.MathUtils.lerp(0.4, 2.4, nightFactor);
   }
 }

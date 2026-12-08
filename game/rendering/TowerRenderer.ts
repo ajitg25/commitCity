@@ -1,4 +1,11 @@
 import * as THREE from "three";
+import { createHutModel, HUT_MODEL_HEIGHT, HUT_PLOT_RATIO } from "@/game/assets/hutModels";
+import {
+  createTowerModel,
+  CROWN_HEIGHT,
+  ENTRANCE_HEIGHT,
+  type TowerModelName,
+} from "@/game/assets/towerModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import type { TowerData } from "@/types/developer";
 import {
@@ -8,11 +15,46 @@ import {
 } from "./CrownMarker";
 import type { CityMaterialSet } from "./Materials";
 
-interface SpireEntry {
-  towerIndex: number;
-  spireHeight: number;
-  offsetX: number;
-  offsetZ: number;
+const BASE_Y = 0.34;
+
+/** Sideways shift of the upper block and crown for the two offset style variants. */
+function shaftOffset(tower: TowerData): { offsetX: number; offsetZ: number } {
+  const offsetX = tower.styleVariant === 1 ? 0.35 : tower.styleVariant === 2 ? -0.35 : 0;
+  return { offsetX, offsetZ: -offsetX * 0.6 };
+}
+
+/** Developers with no public commits yet get a small plain house instead of a building. */
+export function isHutTower(tower: TowerData): boolean {
+  return tower.developer.publicCommits === 0;
+}
+
+function hutScale(tower: TowerData): number {
+  return Math.min(tower.width, tower.depth) * HUT_PLOT_RATIO;
+}
+
+/** Rendered height of a tower, used for hover/selection outlines. */
+function visualHeight(tower: TowerData): number {
+  return isHutTower(tower) ? HUT_MODEL_HEIGHT * hutScale(tower) : tower.sceneHeight;
+}
+
+function crownModel(tower: TowerData): "crownLow" | "crownMid" | "crownHigh" {
+  return tower.tier >= 4 ? "crownHigh" : tower.tier === 3 ? "crownMid" : "crownLow";
+}
+
+function spireModel(tower: TowerData): "spire3" | "spire4" | "spire5" | null {
+  return tower.tier === 5 ? "spire5" : tower.tier === 4 ? "spire4" : tower.tier === 3 ? "spire3" : null;
+}
+
+function crownHeight(tower: TowerData): number {
+  return CROWN_HEIGHT[crownModel(tower)];
+}
+
+/** One Blender-authored part placed on a subset of towers (body + tinted accent + glow). */
+interface DetailLayer {
+  model: TowerModelName;
+  towerIndices: number[];
+  meshes: THREE.InstancedMesh[];
+  place: (tower: TowerData, growth: number, dummy: THREE.Object3D) => void;
 }
 
 /**
@@ -20,6 +62,8 @@ interface SpireEntry {
  * Splits towers by architectural silhouette:
  * - Tiers 1-2: Boxy lofts & studios with stepped roofs / terraces
  * - Tiers 3-5: Tapered / chamfered octagonal glass towers, glowing sky-deck halos, and spires
+ * Blender-authored details (rooftops, spires, lobby entrances, facade fins) are layered on top
+ * of the procedural shaft; see `game/assets/towerModels.ts`.
  * Every instance maps back to its exact `TowerData` for zero-lag raycasting.
  */
 export class TowerRenderer {
@@ -30,14 +74,15 @@ export class TowerRenderer {
   private boxBodyMesh: THREE.InstancedMesh | null = null;
   private octBodyMesh: THREE.InstancedMesh | null = null;
   private upperMesh!: THREE.InstancedMesh;
-  private crownMesh!: THREE.InstancedMesh;
   private haloMesh: THREE.InstancedMesh | null = null;
-  private spireMesh: THREE.InstancedMesh | null = null;
+  private detailLayers: DetailLayer[] = [];
+  private hutMesh: THREE.InstancedMesh | null = null;
+  private hutGlowMesh: THREE.InstancedMesh | null = null;
+  private hutIndices: number[] = [];
 
   private boxIndices: number[] = [];
   private octIndices: number[] = [];
   private haloIndices: number[] = [];
-  private spireEntries: SpireEntry[] = [];
   private topTenMarkers: TopTenMarkerEntry[] = [];
 
   private pickableMeshes: THREE.Object3D[] = [];
@@ -118,25 +163,24 @@ export class TowerRenderer {
     const haloGeo = resources.trackGeometry(
       new THREE.CylinderGeometry(0.68, 0.68, 0.48, 8)
     );
-    const spireGeo = resources.trackGeometry(
-      new THREE.CylinderGeometry(0.08, 0.28, 1, 6)
-    );
 
     this.podiumMesh = new THREE.InstancedMesh(unitBox, materials.towerPodium, count);
     this.upperMesh = new THREE.InstancedMesh(unitBox, materials.towerFacade, count);
-    this.crownMesh = new THREE.InstancedMesh(unitBox, materials.towerCrown, count);
 
     this.podiumMesh.userData.resolveIndex = (id: number) => id;
     this.upperMesh.userData.resolveIndex = (id: number) => id;
-    this.crownMesh.userData.resolveIndex = (id: number) => id;
 
     const color = new THREE.Color();
     const boxIds: number[] = [];
     const octIds: number[] = [];
     const haloIds: number[] = [];
-    const spires: SpireEntry[] = [];
 
+    const hutIds: number[] = [];
     this.towers.forEach((tower, i) => {
+      if (isHutTower(tower)) {
+        hutIds.push(i);
+        return;
+      }
       // Tiers 3-5 with styleVariant != 0 use sleek chamfered octagonal glass bodies
       const useOctagonal = tower.tier >= 3 && tower.styleVariant !== 0;
       if (useOctagonal) {
@@ -149,41 +193,54 @@ export class TowerRenderer {
         haloIds.push(i);
       }
 
-      if (tower.tier >= 3) {
-        const spireH = tower.tier === 5 ? 7.8 : tower.tier === 4 ? 5.2 : 2.8;
-        const offsetX = tower.styleVariant === 1 ? 0.35 : tower.styleVariant === 2 ? -0.35 : 0;
-        const offsetZ = -offsetX * 0.6;
-        spires.push({
-          towerIndex: i,
-          spireHeight: spireH,
-          offsetX,
-          offsetZ,
-        });
-      }
-
       color.set(tower.secondaryColor);
       this.podiumMesh.setColorAt(i, color);
 
       color.set(tower.primaryColor).lerp(new THREE.Color("#f8fafc"), 0.14);
       this.upperMesh.setColorAt(i, color);
 
-      color.set(tower.accentColor);
-      this.crownMesh.setColorAt(i, color);
     });
 
+    this.hutIndices = hutIds;
     this.boxIndices = boxIds;
     this.octIndices = octIds;
     this.haloIndices = haloIds;
-    this.spireEntries = spires;
 
-    for (const mesh of [this.podiumMesh, this.upperMesh, this.crownMesh]) {
+    for (const mesh of [this.podiumMesh, this.upperMesh]) {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       this.group.add(mesh);
     }
 
-    this.pickableMeshes = [this.podiumMesh, this.upperMesh, this.crownMesh];
+    this.pickableMeshes = [this.podiumMesh, this.upperMesh];
+
+    if (hutIds.length > 0) {
+      const hutModel = createHutModel();
+      resources.trackGeometry(hutModel.hut);
+      resources.trackGeometry(hutModel.glow);
+      this.hutMesh = new THREE.InstancedMesh(
+        hutModel.hut,
+        resources.trackMaterial(
+          new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 })
+        ),
+        hutIds.length
+      );
+      this.hutMesh.castShadow = true;
+      this.hutMesh.receiveShadow = true;
+      this.hutMesh.userData.resolveIndex = (id: number) => this.hutIndices[id];
+      this.group.add(this.hutMesh);
+      this.pickableMeshes.push(this.hutMesh);
+
+      // Windows, lantern and campfire stay bright so the hut looks lived-in at night
+      this.hutGlowMesh = new THREE.InstancedMesh(
+        hutModel.glow,
+        resources.trackMaterial(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })),
+        hutIds.length
+      );
+      this.hutGlowMesh.userData.resolveIndex = (id: number) => this.hutIndices[id];
+      this.group.add(this.hutGlowMesh);
+    }
 
     if (boxIds.length > 0) {
       this.boxBodyMesh = new THREE.InstancedMesh(
@@ -241,38 +298,150 @@ export class TowerRenderer {
       this.group.add(this.haloMesh);
     }
 
-    if (spires.length > 0) {
-      this.spireMesh = new THREE.InstancedMesh(
-        spireGeo,
-        materials.towerAccent,
-        spires.length
+    this.buildDetailLayers(materials, resources, boxIds);
+  }
+
+  /** Adds the Blender-authored parts (crowns, spires, entrances, fins) to the instanced scene. */
+  private buildDetailLayers(
+    materials: CityMaterialSet,
+    resources: ResourceManager,
+    boxIds: number[]
+  ): void {
+    const solid = this.towers
+      .map((tower, i) => ({ tower, i }))
+      .filter(({ tower }) => !isHutTower(tower));
+    const color = new THREE.Color();
+
+    const addLayer = (
+      model: TowerModelName,
+      indices: number[],
+      place: DetailLayer["place"]
+    ) => {
+      if (indices.length === 0) return;
+      const geometry = createTowerModel(model);
+      const meshes: THREE.InstancedMesh[] = [];
+      const make = (
+        geo: THREE.BufferGeometry | null,
+        material: THREE.Material,
+        tinted: boolean,
+        pickable: boolean,
+        castShadow: boolean
+      ) => {
+        if (!geo) return;
+        resources.trackGeometry(geo);
+        const mesh = new THREE.InstancedMesh(geo, material, indices.length);
+        mesh.castShadow = castShadow;
+        mesh.receiveShadow = castShadow;
+        if (tinted) {
+          indices.forEach((towerIdx, localIdx) => {
+            color.set(this.towers[towerIdx].accentColor);
+            mesh.setColorAt(localIdx, color);
+          });
+          if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+        }
+        if (pickable) {
+          mesh.userData.resolveIndex = (id: number) => indices[id];
+          this.pickableMeshes.push(mesh);
+        }
+        this.group.add(mesh);
+        meshes.push(mesh);
+      };
+      make(geometry.body, materials.towerDetail, false, true, true);
+      make(geometry.accent, materials.towerDetailAccent, true, true, true);
+      make(geometry.glow, materials.towerDetailGlow, false, false, false);
+      this.detailLayers.push({ model, towerIndices: indices, meshes, place });
+    };
+
+    const byCrown = (name: ReturnType<typeof crownModel>) =>
+      solid.filter(({ tower }) => crownModel(tower) === name).map(({ i }) => i);
+    const bySpire = (name: ReturnType<typeof spireModel>) =>
+      solid.filter(({ tower }) => spireModel(tower) === name).map(({ i }) => i);
+
+    const placeCrown: DetailLayer["place"] = (tower, growth, dummy) => {
+      const { h } = this.towerSlices(tower, growth);
+      const { offsetX, offsetZ } = shaftOffset(tower);
+      const setback = tower.tier >= 4 ? 0.62 : tower.tier >= 2 ? 0.72 : 0.8;
+      dummy.position.set(tower.worldX + offsetX, BASE_Y + h, tower.worldZ + offsetZ);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(tower.width * setback * 0.82, 1, tower.depth * setback * 0.82);
+    };
+    addLayer("crownLow", byCrown("crownLow"), placeCrown);
+    addLayer("crownMid", byCrown("crownMid"), placeCrown);
+    addLayer("crownHigh", byCrown("crownHigh"), placeCrown);
+
+    const placeSpire: DetailLayer["place"] = (tower, growth, dummy) => {
+      const { h } = this.towerSlices(tower, growth);
+      const { offsetX, offsetZ } = shaftOffset(tower);
+      dummy.position.set(
+        tower.worldX + offsetX,
+        BASE_Y + h + crownHeight(tower),
+        tower.worldZ + offsetZ
       );
-      this.spireMesh.castShadow = true;
-      spires.forEach((entry, sIdx) => {
-        color.set(this.towers[entry.towerIndex].accentColor);
-        this.spireMesh!.setColorAt(sIdx, color);
-      });
-      if (this.spireMesh.instanceColor) {
-        this.spireMesh.instanceColor.needsUpdate = true;
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, Math.max(growth, 0.02), 1);
+    };
+    addLayer("spire3", bySpire("spire3"), placeSpire);
+    addLayer("spire4", bySpire("spire4"), placeSpire);
+    addLayer("spire5", bySpire("spire5"), placeSpire);
+
+    // Lobby entrance on one podium face, picked from the tower's seed like the hut door
+    addLayer(
+      "entrance",
+      solid.map(({ i }) => i),
+      (tower, growth, dummy) => {
+        const { podiumH } = this.towerSlices(tower, growth);
+        const quarter = tower.appearanceSeed % 4;
+        const rotation = quarter * (Math.PI / 2);
+        const reach = (quarter % 2 === 0 ? tower.depth : tower.width) * 0.525;
+        const scale = Math.max(
+          0.5,
+          Math.min(Math.min(tower.width, tower.depth) * 0.45, podiumH / ENTRANCE_HEIGHT)
+        );
+        dummy.position.set(
+          tower.worldX + Math.sin(rotation) * reach,
+          BASE_Y,
+          tower.worldZ + Math.cos(rotation) * reach
+        );
+        dummy.rotation.set(0, rotation, 0);
+        dummy.scale.set(scale, scale, scale);
       }
-      this.group.add(this.spireMesh);
-    }
+    );
+
+    // Vertical fins and corner piers on the box-shaped shafts
+    addLayer("fins", boxIds, (tower, growth, dummy) => {
+      const { podiumH, bodyH } = this.towerSlices(tower, growth);
+      dummy.position.set(tower.worldX, BASE_Y + podiumH, tower.worldZ);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(tower.width * 0.9, bodyH, tower.depth * 0.9);
+    });
+  }
+
+  /** Vertical split of a tower into podium, shaft and upper block at the given growth. */
+  private towerSlices(tower: TowerData, growth: number) {
+    const h = Math.max(2.2, tower.sceneHeight * growth);
+    const podiumH = Math.min(3.4, Math.max(0.65, h * 0.13));
+    const bodyRatio = tower.tier === 1 ? 0.72 : tower.tier === 2 ? 0.56 : 0.56;
+    const bodyH = Math.max(0.9, (h - podiumH) * bodyRatio);
+    const upperH = Math.max(0.55, h - podiumH - bodyH);
+    return { h, podiumH, bodyH, upperH };
   }
 
   private applyInstanceTransforms(growth: number): void {
-    const baseY = 0.34;
+    const baseY = BASE_Y;
     const dummy = this.dummy;
-
-    const getBodyAndUpper = (tower: TowerData) => {
-      const h = Math.max(2.2, tower.sceneHeight * growth);
-      const podiumH = Math.min(3.4, Math.max(0.65, h * 0.13));
-      const bodyRatio = tower.tier === 1 ? 0.72 : tower.tier === 2 ? 0.56 : 0.56;
-      const bodyH = Math.max(0.9, (h - podiumH) * bodyRatio);
-      const upperH = Math.max(0.55, h - podiumH - bodyH);
-      return { h, podiumH, bodyH, upperH };
-    };
+    const getBodyAndUpper = (tower: TowerData) => this.towerSlices(tower, growth);
 
     this.towers.forEach((tower, i) => {
+      if (isHutTower(tower)) {
+        // Hidden building pieces: zero scale keeps instance indices aligned with towers
+        dummy.position.set(tower.worldX, baseY, tower.worldZ);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(0, 0, 0);
+        dummy.updateMatrix();
+        this.podiumMesh.setMatrixAt(i, dummy.matrix);
+        this.upperMesh.setMatrixAt(i, dummy.matrix);
+        return;
+      }
       const { h, podiumH, bodyH, upperH } = getBodyAndUpper(tower);
       const w = tower.width;
       const d = tower.depth;
@@ -299,16 +468,23 @@ export class TowerRenderer {
       dummy.updateMatrix();
       this.upperMesh.setMatrixAt(i, dummy.matrix);
 
-      const crownH = tower.tier >= 4 ? 1.25 : 0.65;
-      dummy.position.set(
-        tower.worldX + offsetX,
-        baseY + h + crownH / 2,
-        tower.worldZ + offsetZ
-      );
-      dummy.scale.set(upperW * 0.82, crownH, upperD * 0.82);
-      dummy.updateMatrix();
-      this.crownMesh.setMatrixAt(i, dummy.matrix);
     });
+
+    if (this.hutMesh && this.hutGlowMesh) {
+      this.hutIndices.forEach((towerIdx, localIdx) => {
+        const tower = this.towers[towerIdx];
+        const scale = hutScale(tower);
+        // Door faces a grid direction picked from the tower's seed
+        dummy.position.set(tower.worldX, baseY, tower.worldZ);
+        dummy.rotation.set(0, (tower.appearanceSeed % 4) * (Math.PI / 2), 0);
+        dummy.scale.set(scale, scale * Math.max(growth, 0.05), scale);
+        dummy.updateMatrix();
+        this.hutMesh!.setMatrixAt(localIdx, dummy.matrix);
+        this.hutGlowMesh!.setMatrixAt(localIdx, dummy.matrix);
+      });
+      this.hutMesh.instanceMatrix.needsUpdate = true;
+      this.hutGlowMesh.instanceMatrix.needsUpdate = true;
+    }
 
     if (this.boxBodyMesh) {
       this.boxIndices.forEach((towerIdx, localIdx) => {
@@ -353,28 +529,17 @@ export class TowerRenderer {
       this.haloMesh.instanceMatrix.needsUpdate = true;
     }
 
-    if (this.spireMesh) {
-      this.spireEntries.forEach((entry, sIdx) => {
-        const tower = this.towers[entry.towerIndex];
-        const { h } = getBodyAndUpper(tower);
-        const crownH = tower.tier >= 4 ? 1.25 : 0.65;
-        const spireH = entry.spireHeight * growth;
-        dummy.position.set(
-          tower.worldX + entry.offsetX,
-          baseY + h + crownH + spireH / 2,
-          tower.worldZ + entry.offsetZ
-        );
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(1, spireH, 1);
+    for (const layer of this.detailLayers) {
+      layer.towerIndices.forEach((towerIdx, localIdx) => {
+        layer.place(this.towers[towerIdx], growth, dummy);
         dummy.updateMatrix();
-        this.spireMesh!.setMatrixAt(sIdx, dummy.matrix);
+        for (const mesh of layer.meshes) mesh.setMatrixAt(localIdx, dummy.matrix);
       });
-      this.spireMesh.instanceMatrix.needsUpdate = true;
+      for (const mesh of layer.meshes) mesh.instanceMatrix.needsUpdate = true;
     }
 
     this.podiumMesh.instanceMatrix.needsUpdate = true;
     this.upperMesh.instanceMatrix.needsUpdate = true;
-    this.crownMesh.instanceMatrix.needsUpdate = true;
 
     for (const marker of this.topTenMarkers) {
       const summit = getTowerSummitPosition(marker.tower, growth);
@@ -436,16 +601,9 @@ export class TowerRenderer {
       return;
     }
     this.hoverOutline.visible = true;
-    this.hoverOutline.position.set(
-      tower.worldX,
-      0.34 + tower.sceneHeight / 2,
-      tower.worldZ
-    );
-    this.hoverOutline.scale.set(
-      tower.width + 0.9,
-      tower.sceneHeight + 1.1,
-      tower.depth + 0.9
-    );
+    const height = visualHeight(tower);
+    this.hoverOutline.position.set(tower.worldX, 0.34 + height / 2, tower.worldZ);
+    this.hoverOutline.scale.set(tower.width + 0.9, height + 1.1, tower.depth + 0.9);
   }
 
   setSelectedTower(tower: TowerData | null): void {
@@ -455,16 +613,9 @@ export class TowerRenderer {
       return;
     }
     this.selectOutline.visible = true;
-    this.selectOutline.position.set(
-      tower.worldX,
-      0.34 + tower.sceneHeight / 2,
-      tower.worldZ
-    );
-    this.selectOutline.scale.set(
-      tower.width + 1.1,
-      tower.sceneHeight + 1.4,
-      tower.depth + 1.1
-    );
+    const height = visualHeight(tower);
+    this.selectOutline.position.set(tower.worldX, 0.34 + height / 2, tower.worldZ);
+    this.selectOutline.scale.set(tower.width + 1.1, height + 1.4, tower.depth + 1.1);
 
     const ringScale = Math.max(tower.width, tower.depth) * 1.12;
     this.selectRing.userData.baseScale = ringScale;

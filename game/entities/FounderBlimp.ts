@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { FOUNDER } from "@/constants/founder";
+import { BLIMP_PROPELLERS, createBlimpModel } from "@/game/assets/blimpModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import { getTowerSummitPosition } from "@/game/rendering/CrownMarker";
 import type { CityWorldData } from "@/types/game";
@@ -9,14 +10,14 @@ const ORBIT_SECONDS = 36;
 /** Half the banner width: how far the airship reaches beyond its orbit path. */
 const REACH = 6;
 /** Distance from the airship's origin down to the bottom edge of the banner. */
-const HANG_DEPTH = 5;
+const HANG_DEPTH = 5.5;
 
 /** Airship that circles the founder's tower towing a name banner. */
 export class FounderBlimp {
   readonly group = new THREE.Group();
   private center = { x: 0, z: 0 };
   private altitude = 0;
-  private propeller = new THREE.Group();
+  private propellers: THREE.Group[] = [];
   private enabled = false;
   private hitArea: THREE.Mesh | null = null;
 
@@ -45,19 +46,33 @@ export class FounderBlimp {
   }
 
   private build(resources: ResourceManager): void {
-    const standard = (color: string, emissive: string, intensity: number) =>
+    const parts = createBlimpModel();
+    const standard = (opts: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
       resources.trackMaterial(
-        new THREE.MeshStandardMaterial({
-          color,
-          emissive: new THREE.Color(emissive),
-          emissiveIntensity: intensity,
-          roughness: 0.4,
-          metalness: 0.35,
-        })
+        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.25, ...opts })
       );
-    const hull = standard("#fbbf24", "#b45309", 0.35);
-    const trim = standard("#38bdf8", "#0284c7", 0.6);
-    const dark = standard("#1e293b", "#0f172a", 0.2);
+    const hull = standard({ emissive: new THREE.Color("#b45309"), emissiveIntensity: 0.16 });
+    const trim = standard();
+    const glass = resources.trackMaterial(
+      new THREE.MeshStandardMaterial({
+        color: "#7dd3fc",
+        emissive: new THREE.Color("#0ea5e9"),
+        emissiveIntensity: 0.4,
+        metalness: 0.9,
+        roughness: 0.08,
+        transparent: true,
+        opacity: 0.6,
+      })
+    );
+    const dark = resources.trackMaterial(
+      new THREE.MeshStandardMaterial({
+        color: "#1e293b",
+        emissive: new THREE.Color("#0f172a"),
+        emissiveIntensity: 0.2,
+        roughness: 0.4,
+        metalness: 0.35,
+      })
+    );
 
     const add = (
       geometry: THREE.BufferGeometry,
@@ -65,7 +80,8 @@ export class FounderBlimp {
       position: [number, number, number],
       parent: THREE.Object3D = this.group
     ) => {
-      const mesh = new THREE.Mesh(resources.trackGeometry(geometry), material);
+      const mesh = new THREE.Mesh(geometry, material);
+      resources.trackGeometry(geometry);
       mesh.position.set(...position);
       parent.add(mesh);
       return mesh;
@@ -73,26 +89,29 @@ export class FounderBlimp {
 
     // Invisible click target covering airship and banner, forgiving enough for a fingertip
     this.hitArea = add(
-      new THREE.BoxGeometry(11.6, 7, 3.8),
+      new THREE.BoxGeometry(11.6, 8, 4.4),
       resources.trackMaterial(new THREE.MeshBasicMaterial()),
-      [0, -1.5, 0]
+      [0, -1.9, 0]
     );
     this.hitArea.visible = false;
 
-    // Envelope (nose points along +X)
-    add(new THREE.SphereGeometry(1, 20, 14), hull, [0, 0, 0]).scale.set(4.6, 1.7, 1.7);
-    add(new THREE.TorusGeometry(1.69, 0.12, 8, 28), trim, [0, 0, 0]).rotation.y = Math.PI / 2;
-
-    // Tail fins
-    add(new THREE.BoxGeometry(1.5, 3.9, 0.14), trim, [-3.8, 0, 0]);
-    add(new THREE.BoxGeometry(1.5, 0.14, 3.9), trim, [-3.8, 0, 0]);
-
-    // Gondola and propeller
-    add(new THREE.BoxGeometry(2.2, 0.7, 0.9), dark, [0.2, -1.95, 0]);
-    this.propeller.position.set(-1.1, -1.95, 0);
-    add(new THREE.BoxGeometry(0.1, 1.2, 0.16), trim, [0, 0, 0], this.propeller);
-    add(new THREE.BoxGeometry(0.1, 0.16, 1.2), trim, [0, 0, 0], this.propeller);
-    this.group.add(this.propeller);
+    // Blender model faces +Z; the airship flies along +X
+    const shape = new THREE.Group();
+    shape.rotation.y = Math.PI / 2;
+    this.group.add(shape);
+    add(parts.envelope, hull, [0, 0, 0], shape);
+    add(parts.fins, trim, [0, 0, 0], shape);
+    add(parts.gondola, trim, [0, 0, 0], shape);
+    add(parts.glass, glass, [0, 0, 0], shape);
+    add(parts.details, trim, [0, 0, 0], shape);
+    resources.trackGeometry(parts.propeller);
+    for (const position of BLIMP_PROPELLERS) {
+      const prop = new THREE.Group();
+      prop.position.set(position[0], position[1], position[2]);
+      prop.add(new THREE.Mesh(parts.propeller, trim));
+      shape.add(prop);
+      this.propellers.push(prop);
+    }
 
     // Hanging banner: two front-facing planes so the text reads correctly from both sides
     const canvas = document.createElement("canvas");
@@ -118,10 +137,10 @@ export class FounderBlimp {
       new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
     );
     const bannerGeo = new THREE.PlaneGeometry(11.2, 2.1);
-    add(bannerGeo, bannerMat, [0, -3.9, 0.02]);
-    add(bannerGeo, bannerMat, [0, -3.9, -0.02]).rotation.y = Math.PI;
+    add(bannerGeo, bannerMat, [0, -4.45, 0.02]);
+    add(bannerGeo, bannerMat, [0, -4.45, -0.02]).rotation.y = Math.PI;
     for (const x of [-1, 1]) {
-      add(new THREE.BoxGeometry(0.05, 1.7, 0.05), dark, [x, -2.3, 0]);
+      add(new THREE.BoxGeometry(0.05, 0.75, 0.05), dark, [x * 1.1, -3.05, 0]);
     }
   }
 
@@ -139,6 +158,6 @@ export class FounderBlimp {
     );
     // Turn the nose along the direction of travel
     this.group.rotation.y = Math.atan2(-Math.cos(angle), -Math.sin(angle));
-    this.propeller.rotation.x += deltaSeconds * 14;
+    for (const prop of this.propellers) prop.rotation.z += deltaSeconds * 22;
   }
 }
