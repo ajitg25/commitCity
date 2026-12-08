@@ -1,9 +1,11 @@
 {
-  "lastDay": 0,
+  "lastDay": 1,
   "usedOpenings": [
-    "Welcome to Gitropolis, a city built by developers' commits."
+    "Welcome to Gitropolis, a city built by developers' commits.",
+    "Hey Chief! It's Day 1 in Gitropolis, and the city just exploded."
   ],
   "usedClosings": [
-    "Find your tower at gitropolis.space. See you tomorrow on Day 1."
+    "Find your tower at gitropolis.space. See you tomorrow on Day 1.",
+    "Find your tower at gitropolis.space. Can Sanskar hold the crown? See you on Day 2."
   ]
 }
