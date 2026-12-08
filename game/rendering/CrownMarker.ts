@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createCrownModel } from "@/game/assets/crownModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import type { TowerData } from "@/types/developer";
 
@@ -86,27 +87,25 @@ export function buildTopTenMarkers(
 
   if (topTen.length === 0) return [];
 
-  const bandGeo = resources.trackGeometry(
-    new THREE.CylinderGeometry(1.72, 1.44, 0.72, 12)
-  );
-  const tineGeo = resources.trackGeometry(new THREE.ConeGeometry(0.36, 1.28, 5));
-  const orbGeo = resources.trackGeometry(new THREE.SphereGeometry(0.2, 8, 8));
-  const crownHaloGeo = resources.trackGeometry(
-    new THREE.TorusGeometry(2.35, 0.11, 8, 28)
-  );
-  const crownGemGeo = resources.trackGeometry(
-    new THREE.OctahedronGeometry(0.58, 0)
-  );
+  const models = {
+    crown1: createCrownModel("crown1"),
+    crown2: createCrownModel("crown2"),
+    crown3: createCrownModel("crown3"),
+    beacon: createCrownModel("beacon"),
+  };
+  for (const model of Object.values(models)) {
+    for (const geometry of [model.metal, model.gem, model.velvet]) {
+      if (geometry) resources.trackGeometry(geometry);
+    }
+  }
 
-  const beaconRingGeo = resources.trackGeometry(
-    new THREE.TorusGeometry(1.42, 0.12, 8, 24)
-  );
-  const beaconGemGeo = resources.trackGeometry(
-    new THREE.OctahedronGeometry(0.45, 0)
+  const velvetMat = resources.trackMaterial(
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 })
   );
 
   const beaconMat = resources.trackMaterial(
     new THREE.MeshStandardMaterial({
+      vertexColors: true,
       color: "#38bdf8",
       emissive: new THREE.Color("#0284c7"),
       emissiveIntensity: 0.85,
@@ -125,6 +124,7 @@ export function buildTopTenMarkers(
       const palette = PODIUM_CROWN_PALETTES[tower.cityRank];
       const metalMat = resources.trackMaterial(
         new THREE.MeshStandardMaterial({
+          vertexColors: true,
           color: palette.metalColor,
           emissive: new THREE.Color(palette.metalEmissive),
           emissiveIntensity: 0.88,
@@ -134,6 +134,7 @@ export function buildTopTenMarkers(
       );
       const gemMat = resources.trackMaterial(
         new THREE.MeshStandardMaterial({
+          vertexColors: true,
           color: palette.gemColor,
           emissive: new THREE.Color(palette.gemEmissive),
           emissiveIntensity: 1.08,
@@ -142,35 +143,14 @@ export function buildTopTenMarkers(
         })
       );
 
-      const band = new THREE.Mesh(bandGeo, metalMat);
-      group.add(band);
-
-      const tineCount = 6;
-      for (let k = 0; k < tineCount; k += 1) {
-        const angle = (k / tineCount) * Math.PI * 2;
-        const tinePivot = new THREE.Group();
-        tinePivot.rotation.y = angle;
-
-        const tine = new THREE.Mesh(tineGeo, metalMat);
-        tine.position.set(1.45, 0.85, 0);
-        tine.rotation.z = -0.18;
-        tinePivot.add(tine);
-
-        const tipGem = new THREE.Mesh(orbGeo, gemMat);
-        tipGem.position.set(1.58, 1.54, 0);
-        tinePivot.add(tipGem);
-
-        group.add(tinePivot);
+      const model = models[`crown${tower.cityRank}` as "crown1" | "crown2" | "crown3"];
+      for (const [geometry, material] of [
+        [model.metal, metalMat],
+        [model.gem, gemMat],
+        [model.velvet, velvetMat],
+      ] as const) {
+        if (geometry) group.add(new THREE.Mesh(geometry, material));
       }
-
-      const halo = new THREE.Mesh(crownHaloGeo, metalMat);
-      halo.rotation.x = Math.PI / 2;
-      halo.position.y = 0.2;
-      group.add(halo);
-
-      const coreGem = new THREE.Mesh(crownGemGeo, gemMat);
-      coreGem.position.y = 0.95;
-      group.add(coreGem);
 
       entries.push({
         tower,
@@ -180,13 +160,9 @@ export function buildTopTenMarkers(
         currentSummitY: 0,
       });
     } else {
-      const ring = new THREE.Mesh(beaconRingGeo, beaconMat);
-      ring.rotation.x = Math.PI / 2;
-      group.add(ring);
-
-      const gem = new THREE.Mesh(beaconGemGeo, beaconMat);
-      gem.position.y = 0.35;
-      group.add(gem);
+      for (const geometry of [models.beacon.metal, models.beacon.gem]) {
+        if (geometry) group.add(new THREE.Mesh(geometry, beaconMat));
+      }
 
       entries.push({
         tower,
