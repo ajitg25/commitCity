@@ -1,0 +1,5 @@
+Hey Chief! It's Day 1 in Gitropolis, and the city just exploded.
+Fifty one developers have built towers, up from fourteen yesterday.
+We have a new number one! Sanskar Pandey takes the crown with nineteen thousand seven hundred thirty three commits, and Torvalds drops to second.
+Mitchell H is third, and look at number seven. Arman Thakur is on a three hundred forty two day streak, the longest in the whole city.
+Find your tower at gitropolis.space. Can Sanskar hold the crown? See you on Day 2.
