@@ -15,6 +15,10 @@ export interface CityMaterialSet {
   towerGlass: THREE.MeshStandardMaterial;
   towerCrown: THREE.MeshStandardMaterial;
   towerAccent: THREE.MeshStandardMaterial;
+  /** Blender-authored tower parts: fixed vertex colours, tinted accents, unlit glow. */
+  towerDetail: THREE.MeshStandardMaterial;
+  towerDetailAccent: THREE.MeshStandardMaterial;
+  towerDetailGlow: THREE.MeshBasicMaterial;
   treeTrunk: THREE.MeshStandardMaterial;
   treeFoliage: THREE.MeshStandardMaterial;
   poleMetal: THREE.MeshStandardMaterial;
@@ -236,6 +240,28 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
     })
   );
 
+  const towerDetail = resources.trackMaterial(
+    new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.55,
+      metalness: 0.22,
+    })
+  );
+
+  const towerDetailAccent = resources.trackMaterial(
+    new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      emissive: new THREE.Color("#ffffff"),
+      emissiveIntensity: 0.3,
+      roughness: 0.3,
+      metalness: 0.4,
+    })
+  );
+
+  const towerDetailGlow = resources.trackMaterial(
+    new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
+  );
+
   const treeTrunk = resources.trackMaterial(
     new THREE.MeshStandardMaterial({
       color: "#784c2a",
@@ -341,6 +367,9 @@ export function createCityMaterials(resources: ResourceManager): CityMaterialSet
     towerGlass,
     towerCrown,
     towerAccent,
+    towerDetail,
+    towerDetailAccent,
+    towerDetailGlow,
     treeTrunk,
     treeFoliage,
     poleMetal,
