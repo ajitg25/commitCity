@@ -33,7 +33,7 @@ export class InteractionSystem {
   private lastHoveredId: string | null = null;
   private lastHoverEmitX = -999;
   private lastHoverEmitY = -999;
-  private lastPerk: "founder" | null = null;
+  private lastPerk: "founder" | "sponsor" | null = null;
   private lastPerkX = -999;
   private lastPerkY = -999;
 
@@ -127,9 +127,7 @@ export class InteractionSystem {
     const { screenX, screenY } = picked;
     const tower = overBlimp ? null : picked.tower;
     this.domElement.style.cursor = overBlimp || tower ? "pointer" : "grab";
-    this.domElement.title = perk === "sponsor" ? `Sponsored by ${SPONSOR.name}` : "";
-
-    this.emitPerkHover(perk === "founder" ? "founder" : null, event.clientX, event.clientY);
+    this.emitPerkHover(perk, event.clientX, event.clientY);
 
     const nextId = tower?.id ?? null;
     const idChanged = nextId !== this.lastHoveredId;
@@ -151,7 +149,7 @@ export class InteractionSystem {
     }
   };
 
-  private emitPerkHover(perk: "founder" | null, clientX: number, clientY: number): void {
+  private emitPerkHover(perk: "founder" | "sponsor" | null, clientX: number, clientY: number): void {
     if (!this.callbacks.onPerkHover) return;
     const rect = this.domElement.getBoundingClientRect();
     const screenX = clientX - rect.left;
@@ -167,6 +165,15 @@ export class InteractionSystem {
         badge: "Builder",
         subtitle: "Founder of Gitropolis",
         hint: "Click to open on X ↗",
+        screenX,
+        screenY,
+      });
+    } else if (perk === "sponsor") {
+      this.callbacks.onPerkHover({
+        title: SPONSOR.name,
+        badge: "Sponsor",
+        subtitle: "Flying over Gitropolis",
+        hint: "Click to visit ↗",
         screenX,
         screenY,
       });
