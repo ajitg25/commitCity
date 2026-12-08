@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root { --ink: #1b1330; --paper: #ffffff; --accent: #8b5cf6; --mint: #34d399; --gold: #fbbf24; --font-display: "Nunito", sans-serif; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1920px; height: 1080px; font-family: var(--font-display); overflow: hidden; }
+      .cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+      .cam video { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      #bg { position: absolute; inset: 0; width: 1920px; height: 1080px; background: url(assets/bg.jpg) center/cover; }
+      #bgTint { position: absolute; inset: 0; background: linear-gradient(120deg, rgba(27,19,48,.78), rgba(76,29,149,.55)); }
+      #mascotIn { position: absolute; left: 40px; bottom: -4px; width: 300px; height: 438px; }
+      #mascotBob { position: absolute; inset: 0; transform-origin: 50% 100%; }
+      #mascotBob img { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #bubble { position: absolute; left: 352px; top: 520px; width: 600px; height: 210px; transform-origin: 0% 100%;
+        background: var(--paper); border: 5px solid var(--ink); border-radius: 32px; box-shadow: 0 7px 0 rgba(27,19,48,.35); }
+      #bubble::before { content: ""; position: absolute; left: -40px; bottom: 28px; width: 0; height: 0;
+        border-top: 18px solid transparent; border-bottom: 18px solid transparent; border-right: 40px solid var(--ink); }
+      #bubble::after { content: ""; position: absolute; left: -29px; bottom: 33px; width: 0; height: 0;
+        border-top: 13px solid transparent; border-bottom: 13px solid transparent; border-right: 32px solid var(--paper); }
+      .phrase { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 26px; }
+      .phrase span { display: block; font-weight: 900; font-size: 40px; line-height: 1.12; color: var(--ink); letter-spacing: -0.01em; }
+
+      /* panels (right side) */
+      .panel { position: absolute; left: 1000px; width: 820px; }
+      .card { background: rgba(255,255,255,.96); border: 5px solid var(--ink); border-radius: 28px; box-shadow: 0 8px 0 rgba(0,0,0,.35); color: var(--ink); }
+      /* search */
+      #search { left: 560px; top: 120px; width: 800px; height: 96px; display: flex; align-items: center; gap: 22px; padding: 0 30px; border-radius: 48px; }
+      #search svg { width: 40px; height: 40px; flex: none; }
+      #typed { font-weight: 800; font-size: 44px; letter-spacing: -0.01em; }
+      #caret { display: inline-block; width: 3px; height: 44px; background: var(--ink); vertical-align: -8px; margin-left: 3px; }
+      /* result */
+      #result { top: 150px; padding: 44px 48px; }
+      .wm { font-weight: 900; font-size: 120px; letter-spacing: -0.04em; line-height: 1; color: var(--ink); }
+      .wm b { color: var(--accent); }
+      .tag { display: inline-block; margin-top: 20px; font-weight: 900; font-size: 44px; color: #fff; background: var(--accent); padding: 8px 26px; border-radius: 16px; }
+      .path { position: relative; margin-top: 54px; height: 120px; }
+      .path .line { position: absolute; left: 24px; right: 24px; top: 26px; height: 10px; background: #e5e7eb; border-radius: 6px; }
+      .path .fill { position: absolute; left: 24px; top: 26px; height: 10px; width: 740px; background: linear-gradient(90deg, var(--mint), var(--accent)); border-radius: 6px; transform-origin: 0 50%; }
+      .path .dot { position: absolute; top: 12px; width: 38px; height: 38px; border-radius: 50%; background: var(--paper); border: 6px solid var(--ink); }
+      .path .lbl { position: absolute; top: 70px; font-weight: 900; font-size: 32px; white-space: nowrap; }
+      /* chips */
+      .chip { position: absolute; left: 1000px; width: 820px; height: 190px; display: flex; align-items: center; gap: 34px; padding: 0 44px; }
+      .chip .ico { width: 110px; height: 110px; flex: none; border-radius: 26px; display: flex; align-items: center; justify-content: center; border: 5px solid var(--ink); }
+      .chip .ico svg { width: 66px; height: 66px; }
+      .chip .t { font-weight: 900; font-size: 64px; letter-spacing: -0.02em; line-height: 1; }
+      .chip .s { font-weight: 700; font-size: 30px; color: #5b5470; margin-top: 8px; }
+      /* code */
+      #code { top: 130px; padding: 0; overflow: hidden; background: #14102a; color: #e9e5ff; }
+      #code .bar { height: 62px; background: #231c44; display: flex; align-items: center; gap: 12px; padding: 0 24px; border-bottom: 4px solid var(--ink); }
+      #code .bar i { width: 18px; height: 18px; border-radius: 50%; display: block; }
+      #code .bar span { margin-left: 18px; font-weight: 800; font-size: 28px; color: #b9b0e8; font-family: "JetBrains Mono", monospace; }
+      #code pre { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 30px; line-height: 64px; padding: 20px 0; }
+      #code .ln { display: block; padding: 0 30px; position: relative; white-space: pre; }
+      #code .ln em { font-style: normal; color: #6b6296; margin-right: 26px; }
+      #code .kw { color: #c4a5ff; } #code .fn { color: #7dd3fc; } #code .cm { color: #6b6296; }
+      #hl { position: absolute; left: 0; width: 820px; height: 64px; top: 296px; background: rgba(251,191,36,.22); border-left: 8px solid var(--gold); }
+      #coach { top: 610px; left: 1060px; width: 740px; padding: 26px 32px; background: #fff; border-color: var(--accent); }
+      #coach .who { font-weight: 900; font-size: 28px; color: var(--accent); letter-spacing: .04em; text-transform: uppercase; }
+      #coach .msg { font-weight: 800; font-size: 38px; line-height: 1.2; margin-top: 8px; }
+      #illus { position: absolute; left: 1000px; top: 84px; font-weight: 800; font-size: 28px; color: rgba(255,255,255,.7); letter-spacing: .08em; text-transform: uppercase; }
+      /* rounds */
+      .round { position: absolute; left: 1000px; width: 820px; height: 150px; display: flex; align-items: center; gap: 30px; padding: 0 40px; }
+      .round .n { width: 78px; height: 78px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 44px; color: #fff; background: var(--accent); border: 5px solid var(--ink); }
+      .round .t { font-weight: 900; font-size: 56px; letter-spacing: -0.02em; }
+      .round .st { margin-left: auto; font-weight: 900; font-size: 26px; color: #fff; background: var(--mint); padding: 6px 18px; border-radius: 12px; color: var(--ink); }
+      #mockHead { position: absolute; left: 1000px; top: 120px; font-weight: 900; font-size: 54px; color: #fff; letter-spacing: -0.02em; text-shadow: 0 4px 0 rgba(0,0,0,.35); }
+      /* outro */
+      #spons { position: absolute; left: 1500px; top: 112px; padding: 10px 26px; font-weight: 900; font-size: 28px; letter-spacing: .12em; color: #fff; background: rgba(27,19,48,.85); border: 3px solid rgba(255,255,255,.5); border-radius: 12px; }
+      #lower { position: absolute; left: 1000px; top: 880px; width: 820px; padding: 22px 34px; text-align: center; }
+      #lower .a { font-weight: 900; font-size: 64px; letter-spacing: -0.03em; line-height: 1; }
+      #lower .a b { color: var(--accent); }
+      #lower .b { font-weight: 800; font-size: 30px; color: #5b5470; margin-top: 8px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="43.6" data-width="1920" data-height="1080">
+      <!-- scene 1: city + helicopter -->
+      <div id="camA" class="cam">
+        <video id="cityA" class="clip" data-track-index="0" src="assets/city.mp4" data-start="0" data-duration="10.6" data-media-start="0" muted playsinline></video>
+      </div>
+      <!-- scenes 2-5 backdrop -->
+      <div id="bgWrap" class="clip" data-start="10.4" data-duration="26.3" data-track-index="1" style="position:absolute;inset:0;">
+        <div id="bg"></div><div id="bgTint"></div>
+      </div>
+      <!-- scene 6: city again -->
+      <div id="camB" class="cam">
+        <video id="cityB" class="clip" data-track-index="0" src="assets/city.mp4" data-start="36.5" data-duration="7.1" data-media-start="1.2" muted playsinline></video>
+      </div>
+
+      <!-- scene 1/2: search bar -->
+      <div id="search" class="card clip" data-start="8.7" data-duration="3.4" data-track-index="2" style="position:absolute;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1b1330" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <div><span id="typed"></span><span id="caret"></span></div>
+      </div>
+
+      <!-- scene 2: result card -->
+      <div id="result" class="panel card clip" data-start="10.9" data-duration="7.9" data-track-index="2" style="position:absolute;">
+        <div class="wm">thita<b>.ai</b></div>
+        <div class="tag">AI interview prep</div>
+        <div class="path">
+          <div class="line"></div><div class="fill" id="pfill"></div>
+          <div class="dot" style="left:5px"></div><div class="dot" style="left:739px" id="pend"></div>
+          <div class="lbl" style="left:0">First lesson</div><div class="lbl" style="right:0">Final round</div>
+        </div>
+      </div>
+
+      <!-- scene 3: chips -->
+      <div id="c1" class="chip card clip" data-start="18.7" data-duration="5.2" data-track-index="2" style="top:150px;">
+        <div class="ico" style="background:#ddd6fe"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1330" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M6 15.5C6 9 18 15 18 8.5"/></svg></div>
+        <div><div class="t">Roadmaps</div><div class="s">know what to study next</div></div>
+      </div>
+      <div id="c2" class="chip card clip" data-start="18.7" data-duration="5.2" data-track-index="3" style="top:380px;">
+        <div class="ico" style="background:#a7f3d0"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1330" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H12v16H5.5C4.7 20 4 19.3 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H12v16h6.5c.8 0 1.5-.7 1.5-1.5z"/></svg></div>
+        <div><div class="t">Courses</div><div class="s">from your first lesson</div></div>
+      </div>
+      <div id="c3" class="chip card clip" data-start="18.7" data-duration="5.2" data-track-index="4" style="top:610px;">
+        <div class="ico" style="background:#fde68a"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1330" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></div>
+        <div><div class="t">Pattern sheets</div><div class="s">the patterns behind the problems</div></div>
+      </div>
+
+      <!-- scene 4: code + coach -->
+      <div id="code" class="panel card clip" data-start="23.9" data-duration="5.9" data-track-index="2" style="position:absolute;height:450px;">
+        <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>two_sum.py</span></div>
+        <div id="hl"></div>
+        <pre><span class="ln"><em>1</em><span class="kw">def</span> <span class="fn">two_sum</span>(nums, target):</span><span class="ln"><em>2</em>    seen = {}</span><span class="ln"><em>3</em>    <span class="kw">for</span> i, n <span class="kw">in</span> <span class="fn">enumerate</span>(nums):</span><span class="ln"><em>4</em>        <span class="kw">if</span> target - n <span class="kw">in</span> seen:</span><span class="ln"><em>5</em>            <span class="kw">return</span> [seen[target - n], i]</span></pre>
+      </div>
+      <div id="coach" class="panel card clip" data-start="25.9" data-duration="3.9" data-track-index="3" style="position:absolute;">
+        <div class="who">AI coach · line 4</div>
+        <div class="msg">If the number you need is already in the map, you've found the pair.</div>
+      </div>
+      <div id="illus" class="clip" data-start="23.9" data-duration="5.9" data-track-index="4">Illustrative</div>
+
+      <!-- scene 5: rounds -->
+      <div id="mockHead" class="clip" data-start="29.9" data-duration="6.6" data-track-index="2">AI mock interviews</div>
+      <div id="r1" class="round card clip" data-start="29.9" data-duration="6.6" data-track-index="3" style="top:230px;"><div class="n">1</div><div class="t">Online assessment</div></div>
+      <div id="r2" class="round card clip" data-start="29.9" data-duration="6.6" data-track-index="4" style="top:420px;"><div class="n">2</div><div class="t">Phone screen</div></div>
+      <div id="r3" class="round card clip" data-start="29.9" data-duration="6.6" data-track-index="5" style="top:610px;"><div class="n">3</div><div class="t">Technical round</div></div>
+      <div id="r4" class="round card clip" data-start="29.9" data-duration="6.6" data-track-index="6" style="top:800px;"><div class="n">4</div><div class="t">Final loop</div></div>
+
+      <!-- scene 6 -->
+      <div id="spons" class="clip" data-start="36.6" data-duration="7.0" data-track-index="3">SPONSORED</div>
+      <div id="lower" class="card clip" data-start="38.2" data-duration="5.4" data-track-index="4">
+        <div class="a">thita<b>.ai</b></div>
+        <div class="b">Gitropolis's very first sponsor</div>
+      </div>
+
+      <div id="mascotIn">
+        <div id="mascotBob">
+          <img id="mClosed" src="assets/mascot_closed.png" alt="" />
+          <img id="mOpen" src="assets/mascot_open.png" alt="" />
+        </div>
+      </div>
+      <div id="bubble" class="clip" data-start="0.25" data-duration="43.35" data-track-index="8">
+        <div class="phrase clip" id="p0" data-start="0.0" data-duration="1.9" data-track-index="3"><span>Okay, wait. Look up!</span></div>
+        <div class="phrase clip" id="p1" data-start="1.9" data-duration="1.84" data-track-index="3"><span>There's something flying over there.</span></div>
+        <div class="phrase clip" id="p2" data-start="3.74" data-duration="1.84" data-track-index="3"><span>Oh, it's a helicopter.</span></div>
+        <div class="phrase clip" id="p3" data-start="5.58" data-duration="1.52" data-track-index="3"><span>And what's that banner?</span></div>
+        <div class="phrase clip" id="p4" data-start="7.1" data-duration="3.76" data-track-index="3"><span>thita.ai... let me search what that is.</span></div>
+        <div class="phrase clip" id="p5" data-start="10.86" data-duration="4.16" data-track-index="3"><span>Okay, so thita.ai is AI interview prep.</span></div>
+        <div class="phrase clip" id="p6" data-start="15.02" data-duration="3.44" data-track-index="3"><span>From your very first lesson, all the way to the final round.</span></div>
+        <div class="phrase clip" id="p7" data-start="18.46" data-duration="2.96" data-track-index="3"><span>You learn with roadmaps, courses, and pattern sheets,</span></div>
+        <div class="phrase clip" id="p8" data-start="21.42" data-duration="2.32" data-track-index="3"><span>so you always know what to study next.</span></div>
+        <div class="phrase clip" id="p9" data-start="23.74" data-duration="2.08" data-track-index="3"><span>Then you practise with real code,</span></div>
+        <div class="phrase clip" id="p10" data-start="25.82" data-duration="3.72" data-track-index="3"><span>plus an AI coach that answers on the exact line you ask about.</span></div>
+        <div class="phrase clip" id="p11" data-start="29.54" data-duration="3.72" data-track-index="3"><span>And when you're ready, take AI mock interviews for every round.</span></div>
+        <div class="phrase clip" id="p12" data-start="33.26" data-duration="2.92" data-track-index="3"><span>Online assessments, all the way to the final loop.</span></div>
+        <div class="phrase clip" id="p13" data-start="36.18" data-duration="1.24" data-track-index="3"><span>Pretty cool, right?</span></div>
+        <div class="phrase clip" id="p14" data-start="37.42" data-duration="3.52" data-track-index="3"><span>thita.ai is Gitropolis's very first sponsor.</span></div>
+        <div class="phrase clip" id="p15" data-start="40.94" data-duration="2.66" data-track-index="3"><span>Now go get that offer.</span></div>
+      </div>
+      <audio id="voice" src="assets/narration.mp3" data-start="0" data-duration="42.2" data-track-index="9"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const pop = (sel, t, from = { y: 40, opacity: 0 }) =>
+        tl.fromTo(sel, from, { y: 0, scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.5)" }, t);
+
+      // mascot entrance, idle bob
+      tl.fromTo("#mascotIn", { y: 260, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "back.out(1.4)" }, 0);
+      tl.to("#mascotBob", { y: -6, duration: 0.55, yoyo: true, repeat: 75, ease: "sine.inOut" }, 0.6);
+      tl.to("#mascotBob", { rotation: 1.6, duration: 1.1, yoyo: true, repeat: 37, ease: "sine.inOut" }, 0.6);
+      // lip-sync
+      const toggles = [[0.0, 1], [0.333, 0], [0.5, 1], [0.733, 0], [1.033, 1], [1.433, 0], [1.9, 1], [2.367, 0], [2.433, 1], [3.267, 0], [3.733, 1], [4.067, 0], [4.267, 1], [4.9, 0], [4.967, 1], [5.133, 0], [5.633, 1], [5.833, 0], [5.933, 1], [6.067, 0], [6.167, 1], [6.567, 0], [7.2, 1], [7.567, 0], [7.633, 1], [7.9, 0], [8.033, 1], [8.767, 0], [9.267, 1], [9.433, 0], [9.5, 1], [9.633, 0], [9.7, 1], [10.1, 0], [10.867, 1], [11.2, 0], [11.4, 1], [11.7, 0], [11.833, 1], [13.167, 0], [13.333, 1], [14.267, 0], [14.367, 1], [14.5, 0], [15.067, 1], [15.933, 0], [16.0, 1], [16.167, 0], [16.233, 1], [16.467, 0], [16.6, 1], [17.333, 0], [17.433, 1], [17.933, 0], [18.467, 1], [18.933, 0], [19.0, 1], [19.467, 0], [19.833, 1], [21.067, 0], [21.433, 1], [21.667, 0], [21.733, 1], [22.633, 0], [22.7, 1], [23.067, 0], [23.733, 1], [24.067, 0], [24.133, 1], [24.233, 0], [24.3, 1], [24.433, 0], [24.5, 1], [25.167, 0], [25.233, 1], [25.467, 0], [25.867, 1], [26.033, 0], [26.1, 1], [26.533, 0], [26.6, 1], [26.8, 0], [26.9, 1], [28.1, 0], [28.2, 1], [28.7, 0], [28.8, 1], [29.067, 0], [29.567, 1], [30.267, 0], [30.567, 1], [31.3, 0], [31.367, 1], [31.8, 0], [31.9, 1], [32.0, 0], [32.1, 1], [32.667, 0], [33.133, 1], [33.733, 0], [33.833, 1], [34.033, 0], [34.267, 1], [35.067, 0], [35.167, 1], [35.6, 0], [36.167, 1], [36.9, 0], [37.467, 1], [38.633, 0], [38.7, 1], [39.033, 0], [39.1, 1], [39.733, 0], [39.8, 1], [39.967, 0], [40.1, 1], [40.267, 0], [40.333, 1], [40.5, 0], [40.867, 1], [41.733, 0], [41.8, 1], [41.967, 0]];
+      tl.set("#mOpen", { autoAlpha: 0 }, 0);
+      toggles.forEach(([t, o]) => tl.set("#mOpen", { autoAlpha: o }, t));
+      tl.set("#mOpen", { autoAlpha: 0 }, 42.2);
+      // bubble phrases
+      for (let i = 0; i < 16; i++) {
+        const s = parseFloat(document.querySelector("#p" + i).dataset.start);
+        tl.fromTo("#p" + i + " span", { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.14, ease: "power3.out" }, s);
+      }
+
+      // camera on the helicopter (scene 1): scale 1.5, top-aligned, pan right to left
+      const S = 1.5;
+      tl.set("#camA", { scale: S, x: -640 * S, y: 0 }, 0);
+      [[2, 640], [4, 640], [6, 460], [8, 300], [10.4, 170]].forEach(([t, vx], i, a) => {
+        const t0 = i === 0 ? 0 : a[i - 1][0];
+        tl.to("#camA", { x: -vx * S, duration: t - t0, ease: "sine.inOut" }, t0);
+      });
+      // scene 6 push-in
+      tl.fromTo("#camB", { scale: 1.3, x: -400 * 1.3, y: 0 }, { scale: 1.55, x: -600 * 1.55, y: 0, duration: 7.1, ease: "sine.inOut" }, 36.5);
+
+      // search typing
+      const word = "thita.ai", typed = document.querySelector("#typed");
+      pop("#search", 8.7, { y: -40, opacity: 0 });
+      const o = { n: 0 };
+      tl.to(o, { n: word.length, duration: 1.2, ease: "none", onUpdate: () => { typed.textContent = word.slice(0, Math.round(o.n)); } }, 9.0);
+      tl.to("#caret", { autoAlpha: 0, duration: 0.01, repeat: 5, yoyo: true, repeatDelay: 0.25 }, 9.0);
+      tl.to("#search", { opacity: 0, y: -30, duration: 0.3 }, 11.7);
+
+      // result card
+      pop("#result", 10.95);
+      tl.fromTo("#pfill", { scaleX: 0 }, { scaleX: 1, duration: 3.0, ease: "power1.inOut" }, 15.1);
+      // chips
+      pop("#c1", 19.1); pop("#c2", 20.0); pop("#c3", 20.7);
+      // code + coach
+      pop("#code", 24.0);
+      tl.fromTo("#hl", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25 }, 27.5);
+      pop("#coach", 26.1);
+      // rounds
+      pop("#mockHead", 30.0, { y: 20, opacity: 0 });
+      ["#r1", "#r2", "#r3", "#r4"].forEach((r, i) => pop(r, [33.2, 34.0, 34.8, 35.4][i], { y: 40, opacity: 0 }));
+      // outro
+      pop("#spons", 36.7, { y: -20, opacity: 0 });
+      pop("#lower", 38.3);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
