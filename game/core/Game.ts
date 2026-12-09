@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GAME_CONFIG } from "@/config/game";
 import { CameraManager } from "@/game/core/CameraManager";
 import { SceneManager } from "@/game/core/SceneManager";
+import { AudioSystem } from "@/game/systems/AudioSystem";
 import { InteractionSystem } from "@/game/systems/InteractionSystem";
 import { LightingSystem } from "@/game/systems/LightingSystem";
 import { World } from "@/game/world/World";
@@ -41,6 +42,7 @@ export class Game {
   private cameraManager: CameraManager;
   private lightingSystem: LightingSystem;
   private interactionSystem: InteractionSystem;
+  private audioSystem = new AudioSystem();
   private activeWorld: World | null = null;
   private callbacks: GameCallbacks;
 
@@ -147,6 +149,7 @@ export class Game {
     this.sceneManager.scene.add(nextWorld.root);
     this.interactionSystem.setTowerRenderer(nextWorld.towerRenderer);
     this.interactionSystem.setFounderBlimp(nextWorld.founderBlimp);
+    this.audioSystem.setWorld(worldData, nextWorld.founderBlimp.group);
     this.cameraManager.setWorldSize(worldData.worldSize);
     this.cameraManager.configureTourFromWorld(worldData.worldSize, worldData.towers);
     this.cameraManager.resetOverview();
@@ -197,6 +200,14 @@ export class Game {
     this.cameraManager.zoomStep(1.22);
   }
 
+  isSoundMuted(): boolean {
+    return this.audioSystem.isMuted();
+  }
+
+  setSoundMuted(muted: boolean): void {
+    this.audioSystem.setMuted(muted);
+  }
+
   setTimeMode(mode: TimeOfDayMode): void {
     this.timeMode = mode;
     if (mode !== "cycle") {
@@ -234,6 +245,7 @@ export class Game {
 
       this.activeWorld?.update(delta, elapsed);
       this.cameraManager.update(delta);
+      this.audioSystem.update(this.cameraManager.camera);
       this.sceneManager.render(this.cameraManager.camera);
 
       this.telemetryAccumulator += delta;
@@ -254,6 +266,7 @@ export class Game {
     window.removeEventListener("keydown", this.handleGlobalShortcut);
     this.resizeObserver.disconnect();
     this.interactionSystem.dispose();
+    this.audioSystem.dispose();
     this.cameraManager.dispose();
     if (this.activeWorld) {
       this.sceneManager.scene.remove(this.activeWorld.root);

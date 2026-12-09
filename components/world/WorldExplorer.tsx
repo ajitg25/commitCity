@@ -22,6 +22,8 @@ import {
   Sun,
   Sunrise,
   Trophy,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { TowerInspectorPanel } from "@/components/developer/TowerInspectorPanel";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
@@ -72,6 +74,17 @@ export function WorldExplorer({
   const handledInitialFocusRef = useRef<string | null>(null);
 
   const [engineReady, setEngineReady] = useState(false);
+  const [soundMuted, setSoundMuted] = useState(false);
+  useEffect(() => {
+    if (engineReady) setSoundMuted(canvasRef.current?.isSoundMuted() ?? false);
+  }, [engineReady]);
+
+  const toggleSound = useCallback(() => {
+    const next = !soundMuted;
+    setSoundMuted(next);
+    canvasRef.current?.setSoundMuted(next);
+  }, [soundMuted]);
+
   const [developers, setDevelopers] = useState<DeveloperProfile[]>(initialDevelopers);
   const [selectedTower, setSelectedTower] = useState<TowerData | null>(null);
   const [hoveredInfo, setHoveredInfo] = useState<HoveredTowerInfo | null>(null);
@@ -627,6 +640,16 @@ export function WorldExplorer({
               </button>
               <button
                 type="button"
+                onClick={toggleSound}
+                aria-label={soundMuted ? "Turn sound on" : "Turn sound off"}
+                aria-pressed={!soundMuted}
+                title={soundMuted ? "Sound off" : "Sound on"}
+                className="rounded-xl p-1.5 text-slate-200 hover:bg-slate-800"
+              >
+                {soundMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
                 onClick={() => canvasRef.current?.resetCamera()}
                 aria-label="Reset Camera Overview"
                 className="rounded-xl bg-slate-800/80 p-1.5 text-slate-100 hover:bg-slate-700"
@@ -657,6 +680,16 @@ export function WorldExplorer({
               className="rounded-xl p-2 text-slate-200 transition hover:bg-slate-800 hover:text-white"
             >
               <Minus className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-label={soundMuted ? "Turn sound on" : "Turn sound off"}
+              aria-pressed={!soundMuted}
+              title={soundMuted ? "Sound off" : "Sound on"}
+              className="rounded-xl p-2 text-slate-200 transition hover:bg-slate-800 hover:text-white"
+            >
+              {soundMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
             </button>
             <button
               type="button"
