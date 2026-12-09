@@ -62,10 +62,6 @@ export function trackWorldExploration(target: string, source: string): void {
   });
 }
 
-export function trackSponsorClick(sponsor: string): void {
-  trackAnalyticsEvent("sponsor_helicopter_clicked", { sponsor });
-}
-
 export function trackFounderProfileClick(): void {
   trackAnalyticsEvent("founder_blimp_clicked", { destination: "x" });
 }

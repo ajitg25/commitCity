@@ -1,9 +1,7 @@
 import * as THREE from "three";
 import { FOUNDER } from "@/constants/founder";
-import { SPONSOR } from "@/constants/sponsor";
 import type { FounderBlimp } from "@/game/entities/FounderBlimp";
-import type { SponsorHelicopter } from "@/game/entities/SponsorHelicopter";
-import { trackFounderProfileClick, trackSponsorClick } from "@/lib/analytics/events";
+import { trackFounderProfileClick } from "@/lib/analytics/events";
 import type { TowerRenderer } from "@/game/rendering/TowerRenderer";
 import type { TowerData } from "@/types/developer";
 import type { HoveredPerkInfo, HoveredTowerInfo } from "@/types/game";
@@ -25,7 +23,6 @@ export class InteractionSystem {
   private camera: THREE.Camera;
   private towerRenderer: TowerRenderer | null = null;
   private founderBlimp: FounderBlimp | null = null;
-  private sponsorHelicopter: SponsorHelicopter | null = null;
   private callbacks: InteractionCallbacks;
 
   private downX = 0;
@@ -33,7 +30,7 @@ export class InteractionSystem {
   private lastHoveredId: string | null = null;
   private lastHoverEmitX = -999;
   private lastHoverEmitY = -999;
-  private lastPerk: "founder" | "sponsor" | null = null;
+  private lastPerk: "founder" | null = null;
   private lastPerkX = -999;
   private lastPerkY = -999;
 
@@ -61,33 +58,24 @@ export class InteractionSystem {
     this.founderBlimp = blimp;
   }
 
-  setSponsorHelicopter(helicopter: SponsorHelicopter | null): void {
-    this.sponsorHelicopter = helicopter;
-  }
-
-  /** Which flying perk is under the pointer with no tower in front of it. */
-  private pickPerk(clientX: number, clientY: number): "founder" | "sponsor" | null {
+  /** True when the blimp is under the pointer and no tower stands in front of it. */
+  private isOverBlimp(clientX: number, clientY: number): boolean {
     const rect = this.domElement.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return null;
+    if (!this.founderBlimp || rect.width === 0 || rect.height === 0) return false;
 
     this.pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     this.pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.pointerNDC, this.camera);
 
-    const [blimpHit] = this.founderBlimp
-      ? this.raycaster.intersectObjects(this.founderBlimp.getPickableMeshes(), false)
-      : [];
-    const [heliHit] = this.sponsorHelicopter
-      ? this.raycaster.intersectObjects(this.sponsorHelicopter.getPickableMeshes(), false)
-      : [];
-    const perkHit =
-      blimpHit && (!heliHit || blimpHit.distance <= heliHit.distance) ? blimpHit : heliHit;
-    if (!perkHit) return null;
+    const [blimpHit] = this.raycaster.intersectObjects(
+      this.founderBlimp.getPickableMeshes(),
+      false
+    );
+    if (!blimpHit) return false;
     const [towerHit] = this.towerRenderer
       ? this.raycaster.intersectObjects(this.towerRenderer.getPickableMeshes(), false)
       : [];
-    if (towerHit && towerHit.distance <= perkHit.distance) return null;
-    return perkHit === blimpHit ? "founder" : "sponsor";
+    return !towerHit || blimpHit.distance < towerHit.distance;
   }
 
   private pickTower(clientX: number, clientY: number): {
@@ -121,13 +109,13 @@ export class InteractionSystem {
   }
 
   private handlePointerMove = (event: PointerEvent): void => {
-    const perk = this.pickPerk(event.clientX, event.clientY);
-    const overBlimp = perk !== null;
+    const overBlimp = this.isOverBlimp(event.clientX, event.clientY);
     const picked = this.pickTower(event.clientX, event.clientY);
     const { screenX, screenY } = picked;
     const tower = overBlimp ? null : picked.tower;
     this.domElement.style.cursor = overBlimp || tower ? "pointer" : "grab";
-    this.emitPerkHover(perk, event.clientX, event.clientY);
+
+    this.emitPerkHover(overBlimp ? "founder" : null, event.clientX, event.clientY);
 
     const nextId = tower?.id ?? null;
     const idChanged = nextId !== this.lastHoveredId;
@@ -149,7 +137,7 @@ export class InteractionSystem {
     }
   };
 
-  private emitPerkHover(perk: "founder" | "sponsor" | null, clientX: number, clientY: number): void {
+  private emitPerkHover(perk: "founder" | null, clientX: number, clientY: number): void {
     if (!this.callbacks.onPerkHover) return;
     const rect = this.domElement.getBoundingClientRect();
     const screenX = clientX - rect.left;
@@ -165,15 +153,6 @@ export class InteractionSystem {
         badge: "Builder",
         subtitle: "Founder of Gitropolis",
         hint: "Click to open on X ↗",
-        screenX,
-        screenY,
-      });
-    } else if (perk === "sponsor") {
-      this.callbacks.onPerkHover({
-        title: SPONSOR.name,
-        badge: "Sponsor",
-        subtitle: "Flying over Gitropolis",
-        hint: "Click to visit ↗",
         screenX,
         screenY,
       });
@@ -195,15 +174,9 @@ export class InteractionSystem {
     );
     if (dragDistance > 6) return;
 
-    const perk = this.pickPerk(event.clientX, event.clientY);
-    if (perk === "founder") {
+    if (this.isOverBlimp(event.clientX, event.clientY)) {
       trackFounderProfileClick();
       window.open(FOUNDER.xUrl, "_blank", "noopener,noreferrer");
-      return;
-    }
-    if (perk === "sponsor") {
-      trackSponsorClick(SPONSOR.name);
-      window.open(SPONSOR.url, "_blank", "noopener,noreferrer");
       return;
     }
 
