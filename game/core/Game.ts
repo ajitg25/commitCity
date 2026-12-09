@@ -149,7 +149,6 @@ export class Game {
     this.sceneManager.scene.add(nextWorld.root);
     this.interactionSystem.setTowerRenderer(nextWorld.towerRenderer);
     this.interactionSystem.setFounderBlimp(nextWorld.founderBlimp);
-    this.audioSystem.setWorld(worldData, nextWorld.founderBlimp.group);
     this.cameraManager.setWorldSize(worldData.worldSize);
     this.cameraManager.configureTourFromWorld(worldData.worldSize, worldData.towers);
     this.cameraManager.resetOverview();
@@ -245,7 +244,6 @@ export class Game {
 
       this.activeWorld?.update(delta, elapsed);
       this.cameraManager.update(delta);
-      this.audioSystem.update(this.cameraManager.camera);
       this.sceneManager.render(this.cameraManager.camera);
 
       this.telemetryAccumulator += delta;

@@ -617,6 +617,25 @@ export function WorldExplorer({
                 >
                   @unfiltered_ajit
                 </a>
+                {" "}• Music: “Getting it Done” by{" "}
+                <a
+                  href="https://incompetech.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sky-300 hover:text-amber-300"
+                >
+                  Kevin MacLeod
+                </a>{" "}
+                (
+                <a
+                  href="https://creativecommons.org/licenses/by/4.0/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sky-300 hover:text-amber-300"
+                >
+                  CC BY 4.0
+                </a>
+                )
               </span>
             </div>
 
