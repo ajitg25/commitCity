@@ -617,7 +617,7 @@ export function WorldExplorer({
                 >
                   @unfiltered_ajit
                 </a>
-                {" "}• Music: “Getting it Done” by{" "}
+                {" "}• Music: “Easy Lemon” by{" "}
                 <a
                   href="https://incompetech.com"
                   target="_blank"
