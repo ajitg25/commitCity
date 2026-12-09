@@ -30,6 +30,8 @@ export interface CityCanvasHandle {
   zoomIn: () => void;
   zoomOut: () => void;
   setTimeMode: (mode: TimeOfDayMode) => void;
+  isSoundMuted: () => boolean;
+  setSoundMuted: (muted: boolean) => void;
 }
 
 interface CityCanvasProps {
@@ -135,6 +137,10 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       },
       setTimeMode: (mode) => {
         gameRef.current?.setTimeMode(mode);
+      },
+      isSoundMuted: () => gameRef.current?.isSoundMuted() ?? false,
+      setSoundMuted: (muted) => {
+        gameRef.current?.setSoundMuted(muted);
       },
     }));
 
