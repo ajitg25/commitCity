@@ -242,7 +242,7 @@ export default async function LeaderboardPage() {
                               </p>
                               {isLatest && (
                                 <span className="rounded bg-emerald-400 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-slate-950">
-                                  Latest to join
+                                  New member
                                 </span>
                               )}
                               {tower.developer.dataQuality !== "mock" && (
