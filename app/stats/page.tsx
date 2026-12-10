@@ -252,7 +252,15 @@ export default async function CityStatsPage() {
 
         {/* Tallest Towers Snapshot */}
         <section className="rounded-3xl border border-slate-400/20 bg-[#0b1428] p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-extrabold text-white">
+                Tallest Towers Right Now
+              </h2>
+              <p className="text-xs text-slate-400">
+                Highest 2026 towers across real GitHub builders.
+              </p>
+            </div>
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/leaderboard"
