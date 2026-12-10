@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { FOUNDER } from "@/constants/founder";
+import type { CityHelicopter } from "@/game/entities/CityHelicopter";
 import type { FounderBlimp } from "@/game/entities/FounderBlimp";
 import { trackFounderProfileClick } from "@/lib/analytics/events";
 import type { TowerRenderer } from "@/game/rendering/TowerRenderer";
@@ -10,6 +11,7 @@ export interface InteractionCallbacks {
   onTowerHover: (info: HoveredTowerInfo | null) => void;
   onTowerSelect: (tower: TowerData | null) => void;
   onPerkHover?: (info: HoveredPerkInfo | null) => void;
+  onHelicopterHover?: (over: boolean) => void;
 }
 
 /**
@@ -23,6 +25,8 @@ export class InteractionSystem {
   private camera: THREE.Camera;
   private towerRenderer: TowerRenderer | null = null;
   private founderBlimp: FounderBlimp | null = null;
+  private cityHelicopter: CityHelicopter | null = null;
+  private overHelicopter = false;
   private callbacks: InteractionCallbacks;
 
   private downX = 0;
@@ -58,19 +62,35 @@ export class InteractionSystem {
     this.founderBlimp = blimp;
   }
 
-  /** True when the blimp is under the pointer and no tower stands in front of it. */
+  setCityHelicopter(helicopter: CityHelicopter | null): void {
+    this.cityHelicopter = helicopter;
+    this.setOverHelicopter(false);
+  }
+
+  private setOverHelicopter(over: boolean): void {
+    if (over === this.overHelicopter) return;
+    this.overHelicopter = over;
+    this.callbacks.onHelicopterHover?.(over);
+  }
+
   private isOverBlimp(clientX: number, clientY: number): boolean {
+    return this.isOverAircraft(this.founderBlimp?.getPickableMeshes(), clientX, clientY);
+  }
+
+  /** True when an aircraft is under the pointer and no tower stands in front of it. */
+  private isOverAircraft(
+    pickables: THREE.Object3D[] | undefined,
+    clientX: number,
+    clientY: number
+  ): boolean {
     const rect = this.domElement.getBoundingClientRect();
-    if (!this.founderBlimp || rect.width === 0 || rect.height === 0) return false;
+    if (!pickables || rect.width === 0 || rect.height === 0) return false;
 
     this.pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     this.pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.pointerNDC, this.camera);
 
-    const [blimpHit] = this.raycaster.intersectObjects(
-      this.founderBlimp.getPickableMeshes(),
-      false
-    );
+    const [blimpHit] = this.raycaster.intersectObjects(pickables, false);
     if (!blimpHit) return false;
     const [towerHit] = this.towerRenderer
       ? this.raycaster.intersectObjects(this.towerRenderer.getPickableMeshes(), false)
@@ -110,6 +130,9 @@ export class InteractionSystem {
 
   private handlePointerMove = (event: PointerEvent): void => {
     const overBlimp = this.isOverBlimp(event.clientX, event.clientY);
+    this.setOverHelicopter(
+      this.isOverAircraft(this.cityHelicopter?.getPickableMeshes(), event.clientX, event.clientY)
+    );
     const picked = this.pickTower(event.clientX, event.clientY);
     const { screenX, screenY } = picked;
     const tower = overBlimp ? null : picked.tower;
@@ -188,6 +211,7 @@ export class InteractionSystem {
   };
 
   private handlePointerLeave = (): void => {
+    this.setOverHelicopter(false);
     if (this.lastPerk !== null) {
       this.lastPerk = null;
       this.callbacks.onPerkHover?.(null);
