@@ -29,6 +29,7 @@ export class CityHelicopter {
   private readonly mainRotor = new THREE.Group();
   private readonly tailRotor = new THREE.Group();
   private readonly strobes: THREE.Mesh[] = [];
+  private hitArea: THREE.Mesh | null = null;
   private curve: THREE.CatmullRomCurve3 | null = null;
   private altitudeProfile = new Float32Array(0);
   private curveLength = 1;
@@ -200,6 +201,15 @@ export class CityHelicopter {
     disc.rotation.x = -Math.PI / 2;
     shape.add(disc);
 
+    // Invisible hover target around the aircraft, a little bigger than the body so it is easy to catch
+    this.hitArea = new THREE.Mesh(
+      resources.trackGeometry(new THREE.BoxGeometry(9, 4.5, 4)),
+      resources.trackMaterial(new THREE.MeshBasicMaterial())
+    );
+    this.hitArea.position.set(-1, 0, 0);
+    this.hitArea.visible = false;
+    this.model.add(this.hitArea);
+
     // Navigation lights: red port, green starboard, white strobe on the fin, amber belly beacon
     const lamp = (color: string, pos: [number, number, number], radius = 0.08) => {
       const m = new THREE.Mesh(
@@ -213,6 +223,10 @@ export class CityHelicopter {
     lamp("#f87171", [0.35, 0.12, -0.96]);
     lamp("#4ade80", [0.35, 0.12, 0.96]);
     this.strobes.push(lamp("#ffffff", [-4.55, 1.45, 0], 0.1), lamp("#fbbf24", [0.4, -0.72, 0], 0.11));
+  }
+
+  getPickableMeshes(): THREE.Object3D[] {
+    return this.hitArea ? [this.hitArea] : [];
   }
 
   update(deltaSeconds: number, elapsedSeconds: number): void {

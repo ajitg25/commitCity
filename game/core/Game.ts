@@ -43,6 +43,7 @@ export class Game {
   private lightingSystem: LightingSystem;
   private interactionSystem: InteractionSystem;
   private audioSystem = new AudioSystem();
+  private helicopterHovered = false;
   private activeWorld: World | null = null;
   private callbacks: GameCallbacks;
 
@@ -85,6 +86,9 @@ export class Game {
       {
         onTowerHover: (info) => this.callbacks.onTowerHover?.(info),
         onPerkHover: (info) => this.callbacks.onPerkHover?.(info),
+        onHelicopterHover: (over) => {
+          this.helicopterHovered = over;
+        },
         onTowerSelect: (tower) => {
           if (tower) {
             this.cameraManager.focusOnTower(tower);
@@ -149,6 +153,7 @@ export class Game {
     this.sceneManager.scene.add(nextWorld.root);
     this.interactionSystem.setTowerRenderer(nextWorld.towerRenderer);
     this.interactionSystem.setFounderBlimp(nextWorld.founderBlimp);
+    this.interactionSystem.setCityHelicopter(nextWorld.cityHelicopter);
     this.cameraManager.setWorldSize(worldData.worldSize);
     this.cameraManager.configureTourFromWorld(worldData.worldSize, worldData.towers);
     this.cameraManager.resetOverview();
@@ -244,6 +249,13 @@ export class Game {
 
       this.activeWorld?.update(delta, elapsed);
       this.cameraManager.update(delta);
+      if (this.activeWorld) {
+        this.audioSystem.updateHelicopter(
+          this.cameraManager.camera,
+          this.activeWorld.cityHelicopter.group.position,
+          this.helicopterHovered
+        );
+      }
       this.sceneManager.render(this.cameraManager.camera);
 
       this.telemetryAccumulator += delta;
