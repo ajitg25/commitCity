@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { TowerInspectorPanel } from "@/components/developer/TowerInspectorPanel";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
+import { CityLoader } from "@/components/world/CityLoader";
 import { CitySearchBox } from "@/components/search/CitySearchBox";
 import type { CityCanvasHandle } from "@/components/world/CityCanvas";
 import { DISTRICT_SPECS } from "@/constants/districts";
@@ -41,21 +42,14 @@ import type {
   TimeOfDayMode,
 } from "@/types/game";
 
+const LOADER_MIN_MS = 1700;
+
 const DynamicCityCanvas = dynamic(
   () =>
     import("@/components/world/CityCanvas").then((mod) => mod.CityCanvas),
   {
     ssr: false,
-    loading: () => (
-      <div className="flex h-full w-full items-center justify-center bg-[#070d1a] text-slate-300">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
-          <p className="text-sm font-medium tracking-wide">
-            Loading Global Gitropolis World...
-          </p>
-        </div>
-      </div>
-    ),
+    loading: () => <CityLoader />,
   }
 );
 
@@ -75,9 +69,23 @@ export function WorldExplorer({
 
   const [engineReady, setEngineReady] = useState(false);
   const [soundMuted, setSoundMuted] = useState(false);
+  const [loaderGone, setLoaderGone] = useState(false);
+  const [loaderDone, setLoaderDone] = useState(false);
   useEffect(() => {
     if (engineReady) setSoundMuted(canvasRef.current?.isSoundMuted() ?? false);
   }, [engineReady]);
+
+  // Keep the loading animation up for at least this long so the skyline finishes building
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoaderDone(true), LOADER_MIN_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!engineReady || !loaderDone) return;
+    const timer = window.setTimeout(() => setLoaderGone(true), 800);
+    return () => window.clearTimeout(timer);
+  }, [engineReady, loaderDone]);
 
   const toggleSound = useCallback(() => {
     const next = !soundMuted;
@@ -248,6 +256,9 @@ export function WorldExplorer({
         onTelemetry={setTelemetry}
         onReady={() => setEngineReady(true)}
       />
+
+      {/* Loading screen stays up until the 3D world has drawn its first frame, then fades out */}
+      {!loaderGone && <CityLoader fading={engineReady && loaderDone} />}
 
       {/* Top HUD Bar */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-col gap-2 p-2.5 sm:p-4 md:flex-row md:items-center md:justify-between">
