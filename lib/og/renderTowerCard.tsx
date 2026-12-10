@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
-import type { TowerData } from "@/types/developer";
+import type { ContributionDay, TowerData } from "@/types/developer";
 
 function buildWindowRows(rows: number, cols: number, seed: number) {
   const result: Array<Array<{ lit: boolean; warm: boolean }>> = [];
@@ -17,6 +17,18 @@ function buildWindowRows(rows: number, cols: number, seed: number) {
     result.push(row);
   }
   return result;
+}
+
+const HEAT_COLORS = ["#1e293b", "#0c4a6e", "#0284c7", "#38bdf8", "#fcd34d"] as const;
+
+/** Splits the daily calendar into week columns (Sunday first), padding the first week. */
+function buildHeatmapWeeks(calendar: ContributionDay[] | undefined) {
+  if (!calendar || calendar.length === 0) return null;
+  const firstDay = new Date(`${calendar[0].date}T00:00:00Z`).getUTCDay();
+  const cells: Array<ContributionDay | null> = [...Array(firstDay).fill(null), ...calendar];
+  const weeks: Array<Array<ContributionDay | null>> = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  return weeks;
 }
 
 /**
@@ -38,6 +50,8 @@ export function renderDeveloperShareCardImage(
 
   const bodyRows = buildWindowRows(Math.max(3, Math.floor(bodyHeight / 22)), 5, tower.appearanceSeed);
   const upperRows = buildWindowRows(Math.max(2, Math.floor(upperHeight / 22)), 4, tower.appearanceSeed + 7);
+  const heatmapWeeks = buildHeatmapWeeks(dev.calendar);
+  const activeDays = dev.calendar?.filter((d) => d.count > 0).length ?? 0;
   const isHttpAvatar = dev.avatarUrl.startsWith("http");
   const initials = dev.username.slice(0, 2).toUpperCase();
 
@@ -241,6 +255,37 @@ export function renderDeveloperShareCardImage(
               </span>
             </div>
           </div>
+
+          {/* Contribution heatmap (real daily data only) */}
+          {heatmapWeeks && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 600 }}>
+                <span style={{ color: "#94a3b8" }}>2026 ACTIVITY</span>
+                <span style={{ color: "#7dd3fc" }}>
+                  {activeDays} active days
+                  {dev.streakDays > 0 ? ` • ${dev.streakDays}-day best streak` : ""}
+                </span>
+              </div>
+              <div style={{ display: "flex", gap: 2 }}>
+                {heatmapWeeks.map((week, wIdx) => (
+                  <div key={wIdx} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                    {week.map((day, dIdx) => (
+                      <div
+                        key={dIdx}
+                        style={{
+                          width: 10,
+                          height: 10,
+                          borderRadius: 2,
+                          background: day ? HEAT_COLORS[day.level] : "transparent",
+                          display: "flex",
+                        }}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Footer Tagline & Plot */}
           <div
