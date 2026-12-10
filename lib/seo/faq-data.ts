@@ -43,7 +43,7 @@ export const GITROPOLIS_FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "How frequently are statistics updated?",
     answer:
-      "Persisted developer profiles use a 15-minute cache freshness window on Gitropolis. Revisiting your profile or searching your username after 15 minutes (or requesting an explicit refresh via ?refresh=1) updates your 2026 commit count and grows your tower in-place on your existing plot.",
+      "Saved developer profiles use a 15-minute cache freshness window on Gitropolis. Revisiting your profile or searching your username after 15 minutes (or requesting an explicit refresh via ?refresh=1) updates your 2026 commit count and grows your tower in-place on your existing plot.",
   },
   {
     question: "Can I share my tower?",

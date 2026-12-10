@@ -47,7 +47,7 @@ export const STATS_FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "Where do the Gitropolis statistics come from?",
     answer:
-      "Every number on this page is computed live from the Gitropolis database: developers whose public GitHub usernames have been searched, their persisted towers, and their public 2026 commit totals. Nothing is estimated or sampled from outside sources.",
+      "Every number on this page is computed live from the Gitropolis database: developers whose public GitHub usernames have been searched, their towers, and their public 2026 commit totals. Nothing is estimated or sampled from outside sources.",
   },
   {
     question: "Do these statistics represent all GitHub developers?",
@@ -57,7 +57,7 @@ export const STATS_FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "What does 'verified from live synced users' mean?",
     answer:
-      "Total commits represented includes every persisted tower. The verified figure counts only profiles that were synced from live GitHub data, as opposed to placeholder or seeded records.",
+      "Total commits represented includes every tower. The verified figure counts only profiles that were synced from live GitHub data, as opposed to placeholder or seeded records.",
   },
   {
     question: "How is tower height measured?",

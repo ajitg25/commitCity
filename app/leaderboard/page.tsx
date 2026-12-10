@@ -120,8 +120,8 @@ export default async function LeaderboardPage() {
               Global Skyline Leaderboard
             </h1>
             <p className="mt-1 text-sm text-slate-400">
-              Every searched GitHub developer, persisted in one expanding global
-              3D metropolis.
+              Every GitHub developer who has been searched, together in one growing
+              3D city.
             </p>
           </div>
 
@@ -141,7 +141,7 @@ export default async function LeaderboardPage() {
           <div className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-4">
             <span className="flex items-center gap-1.5 text-xs text-slate-400">
               <Globe2 className="h-3.5 w-3.5 text-sky-400" />
-              Total Persisted Towers
+              Total Towers
             </span>
             <p className="mt-2 font-mono text-2xl font-extrabold text-white">
               {world.stats.towerCount.toLocaleString()}

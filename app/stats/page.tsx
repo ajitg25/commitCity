@@ -32,7 +32,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "2026 Developer City Statistics & Public Commit Report",
   description:
-    "Live 2026 Gitropolis aggregate report: total persisted towers, verified public GitHub commits, top programming languages, most active city districts and tallest developer monuments.",
+    "Live 2026 Gitropolis aggregate report: total towers, verified public GitHub commits, top programming languages, most active city districts and tallest developer monuments.",
   alternates: {
     canonical: "/stats",
   },
@@ -84,7 +84,7 @@ export default async function CityStatsPage() {
               2026 Gitropolis Global Statistics
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              Real-time aggregate metrics computed directly from persisted
+              Real-time aggregate metrics computed directly from the
               developers, plots and towers inside Gitropolis. Every tower belongs
               to a real GitHub profile that someone searched.
             </p>
@@ -117,7 +117,7 @@ export default async function CityStatsPage() {
           <div className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-5">
             <span className="flex items-center gap-1.5 text-xs text-slate-400">
               <Building2 className="h-4 w-4 text-amber-400" />
-              Persisted 3D Towers
+              3D Towers in the City
             </span>
             <p className="mt-2 font-mono text-3xl font-extrabold text-amber-300">
               {stats.totalTowers.toLocaleString()}
@@ -164,7 +164,7 @@ export default async function CityStatsPage() {
               </h2>
             </div>
             <p className="mt-1 text-xs text-slate-400">
-              Distribution across all persisted developers in the 2026 city.
+              Distribution across all developers in the 2026 city.
             </p>
             <div className="mt-4 space-y-2.5">
               {stats.topLanguages.map((item) => (
@@ -255,7 +255,7 @@ export default async function CityStatsPage() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-extrabold text-white">
-                Tallest Towers Currently Persisted
+                Tallest Towers Right Now
               </h2>
               <p className="text-xs text-slate-400">
                 Highest 2026 towers across real GitHub builders.
