@@ -32,6 +32,8 @@ export interface DeveloperProfile {
   streakDays: number;
   calendar?: ContributionDay[];
   lastSyncedAt: string;
+  /** When this developer first appeared in Gitropolis (database created_at). */
+  joinedAt?: string;
 }
 
 export interface TowerData {

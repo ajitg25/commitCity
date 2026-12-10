@@ -23,6 +23,7 @@ interface SupabaseDeveloperRow {
   data_note: string | null;
   calendar: ContributionDay[] | null;
   last_synced_at: string;
+  created_at?: string;
   towers: { plot_id: string } | Array<{ plot_id: string }> | null;
 }
 
@@ -54,6 +55,7 @@ function mapSupabaseRowToProfile(row: SupabaseDeveloperRow): DeveloperProfile {
     streakDays: row.streak_days,
     calendar: row.calendar ?? undefined,
     lastSyncedAt: row.last_synced_at,
+    joinedAt: row.created_at,
   };
 }
 

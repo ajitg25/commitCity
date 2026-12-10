@@ -51,6 +51,7 @@ interface DeveloperJoinRow {
   data_note: string | null;
   calendar_json: string | null;
   last_synced_at: string;
+  created_at?: string;
   plot_id: string | null;
 }
 
@@ -87,6 +88,7 @@ function rowToProfile(row: DeveloperJoinRow): DeveloperProfile {
     streakDays: row.streak_days,
     calendar,
     lastSyncedAt: row.last_synced_at,
+    joinedAt: row.created_at,
   };
 }
 
