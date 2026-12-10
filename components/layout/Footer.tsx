@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PRODUCT_HUNT_URL } from "@/lib/launch/productHunt";
 
 interface FooterProps {
   transparent?: boolean;
@@ -27,6 +28,20 @@ export function Footer({ transparent = false }: FooterProps) {
           <Link href="/data-and-privacy" className="transition hover:text-white">
             Privacy
           </Link>
+          <a
+            href={PRODUCT_HUNT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#da552f]/50 px-2 py-0.5 text-[#ff8a65] transition hover:border-[#da552f] hover:text-white"
+          >
+            <span
+              aria-hidden="true"
+              className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#da552f] text-[9px] font-bold text-white"
+            >
+              P
+            </span>
+            On Product Hunt
+          </a>
         </nav>
 
         <span>

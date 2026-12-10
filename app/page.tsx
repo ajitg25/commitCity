@@ -9,6 +9,7 @@ import {
   createWebSiteSchema,
 } from "@/components/seo/JsonLd";
 import { getGitropolisRepository } from "@/lib/db/repository";
+import { isProductHuntLaunchWeek } from "@/lib/launch/productHunt";
 import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +41,10 @@ export default async function HomePage() {
       <JsonLd data={createSoftwareAppSchema()} />
       <JsonLd data={createFaqSchema()} />
       <JsonLd data={createHowToSchema()} />
-      <HomeLanding initialDevelopers={developers} />
+      <HomeLanding
+        initialDevelopers={developers}
+        showLaunchBanner={isProductHuntLaunchWeek()}
+      />
     </>
   );
 }

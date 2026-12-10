@@ -4,6 +4,7 @@ import {
   type FaqItem,
   type HowToStepItem,
 } from "@/lib/seo/faq-data";
+import { PRODUCT_HUNT_URL } from "@/lib/launch/productHunt";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/site";
 
 export function createWebSiteSchema() {
@@ -41,6 +42,7 @@ export function createOrganizationSchema() {
     sameAs: [
       "https://x.com/unfiltered_ajit",
       "https://github.com/ajitg25",
+      PRODUCT_HUNT_URL,
     ],
   };
 }
