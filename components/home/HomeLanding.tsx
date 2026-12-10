@@ -15,6 +15,7 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
+import { ProductHuntBanner } from "@/components/launch/ProductHuntBanner";
 import { Footer } from "@/components/layout/Footer";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { Navbar } from "@/components/navigation/Navbar";
@@ -41,6 +42,7 @@ const DynamicCityCanvas = dynamic(
 
 interface HomeLandingProps {
   initialDevelopers: DeveloperProfile[];
+  showLaunchBanner?: boolean;
 }
 
 // Full number below 1M; compact (1.2M) beyond so it fits narrow mobile stat cards.
@@ -53,7 +55,10 @@ function formatStat(value: number): string {
     : value.toLocaleString("en-US");
 }
 
-export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
+export function HomeLanding({
+  initialDevelopers,
+  showLaunchBanner = false,
+}: HomeLandingProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { startNavigation } = useNavigationFeedback();
@@ -97,6 +102,7 @@ export function HomeLanding({ initialDevelopers }: HomeLandingProps) {
 
       <div className="relative z-10 flex min-h-screen flex-col pointer-events-none">
         <div className="pointer-events-auto">
+          {showLaunchBanner && <ProductHuntBanner />}
           <Navbar activeRoute="home" transparent />
         </div>
 
