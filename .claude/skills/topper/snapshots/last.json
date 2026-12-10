@@ -1,62 +1,62 @@
 [
  {
   "rank": 1,
-  "username": "sanskarpan",
-  "name": "Sanskar Pandey",
-  "commits": 19732
+  "username": "standardgalactic",
+  "name": "Cogito Ergo Sum",
+  "commits": 28684
  },
  {
   "rank": 2,
-  "username": "torvalds",
-  "name": "Linus Torvalds",
-  "commits": 3752
+  "username": "sanskarpan",
+  "name": "Sanskar Pandey",
+  "commits": 19739
  },
  {
   "rank": 3,
-  "username": "mitchellh",
-  "name": "Mitchell Hashimoto",
-  "commits": 3210
+  "username": "torvalds",
+  "name": "Linus Torvalds",
+  "commits": 3769
  },
  {
   "rank": 4,
-  "username": "KunjShah95",
-  "name": "Kunj SHAH",
-  "commits": 3130
+  "username": "mitchellh",
+  "name": "Mitchell Hashimoto",
+  "commits": 3220
  },
  {
   "rank": 5,
-  "username": "ayush-that",
-  "name": "shydev",
-  "commits": 1990
+  "username": "KunjShah95",
+  "name": "Kunj SHAH",
+  "commits": 3153
  },
  {
   "rank": 6,
-  "username": "SamanPandey-in",
-  "name": "Saman Pandey",
-  "commits": 1455
+  "username": "ayush-that",
+  "name": "shydev",
+  "commits": 1956
  },
  {
   "rank": 7,
-  "username": "itstheanurag",
-  "name": "Gaurav",
-  "commits": 871
+  "username": "emamhosen1999",
+  "name": "Emam Hosen",
+  "commits": 1864
  },
  {
   "rank": 8,
-  "username": "kaizakin",
-  "name": "Karthik Balasubramanian",
-  "commits": 853
+  "username": "samanx10",
+  "name": "Saman Pandey",
+  "commits": 1474
  },
  {
   "rank": 9,
-  "username": "DarshanKrishna-DK",
-  "name": "Darshan Krishna N",
-  "commits": 692
+  "username": "kaihere14",
+  "name": "Arman Thakur",
+  "commits": 1347
  },
  {
   "rank": 10,
-  "username": "mayoyoyo",
-  "name": "hanson kang",
-  "commits": 663
+  "username": "sarvan-2187",
+  "name": "Sarvan Kumar",
+  "commits": 1148
  }
 ]
