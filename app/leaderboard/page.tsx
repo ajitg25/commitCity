@@ -17,6 +17,11 @@ import { SITE_URL } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
 
+/** The latest arrival, plus anyone who joined within this window, is highlighted. */
+const NEW_MEMBER_WINDOW_MS = 60 * 60 * 1000;
+/** New members ranked below the top 75 are still listed, up to this many. */
+const MAX_EXTRA_NEW_ROWS = 25;
+
 function formatJoinedAgo(joinedAt: string | undefined, now: number): string | null {
   if (!joinedAt) return null;
   const ms = now - new Date(joinedAt).getTime();
@@ -63,16 +68,25 @@ export default async function LeaderboardPage() {
   const now = Date.now();
   const joinedTime = (t: (typeof allRanked)[number]) =>
     t.tower.developer.joinedAt ? new Date(t.tower.developer.joinedAt).getTime() : 0;
-  // Only the single most recent arrival is highlighted
+  // Always the single latest arrival, plus everyone who joined in the last hour
   const latest = allRanked.reduce<(typeof allRanked)[number] | null>(
     (best, t) => (joinedTime(t) > (best ? joinedTime(best) : 0) ? t : best),
     null
   );
-  const latestId = latest?.tower.id ?? null;
+  const newIds = new Set(
+    allRanked
+      .filter((t) => joinedTime(t) > 0 && now - joinedTime(t) < NEW_MEMBER_WINDOW_MS)
+      .map((t) => t.tower.id)
+  );
+  if (latest && joinedTime(latest) > 0) newIds.add(latest.tower.id);
 
-  // Top 75 by rank; if the latest arrival is ranked lower, list them at the bottom so they can still be spotted
-  const rankedTowers =
-    latest && latest.rank > 75 ? [...allRanked.slice(0, 75), latest] : allRanked.slice(0, 75);
+  // Top 75 by rank; new members ranked lower are listed after them so they can still be spotted
+  const extraNew = allRanked
+    .filter((t) => t.rank > 75 && newIds.has(t.tower.id))
+    .sort((a, b) => joinedTime(b) - joinedTime(a))
+    .slice(0, MAX_EXTRA_NEW_ROWS)
+    .sort((a, b) => a.rank - b.rank);
+  const rankedTowers = [...allRanked.slice(0, 75), ...extraNew];
 
   const realCount = developers.filter((d) => d.dataQuality !== "mock").length;
   const tallestHeight = rankedTowers[0]?.tower.virtualHeight ?? 0;
@@ -181,13 +195,13 @@ export default async function LeaderboardPage() {
               </thead>
               <tbody className="divide-y divide-slate-400/10">
                 {rankedTowers.map(({ tower, rank }) => {
-                  const isLatest = tower.id === latestId;
+                  const isNew = newIds.has(tower.id);
                   const joinedAgo = formatJoinedAgo(tower.developer.joinedAt, now);
                   return (
                     <tr
                       key={tower.id}
                       className={`transition hover:bg-slate-800/45 ${
-                        isLatest
+                        isNew
                           ? "border-l-4 border-emerald-400 bg-emerald-400/[0.16]"
                           : rank === 1
                               ? "bg-amber-400/[0.04]"
@@ -240,7 +254,7 @@ export default async function LeaderboardPage() {
                               <p className="font-semibold text-white">
                                 {tower.developer.displayName}
                               </p>
-                              {isLatest && (
+                              {isNew && (
                                 <span className="rounded bg-emerald-400 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-slate-950">
                                   New member
                                 </span>
@@ -253,7 +267,7 @@ export default async function LeaderboardPage() {
                             </div>
                             <p className="font-mono text-xs text-sky-300">
                               @{tower.developer.username} • {tower.developer.primaryLanguage}
-                              {isLatest && joinedAgo ? ` • joined ${joinedAgo}` : ""}
+                              {isNew && joinedAgo ? ` • joined ${joinedAgo}` : ""}
                             </p>
                           </div>
                         </Link>
