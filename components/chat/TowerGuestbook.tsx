@@ -8,7 +8,10 @@ interface TowerGuestbookProps {
 }
 
 /** Guestbook on a developer's tower page. Messages are server-rendered, posting needs GitHub login. */
-export function TowerGuestbook({ username, initialMessages }: TowerGuestbookProps) {
+export function TowerGuestbook({
+  username,
+  initialMessages,
+}: TowerGuestbookProps) {
   return (
     <section
       aria-labelledby="guestbook-heading"

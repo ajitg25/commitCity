@@ -2,7 +2,10 @@
 
 import { MessagesSquare } from "lucide-react";
 import { useEffect, useState } from "react";
-import { openCityChat } from "@/components/chat/openChat";
+import {
+  CHAT_VISIBILITY_EVENT,
+  openCityChat,
+} from "@/components/chat/openChat";
 import { GLOBAL_ROOM, type ChatMessage } from "@/lib/chat/rules";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -11,6 +14,16 @@ const PREVIEW_COUNT = 5;
 /** Live peek at the global chat for the homepage hero. Clicking opens the full chat. */
 export function HomeChatPreview({ className = "" }: { className?: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [chatOpen, setChatOpen] = useState(false);
+
+  // Step aside while the full chat panel is open in the same spot.
+  useEffect(() => {
+    const onVisibility = (e: Event) =>
+      setChatOpen(Boolean((e as CustomEvent<boolean>).detail));
+    window.addEventListener(CHAT_VISIBILITY_EVENT, onVisibility);
+    return () =>
+      window.removeEventListener(CHAT_VISIBILITY_EVENT, onVisibility);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -26,14 +39,25 @@ export function HomeChatPreview({ className = "" }: { className?: string }) {
       ?.channel("home-chat-preview")
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "chat_messages", filter: `room=eq.${GLOBAL_ROOM}` },
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "chat_messages",
+          filter: `room=eq.${GLOBAL_ROOM}`,
+        },
         (payload) =>
-          setMessages((list) => [...list, payload.new as ChatMessage].slice(-PREVIEW_COUNT))
+          setMessages((list) =>
+            [...list, payload.new as ChatMessage].slice(-PREVIEW_COUNT),
+          ),
       )
-      .on("postgres_changes", { event: "DELETE", schema: "public", table: "chat_messages" }, (payload) => {
-        const id = (payload.old as { id?: number }).id;
-        if (id) setMessages((list) => list.filter((m) => m.id !== id));
-      })
+      .on(
+        "postgres_changes",
+        { event: "DELETE", schema: "public", table: "chat_messages" },
+        (payload) => {
+          const id = (payload.old as { id?: number }).id;
+          if (id) setMessages((list) => list.filter((m) => m.id !== id));
+        },
+      )
       .subscribe();
 
     return () => {
@@ -45,7 +69,7 @@ export function HomeChatPreview({ className = "" }: { className?: string }) {
   return (
     <aside
       aria-label="City chat preview"
-      className={`w-full max-w-sm rounded-3xl border border-slate-400/20 bg-[#091224]/85 p-4 shadow-2xl backdrop-blur-xl ${className}`}
+      className={`w-full max-w-sm rounded-3xl transition-opacity duration-200 ${chatOpen ? "pointer-events-none opacity-0" : "opacity-100"} border border-slate-400/20 bg-[#091224]/85 p-4 shadow-2xl backdrop-blur-xl ${className}`}
     >
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -78,7 +102,9 @@ export function HomeChatPreview({ className = "" }: { className?: string }) {
               className="h-6 w-6 shrink-0 rounded-md border border-white/10"
             />
             <p className="min-w-0 text-xs leading-snug text-slate-200">
-              <span className="font-mono font-semibold text-sky-300">@{m.author_username}</span>{" "}
+              <span className="font-mono font-semibold text-sky-300">
+                @{m.author_username}
+              </span>{" "}
               <span className="line-clamp-2 break-words">{m.body}</span>
             </p>
           </li>
