@@ -77,10 +77,10 @@ export function TowerGuestbookBook({
   const signPage = (
     <div className="flex h-full flex-col">
       <p className="font-serif text-xs uppercase tracking-[0.2em] text-stone-500">
-        Sign the book
+        Your note
       </p>
       <h3 className="mt-1 font-serif text-xl font-bold text-stone-800 sm:text-2xl">
-        Sign @{username}&apos;s Guestbook
+        Leave a note for @{username}
       </h3>
 
       <div className="mt-4 flex-1">
@@ -93,7 +93,7 @@ export function TowerGuestbookBook({
         ) : !gb.user ? (
           <div className="space-y-3">
             <p className="text-sm leading-relaxed text-stone-600">
-              Only GitHub developers can sign. Sign in, write one note, and it
+              Only GitHub developers can leave notes. Sign in, write one note, and it
               stays on this tower for good.
             </p>
             <button
@@ -110,8 +110,8 @@ export function TowerGuestbookBook({
             <p className="flex items-center gap-2 font-serif text-lg font-bold text-emerald-700">
               <CheckCircle2 className="h-5 w-5" />
               {justSigned
-                ? "Signed! Thanks for visiting."
-                : "You've signed this book."}
+                ? "Note left! Thanks for visiting."
+                : "You left a note in this book."}
             </p>
             <p className="text-sm text-stone-600">
               One note per visitor. Yours is on the left page.
@@ -146,7 +146,7 @@ export function TowerGuestbookBook({
               ) : (
                 <Feather className="h-4 w-4" />
               )}
-              Sign the book
+              Leave note
             </button>
             <div className="flex items-center justify-between gap-2 text-xs text-stone-500">
               <span className="flex min-w-0 items-center gap-1.5">

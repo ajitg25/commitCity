@@ -258,7 +258,7 @@ export function TowerInspectorPanel({
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/15 px-3.5 py-2.5 text-xs font-bold text-amber-200 transition hover:bg-amber-400/25"
               >
                 <BookOpen className="h-3.5 w-3.5" />
-                Sign @{tower.developer.username}&apos;s Guestbook
+                Leave a note for @{tower.developer.username}
               </button>
 
               {/* Share Actions */}

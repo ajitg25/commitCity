@@ -155,7 +155,7 @@ export function ChatRoom({
   ) : alreadySigned ? (
     <p className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500/10 px-3 py-2.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/25">
       <CheckCircle2 className="h-4 w-4" />
-      You&apos;ve signed this guestbook
+      You&apos;ve left a note here
     </p>
   ) : viewer?.isBanned ? (
     <p className="text-center text-xs text-rose-300">
