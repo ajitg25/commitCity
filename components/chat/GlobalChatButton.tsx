@@ -70,9 +70,20 @@ export function GlobalChatButton({
         }
       >
         {variant === "world" && (
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+          <span
+            className="flex items-center gap-1"
+            title={online !== null ? `${online} online` : undefined}
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+            {online !== null && (
+              <span className="font-mono text-[11px] font-bold text-emerald-300 sm:text-xs">
+                {online}
+                <span className="sr-only"> online</span>
+              </span>
+            )}
           </span>
         )}
         <MessagesSquare className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
@@ -80,15 +91,6 @@ export function GlobalChatButton({
           <>
             <span className="sm:hidden">Chat</span>
             <span className="hidden sm:inline">City Chat</span>
-            {online !== null && (
-              <span
-                aria-label={`${online} online`}
-                title={`${online} online`}
-                className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-emerald-300 ring-1 ring-emerald-400/30"
-              >
-                {online}
-              </span>
-            )}
           </>
         ) : (
           <span>Chat</span>
