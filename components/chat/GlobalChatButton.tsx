@@ -80,6 +80,15 @@ export function GlobalChatButton({
           <>
             <span className="sm:hidden">Chat</span>
             <span className="hidden sm:inline">City Chat</span>
+            {online !== null && (
+              <span
+                aria-label={`${online} online`}
+                title={`${online} online`}
+                className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-emerald-300 ring-1 ring-emerald-400/30"
+              >
+                {online}
+              </span>
+            )}
           </>
         ) : (
           <span>Chat</span>
