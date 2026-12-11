@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Trophy,
 } from "lucide-react";
+import { TowerGuestbook } from "@/components/chat/TowerGuestbook";
 import { ProfileAnalyticsTracker } from "@/components/developer/ProfileAnalyticsTracker";
 import { ShareTowerActions } from "@/components/developer/ShareTowerActions";
 import { Footer } from "@/components/layout/Footer";
@@ -27,6 +28,7 @@ import { DISTRICT_SPECS } from "@/constants/districts";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
 import { getDeveloperYearPath } from "@/lib/seo/profile";
+import type { ChatMessage } from "@/lib/chat/rules";
 import type { DeveloperProfile, TowerData } from "@/types/developer";
 
 function buildHeatmapWeeks(seedKey: string, totalCommits: number): number[][] {
@@ -58,11 +60,13 @@ const HEAT_COLORS = [
 interface DeveloperProfileViewProps {
   developer: DeveloperProfile;
   tower: TowerData;
+  guestbookMessages?: ChatMessage[];
 }
 
 export function DeveloperProfileView({
   developer,
   tower,
+  guestbookMessages = [],
 }: DeveloperProfileViewProps) {
   const tierInfo = getBuildingTier(developer.publicCommits);
 
@@ -362,6 +366,11 @@ export function DeveloperProfileView({
             </div>
           </div>
         </section>
+
+        <TowerGuestbook
+          username={developer.username}
+          initialMessages={guestbookMessages}
+        />
       </main>
       <Footer />
     </div>

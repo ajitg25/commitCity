@@ -12,6 +12,7 @@ export interface GitHubPublicUser {
   bio: string | null;
   location: string | null;
   public_repos: number;
+  created_at?: string;
 }
 
 export interface GitHubPublicRepo {
