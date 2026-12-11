@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { useRef } from "react";
 import { ChatRoom } from "@/components/chat/ChatRoom";
 import { ShareTowerActions } from "@/components/developer/ShareTowerActions";
 import {
@@ -37,6 +38,18 @@ export function TowerInspectorPanel({
   tower,
   onClose,
 }: TowerInspectorPanelProps) {
+  const guestbookRef = useRef<HTMLElement>(null);
+
+  // Scroll the panel to the guestbook and put the cursor in the note box
+  // (or on the GitHub sign-in button when signed out).
+  const goToGuestbook = () => {
+    const section = guestbookRef.current;
+    if (!section) return;
+    section.scrollIntoView({ behavior: "smooth", block: "start" });
+    const target = section.querySelector<HTMLElement>("textarea, button");
+    window.setTimeout(() => target?.focus({ preventScroll: true }), 350);
+  };
+
   return (
     <AnimatePresence>
       {tower && (
@@ -215,7 +228,10 @@ export function TowerInspectorPanel({
             </div>
 
             {/* Guestbook: one note per signed-in GitHub user */}
-            <section aria-label="Guestbook" className="space-y-2.5 rounded-xl border border-slate-400/15 bg-slate-900/40 p-3">
+            <section
+              ref={guestbookRef}
+              aria-label="Guestbook"
+              className="scroll-mt-4 space-y-2.5 rounded-xl border border-slate-400/15 bg-slate-900/40 p-3">
               <h3 className="flex items-center gap-1.5 text-xs font-bold text-white">
                 <BookOpen className="h-3.5 w-3.5 text-amber-300" />
                 Guestbook
@@ -231,6 +247,15 @@ export function TowerInspectorPanel({
 
             {/* Pinned to the bottom of the card so actions never need scrolling */}
             <div className="sticky bottom-0 -mx-5 -mb-4 space-y-2 border-t border-slate-400/15 bg-[#070f20] px-5 pb-4 pt-3">
+              <button
+                type="button"
+                onClick={goToGuestbook}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/15 px-3.5 py-2.5 text-xs font-bold text-amber-200 transition hover:bg-amber-400/25"
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                Sign @{tower.developer.username}&apos;s Guestbook
+              </button>
+
               {/* Share Actions */}
               <ShareTowerActions tower={tower} compact />
 
