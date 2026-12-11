@@ -2,6 +2,7 @@
 
 import { CheckCircle2, Loader2, LogOut, Send } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { EmojiPicker } from "@/components/chat/EmojiPicker";
 import { GithubMark } from "@/components/chat/GithubMark";
 import { timeAgo, useChatRoom } from "@/components/chat/useChatRoom";
 import { MAX_MESSAGE_LENGTH, type ChatMessage } from "@/lib/chat/rules";
@@ -44,6 +45,7 @@ export function ChatRoom({
   } = useChatRoom(room, initialMessages);
   const [draft, setDraft] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
+  const draftRef = useRef<HTMLTextAreaElement>(null);
   const stickToBottom = useRef(true);
 
   // Chat layout: keep pinned to the newest message unless the reader scrolled up.
@@ -165,6 +167,7 @@ export function ChatRoom({
     <form onSubmit={send} className="space-y-1.5">
       <div className="flex items-end gap-2">
         <textarea
+          ref={draftRef}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -178,6 +181,12 @@ export function ChatRoom({
           placeholder={placeholder}
           aria-label={placeholder}
           className="max-h-32 min-h-10 flex-1 resize-none rounded-xl border border-slate-400/20 bg-slate-950/70 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-sky-400/60 focus:outline-none"
+        />
+        <EmojiPicker
+          inputRef={draftRef}
+          value={draft}
+          onChange={setDraft}
+          maxLength={MAX_MESSAGE_LENGTH}
         />
         <button
           type="submit"
