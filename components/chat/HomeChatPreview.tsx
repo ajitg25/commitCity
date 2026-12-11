@@ -2,9 +2,10 @@
 
 import { MessagesSquare } from "lucide-react";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   CHAT_VISIBILITY_EVENT,
-  openCityChat,
+  WORLD_CHAT_HREF,
 } from "@/components/chat/openChat";
 import { GLOBAL_ROOM, type ChatMessage } from "@/lib/chat/rules";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -111,13 +112,12 @@ export function HomeChatPreview({ className = "" }: { className?: string }) {
         ))}
       </ul>
 
-      <button
-        type="button"
-        onClick={openCityChat}
-        className="mt-4 w-full rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-sky-400"
+      <Link
+        href={WORLD_CHAT_HREF}
+        className="mt-4 block w-full rounded-xl bg-sky-500 px-4 py-2.5 text-center text-sm font-bold text-white transition hover:bg-sky-400"
       >
         Join the chat
-      </button>
+      </Link>
     </aside>
   );
 }

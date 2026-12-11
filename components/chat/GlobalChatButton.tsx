@@ -24,6 +24,16 @@ export function GlobalChatButton({
 } = {}) {
   const [open, setOpen] = useState(false);
 
+  // Arriving from a "/world?chat=1" link: open straight away, then tidy the URL.
+  useEffect(() => {
+    if (variant !== "world") return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("chat") !== "1") return;
+    setOpen(true);
+    url.searchParams.delete("chat");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+  }, [variant]);
+
   useEffect(() => {
     const onOpen = () => setOpen(true);
     window.addEventListener(OPEN_CHAT_EVENT, onOpen);

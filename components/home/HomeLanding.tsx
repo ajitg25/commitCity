@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { ProductHuntBanner } from "@/components/launch/ProductHuntBanner";
 import { HomeChatPreview } from "@/components/chat/HomeChatPreview";
-import { openCityChat } from "@/components/chat/openChat";
+import { WORLD_CHAT_HREF } from "@/components/chat/openChat";
 import { Footer } from "@/components/layout/Footer";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { Navbar } from "@/components/navigation/Navbar";
@@ -190,9 +190,8 @@ export function HomeLanding({
                 <span>Explore Global World</span>
               </Link>
 
-              <button
-                type="button"
-                onClick={openCityChat}
+              <Link
+                href={WORLD_CHAT_HREF}
                 className="inline-flex items-center gap-2 rounded-xl border border-sky-400/40 bg-sky-500/15 px-4 py-3 text-sm font-semibold text-sky-200 backdrop-blur-md transition hover:bg-sky-500/25"
               >
                 <span className="relative flex h-2 w-2">
@@ -201,7 +200,7 @@ export function HomeLanding({
                 </span>
                 <MessagesSquare className="h-4 w-4 text-sky-300" />
                 <span>City Chat</span>
-              </button>
+              </Link>
 
               <Link
                 href="/leaderboard"
