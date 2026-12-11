@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { BarChart3, Building2, Globe2, Mail, Trophy } from "lucide-react";
+import { GlobalChatButton } from "@/components/chat/GlobalChatButton";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 
 interface NavbarProps {
@@ -96,6 +97,8 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
               </Link>
             );
           })}
+
+          <GlobalChatButton />
 
           <Link
             href="/world"

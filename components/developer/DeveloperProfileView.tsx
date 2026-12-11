@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Trophy,
 } from "lucide-react";
+import { TowerGuestbook } from "@/components/chat/TowerGuestbook";
 import { ProfileAnalyticsTracker } from "@/components/developer/ProfileAnalyticsTracker";
 import { ShareTowerActions } from "@/components/developer/ShareTowerActions";
 import { Footer } from "@/components/layout/Footer";
@@ -27,6 +28,7 @@ import { DISTRICT_SPECS } from "@/constants/districts";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
 import { getDeveloperYearPath } from "@/lib/seo/profile";
+import type { ChatMessage } from "@/lib/chat/rules";
 import type { DeveloperProfile, TowerData } from "@/types/developer";
 
 function buildHeatmapWeeks(seedKey: string, totalCommits: number): number[][] {
@@ -58,11 +60,13 @@ const HEAT_COLORS = [
 interface DeveloperProfileViewProps {
   developer: DeveloperProfile;
   tower: TowerData;
+  guestbookMessages?: ChatMessage[];
 }
 
 export function DeveloperProfileView({
   developer,
   tower,
+  guestbookMessages = [],
 }: DeveloperProfileViewProps) {
   const tierInfo = getBuildingTier(developer.publicCommits);
 
@@ -116,6 +120,11 @@ export function DeveloperProfileView({
       <Navbar activeRoute="developer" />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-3 py-6 sm:px-6 sm:py-8">
+        <TowerGuestbook
+          username={developer.username}
+          initialMessages={guestbookMessages}
+        />
+
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2.5">
             <Link

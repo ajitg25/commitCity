@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DeveloperProfileView } from "@/components/developer/DeveloperProfileView";
+import { towerRoom } from "@/lib/chat/rules";
+import { listMessagesSafe } from "@/lib/chat/store";
 import {
   buildDeveloperYearMetadata,
   resolveDeveloperProfile,
@@ -29,5 +31,13 @@ export default async function DeveloperYearPage({
     notFound();
   }
 
-  return <DeveloperProfileView developer={developer} tower={tower} />;
+  const guestbookMessages = await listMessagesSafe(towerRoom(developer.username));
+
+  return (
+    <DeveloperProfileView
+      developer={developer}
+      tower={tower}
+      guestbookMessages={guestbookMessages}
+    />
+  );
 }

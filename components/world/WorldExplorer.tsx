@@ -25,6 +25,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { GlobalChatButton } from "@/components/chat/GlobalChatButton";
 import { TowerInspectorPanel } from "@/components/developer/TowerInspectorPanel";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { CityLoader } from "@/components/world/CityLoader";
@@ -45,12 +46,11 @@ import type {
 const LOADER_MIN_MS = 1700;
 
 const DynamicCityCanvas = dynamic(
-  () =>
-    import("@/components/world/CityCanvas").then((mod) => mod.CityCanvas),
+  () => import("@/components/world/CityCanvas").then((mod) => mod.CityCanvas),
   {
     ssr: false,
     loading: () => <CityLoader />,
-  }
+  },
 );
 
 interface WorldExplorerProps {
@@ -93,9 +93,17 @@ export function WorldExplorer({
     canvasRef.current?.setSoundMuted(next);
   }, [soundMuted]);
 
-  const [developers, setDevelopers] = useState<DeveloperProfile[]>(initialDevelopers);
+  const [developers, setDevelopers] =
+    useState<DeveloperProfile[]>(initialDevelopers);
   const [selectedTower, setSelectedTower] = useState<TowerData | null>(null);
   const [hoveredInfo, setHoveredInfo] = useState<HoveredTowerInfo | null>(null);
+  // Where the visitor last pressed, so a tower's guestbook can open from that spot.
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
+  const [bookRequest, setBookRequest] = useState<{
+    x: number;
+    y: number;
+    n: number;
+  } | null>(null);
   const [hoveredPerk, setHoveredPerk] = useState<HoveredPerkInfo | null>(null);
   const [timeMode, setTimeMode] = useState<TimeOfDayMode>("day");
   const [cameraMode, setCameraMode] = useState<CameraMode>(initialCameraMode);
@@ -105,7 +113,7 @@ export function WorldExplorer({
 
   const worldData = useMemo(
     () => generateCityWorld({ cityId: "global", developers }),
-    [developers]
+    [developers],
   );
 
   const topThreeTowers = useMemo(
@@ -113,7 +121,7 @@ export function WorldExplorer({
       worldData.towers
         .filter((t) => t.cityRank >= 1 && t.cityRank <= 3)
         .sort((a, b) => a.cityRank - b.cityRank),
-    [worldData]
+    [worldData],
   );
 
   useEffect(() => {
@@ -129,7 +137,7 @@ export function WorldExplorer({
     if (handledInitialFocusRef.current === focusKey) return;
 
     const match = worldData.towers.find(
-      (t) => t.developer.username.toLowerCase() === focusKey
+      (t) => t.developer.username.toLowerCase() === focusKey,
     );
     if (match && canvasRef.current) {
       handledInitialFocusRef.current = focusKey;
@@ -156,6 +164,11 @@ export function WorldExplorer({
   const handleCanvasTowerSelect = useCallback((tower: TowerData | null) => {
     triggerHaptic(tower ? "select" : "light");
     setSelectedTower(tower);
+    // Clicking a tower opens its guestbook, flying out from the click point.
+    const at = lastPointerRef.current;
+    if (tower && at) {
+      setBookRequest((prev) => ({ x: at.x, y: at.y, n: (prev?.n ?? 0) + 1 }));
+    }
   }, []);
 
   const handleSelectTowerFromUI = useCallback((tower: TowerData) => {
@@ -171,20 +184,20 @@ export function WorldExplorer({
       setStatusMessage(null);
       try {
         const res = await fetch(
-          `/api/github/search?username=${encodeURIComponent(username)}`
+          `/api/github/search?username=${encodeURIComponent(username)}`,
         );
         const data = await res.json();
         if (!res.ok || !data.developer) {
           triggerHaptic("warning");
           setStatusMessage(
-            data.error || `Could not retrieve public profile for @${username}.`
+            data.error || `Could not retrieve public profile for @${username}.`,
           );
           return;
         }
         const dev: DeveloperProfile = data.developer;
         const nextDevelopers = [
           ...developers.filter(
-            (d) => d.username.toLowerCase() !== dev.username.toLowerCase()
+            (d) => d.username.toLowerCase() !== dev.username.toLowerCase(),
           ),
           dev,
         ];
@@ -196,27 +209,28 @@ export function WorldExplorer({
           developers: nextDevelopers,
         });
         const placed = nextWorld.towers.find(
-          (t) => t.developer.username.toLowerCase() === dev.username.toLowerCase()
+          (t) =>
+            t.developer.username.toLowerCase() === dev.username.toLowerCase(),
         );
         if (placed?.cityRank === 1) {
           setStatusMessage(
-            `👑 New #1 Gold Crown! @${dev.username} claimed the tallest tower (${dev.publicCommits.toLocaleString()} commits)!`
+            `👑 New #1 Gold Crown! @${dev.username} claimed the tallest tower (${dev.publicCommits.toLocaleString()} commits)!`,
           );
         } else if (placed?.cityRank === 2) {
           setStatusMessage(
-            `👑 #2 Silver Crown! @${dev.username} claimed Rank #2 (${dev.publicCommits.toLocaleString()} commits)!`
+            `👑 #2 Silver Crown! @${dev.username} claimed Rank #2 (${dev.publicCommits.toLocaleString()} commits)!`,
           );
         } else if (placed?.cityRank === 3) {
           setStatusMessage(
-            `👑 #3 Bronze Crown! @${dev.username} claimed Rank #3 (${dev.publicCommits.toLocaleString()} commits)!`
+            `👑 #3 Bronze Crown! @${dev.username} claimed Rank #3 (${dev.publicCommits.toLocaleString()} commits)!`,
           );
         } else if (placed?.isTopTen) {
           setStatusMessage(
-            `🏆 Top 10! @${dev.username} entered at Rank #${placed.cityRank} (${dev.publicCommits.toLocaleString()} commits).`
+            `🏆 Top 10! @${dev.username} entered at Rank #${placed.cityRank} (${dev.publicCommits.toLocaleString()} commits).`,
           );
         } else {
           setStatusMessage(
-            `Saved @${dev.username} (${dev.publicCommits.toLocaleString()} commits) at ${dev.assignedPlotCode ?? "new plot"}.`
+            `Saved @${dev.username} (${dev.publicCommits.toLocaleString()} commits) at ${dev.assignedPlotCode ?? "new plot"}.`,
           );
         }
         if (placed) {
@@ -232,7 +246,7 @@ export function WorldExplorer({
         setIsLookingUp(false);
       }
     },
-    [developers]
+    [developers],
   );
 
   const setFlightThruster = (input: {
@@ -244,14 +258,19 @@ export function WorldExplorer({
   };
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#070d1a]">
+    <div
+      className="relative h-screen w-screen overflow-hidden bg-[#070d1a]"
+      onPointerDownCapture={(e) => {
+        lastPointerRef.current = { x: e.clientX, y: e.clientY };
+      }}
+    >
       {/* 3D WebGL Game Viewport */}
       <DynamicCityCanvas
         ref={canvasRef}
         worldData={worldData}
         onTowerSelect={handleCanvasTowerSelect}
         onTowerHover={setHoveredInfo}
-            onPerkHover={setHoveredPerk}
+        onPerkHover={setHoveredPerk}
         onCameraModeChange={setCameraMode}
         onTelemetry={setTelemetry}
         onReady={() => setEngineReady(true)}
@@ -300,9 +319,24 @@ export function WorldExplorer({
           <div className="flex items-center gap-0.5 rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1 shadow-xl backdrop-blur-xl sm:gap-1 sm:p-1.5">
             {(
               [
-                { id: "orbit", label: "Orbit", Icon: Orbit, hint: "Orbit Mode" },
-                { id: "fly", label: "Fly", Icon: Plane, hint: "Free-Flight Drone (F)" },
-                { id: "tour", label: "Tour", Icon: Navigation, hint: "Autopilot Skyline Tour (T)" },
+                {
+                  id: "orbit",
+                  label: "Orbit",
+                  Icon: Orbit,
+                  hint: "Orbit Mode",
+                },
+                {
+                  id: "fly",
+                  label: "Fly",
+                  Icon: Plane,
+                  hint: "Free-Flight Drone (F)",
+                },
+                {
+                  id: "tour",
+                  label: "Tour",
+                  Icon: Navigation,
+                  hint: "Autopilot Skyline Tour (T)",
+                },
               ] as const
             ).map(({ id, label, Icon, hint }) => (
               <button
@@ -349,6 +383,8 @@ export function WorldExplorer({
             ))}
           </div>
 
+          <GlobalChatButton variant="world" />
+
           <Link
             href="/leaderboard"
             className="flex h-9 items-center gap-1.5 rounded-2xl border border-slate-400/20 bg-[#091224]/88 px-2.5 text-[11px] font-semibold text-amber-300 shadow-xl backdrop-blur-xl transition hover:bg-slate-800 sm:h-10 sm:px-3.5 sm:text-xs"
@@ -381,9 +417,7 @@ export function WorldExplorer({
           ) : (
             <>
               <Navigation className="h-3.5 w-3.5 shrink-0 animate-pulse text-amber-300" />
-              <span className="font-semibold text-amber-200">
-                Skyline Tour
-              </span>
+              <span className="font-semibold text-amber-200">Skyline Tour</span>
               <button
                 type="button"
                 onClick={() => handleCameraModeChange("fly")}
@@ -488,7 +522,8 @@ export function WorldExplorer({
           </div>
           <div className="mt-0.5 flex items-center gap-2 text-[11px] text-slate-300">
             <span className="font-semibold text-sky-300">
-              {hoveredInfo.tower.developer.publicCommits.toLocaleString()} commits
+              {hoveredInfo.tower.developer.publicCommits.toLocaleString()}{" "}
+              commits
             </span>
             <span>•</span>
             <span className="text-amber-300">
@@ -497,6 +532,9 @@ export function WorldExplorer({
           </div>
           <p className="mt-0.5 text-[10px] text-slate-400">
             {hoveredInfo.tower.tierName} • Ring {hoveredInfo.tower.ring}
+          </p>
+          <p className="mt-1.5 border-t border-amber-300/20 pt-1.5 text-[11px] font-semibold text-amber-300">
+            📖 Leave a note for @{hoveredInfo.tower.developer.username}
           </p>
         </div>
       )}
@@ -511,19 +549,26 @@ export function WorldExplorer({
           }}
         >
           <div className="flex items-center justify-between gap-2">
-            <p className="font-mono font-bold text-white">{hoveredPerk.title}</p>
+            <p className="font-mono font-bold text-white">
+              {hoveredPerk.title}
+            </p>
             <span className="rounded bg-amber-400/25 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">
               {hoveredPerk.badge}
             </span>
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-300">{hoveredPerk.subtitle}</p>
-          <p className="mt-0.5 text-[10px] font-semibold text-sky-300">{hoveredPerk.hint}</p>
+          <p className="mt-0.5 text-[11px] text-slate-300">
+            {hoveredPerk.subtitle}
+          </p>
+          <p className="mt-0.5 text-[10px] font-semibold text-sky-300">
+            {hoveredPerk.hint}
+          </p>
         </div>
       )}
 
       {/* Developer Inspector Slide-over */}
       <TowerInspectorPanel
         tower={selectedTower}
+        bookRequest={bookRequest}
         onClose={() => {
           setSelectedTower(null);
           canvasRef.current?.selectTower(null, false);
@@ -575,7 +620,7 @@ export function WorldExplorer({
                 onClick={() =>
                   canvasRef.current?.focusDistrict(
                     district.center.x,
-                    district.center.z
+                    district.center.z,
                   )
                 }
                 className="flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition hover:bg-slate-700 hover:text-white sm:text-xs"
@@ -627,8 +672,8 @@ export function WorldExplorer({
                   className="font-mono font-semibold text-sky-300 hover:text-amber-300"
                 >
                   @unfiltered_ajit
-                </a>
-                {" "}• Music: “Easy Lemon” by{" "}
+                </a>{" "}
+                • Music: “Easy Lemon” by{" "}
                 <a
                   href="https://incompetech.com"
                   target="_blank"
@@ -676,7 +721,11 @@ export function WorldExplorer({
                 title={soundMuted ? "Sound off" : "Sound on"}
                 className="rounded-xl p-1.5 text-slate-200 hover:bg-slate-800"
               >
-                {soundMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                {soundMuted ? (
+                  <VolumeX className="h-4 w-4" />
+                ) : (
+                  <Volume2 className="h-4 w-4" />
+                )}
               </button>
               <button
                 type="button"
@@ -696,7 +745,9 @@ export function WorldExplorer({
             <button
               type="button"
               onClick={() => canvasRef.current?.zoomIn()}
-              title={cameraMode === "fly" ? "Increase Flight Speed" : "Zoom In (+)"}
+              title={
+                cameraMode === "fly" ? "Increase Flight Speed" : "Zoom In (+)"
+              }
               aria-label="Zoom In"
               className="rounded-xl p-2 text-slate-200 transition hover:bg-slate-800 hover:text-white"
             >
@@ -705,7 +756,9 @@ export function WorldExplorer({
             <button
               type="button"
               onClick={() => canvasRef.current?.zoomOut()}
-              title={cameraMode === "fly" ? "Decrease Flight Speed" : "Zoom Out (-)"}
+              title={
+                cameraMode === "fly" ? "Decrease Flight Speed" : "Zoom Out (-)"
+              }
               aria-label="Zoom Out"
               className="rounded-xl p-2 text-slate-200 transition hover:bg-slate-800 hover:text-white"
             >
@@ -719,7 +772,11 @@ export function WorldExplorer({
               title={soundMuted ? "Sound off" : "Sound on"}
               className="rounded-xl p-2 text-slate-200 transition hover:bg-slate-800 hover:text-white"
             >
-              {soundMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              {soundMuted ? (
+                <VolumeX className="h-4 w-4" />
+              ) : (
+                <Volume2 className="h-4 w-4" />
+              )}
             </button>
             <button
               type="button"

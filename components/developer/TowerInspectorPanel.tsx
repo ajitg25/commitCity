@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  BookOpen,
   ArrowUpRight,
   Building2,
   Code2,
@@ -15,6 +16,8 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
+import { TowerGuestbookBook } from "@/components/chat/TowerGuestbookBook";
 import { ShareTowerActions } from "@/components/developer/ShareTowerActions";
 import {
   PendingLinkIcon,
@@ -28,12 +31,35 @@ import type { TowerData } from "@/types/developer";
 interface TowerInspectorPanelProps {
   tower: TowerData | null;
   onClose: () => void;
+  /** Bumped (n) on each tower click; opens the guestbook from screen point x,y. */
+  bookRequest?: { x: number; y: number; n: number } | null;
 }
 
 export function TowerInspectorPanel({
   tower,
   onClose,
+  bookRequest = null,
 }: TowerInspectorPanelProps) {
+  const [bookOpen, setBookOpen] = useState(false);
+  const [bookOrigin, setBookOrigin] = useState<{ x: number; y: number } | null>(
+    null,
+  );
+  // Close the book when a different tower is picked (set during render, not in
+  // an effect, so the book's own "reopen after login" effect isn't overridden).
+  const towerId = tower?.id ?? null;
+  const [bookTowerId, setBookTowerId] = useState(towerId);
+  if (bookTowerId !== towerId) {
+    setBookTowerId(towerId);
+    setBookOpen(false);
+  }
+  // A tower click asks for the book: open it from where the visitor clicked.
+  const [seenBookRequest, setSeenBookRequest] = useState(bookRequest?.n ?? 0);
+  if (bookRequest && bookRequest.n !== seenBookRequest) {
+    setSeenBookRequest(bookRequest.n);
+    setBookOrigin({ x: bookRequest.x, y: bookRequest.y });
+    setBookOpen(true);
+  }
+
   return (
     <AnimatePresence>
       {tower && (
@@ -75,7 +101,7 @@ export function TowerInspectorPanel({
                     className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold text-slate-950"
                     style={{
                       backgroundColor: getBuildingTier(
-                        tower.developer.publicCommits
+                        tower.developer.publicCommits,
                       ).badgeColor,
                     }}
                   >
@@ -183,7 +209,9 @@ export function TowerInspectorPanel({
               </div>
               <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
                 <span>Persistent Plot ID</span>
-                <span className="font-mono text-slate-200">{tower.plotCode}</span>
+                <span className="font-mono text-slate-200">
+                  {tower.plotCode}
+                </span>
               </div>
               <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
                 <span>Latest Public Repo</span>
@@ -211,8 +239,28 @@ export function TowerInspectorPanel({
               </span>
             </div>
 
+            <TowerGuestbookBook
+              key={tower.developer.username}
+              username={tower.developer.username}
+              open={bookOpen}
+              origin={bookOrigin}
+              onOpenChange={setBookOpen}
+            />
+
             {/* Pinned to the bottom of the card so actions never need scrolling */}
             <div className="sticky bottom-0 -mx-5 -mb-4 space-y-2 border-t border-slate-400/15 bg-[#070f20] px-5 pb-4 pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setBookOrigin(null);
+                  setBookOpen(true);
+                }}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/15 px-3.5 py-2.5 text-xs font-bold text-amber-200 transition hover:bg-amber-400/25"
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                Leave a note for @{tower.developer.username}
+              </button>
+
               {/* Share Actions */}
               <ShareTowerActions tower={tower} compact />
 
