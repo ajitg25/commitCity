@@ -1,298 +1,478 @@
 {
-  "date": "2026-12-10",
-  "day": 3,
+  "date": "2026-12-11",
+  "day": 4,
   "totals": {
-    "developers": 58,
-    "totalCommits": 45876,
+    "developers": 86,
+    "totalCommits": 85848,
     "byQuality": {
-      "verified": 58
+      "verified": 86
     },
-    "zeroCommit": 8
+    "zeroCommit": 11
   },
   "changes": {
-    "since": "2026-12-08",
-    "newDevelopers": 6,
+    "since": "2026-12-10",
+    "newDevelopers": 28,
     "joined": [
-      "Hardik180704",
-      "MehulGarg22",
-      "rohanbagel",
-      "Zyrexam",
-      "Anantgoel2005",
-      "harshabakku"
+      "standardgalactic",
+      "emamhosen1999",
+      "Lootziffer666",
+      "VijetHegde604",
+      "sarvan-2187",
+      "SanTiwari07",
+      "ak495867",
+      "drewsum",
+      "rnagulapalle",
+      "codex-dev",
+      "delize",
+      "armoredglock",
+      "Subham503",
+      "Elitsuv",
+      "OverDsh",
+      "madhugoutham",
+      "Manish-dev38",
+      "nameisnarayana7",
+      "hny287",
+      "sai-sahith7",
+      "Aritra-01",
+      "me-sanath",
+      "TThimmesh",
+      "deluxe",
+      "ErikJhonatta",
+      "ekn-j",
+      "yash-scapia",
+      "ekthar"
     ],
     "rankMoves": [
       {
-        "username": "tailaiying32",
-        "from": 15,
-        "to": 14
+        "username": "sanskarpan",
+        "from": 1,
+        "to": 2
       },
       {
-        "username": "maxmandia",
-        "from": 14,
+        "username": "torvalds",
+        "from": 2,
+        "to": 3
+      },
+      {
+        "username": "mitchellh",
+        "from": 3,
+        "to": 4
+      },
+      {
+        "username": "KunjShah95",
+        "from": 4,
+        "to": 5
+      },
+      {
+        "username": "ayush-that",
+        "from": 5,
+        "to": 6
+      },
+      {
+        "username": "samanx10",
+        "from": 6,
+        "to": 8
+      },
+      {
+        "username": "kaihere14",
+        "from": 7,
+        "to": 9
+      },
+      {
+        "username": "KunalSiyag",
+        "from": 8,
         "to": 15
       },
       {
-        "username": "dev778g-me",
-        "from": 16,
+        "username": "itstheanurag",
+        "from": 9,
+        "to": 16
+      },
+      {
+        "username": "kaizakin",
+        "from": 10,
+        "to": 17
+      },
+      {
+        "username": "chandan0000001",
+        "from": 12,
         "to": 19
       },
       {
-        "username": "avinxshKD",
-        "from": 17,
+        "username": "DarshanKrishna-DK",
+        "from": 11,
         "to": 20
       },
       {
-        "username": "Rupam-Mondal",
-        "from": 18,
+        "username": "mayoyoyo",
+        "from": 13,
         "to": 21
       },
       {
-        "username": "karpathy",
-        "from": 19,
+        "username": "tailaiying32",
+        "from": 14,
+        "to": 22
+      },
+      {
+        "username": "maxmandia",
+        "from": 15,
         "to": 23
       },
       {
-        "username": "NotAditya01",
-        "from": 20,
+        "username": "Hardik180704",
+        "from": 16,
         "to": 24
       },
       {
-        "username": "ajitg25",
-        "from": 21,
-        "to": 25
-      },
-      {
-        "username": "Avimanyu8008",
-        "from": 22,
+        "username": "MehulGarg22",
+        "from": 17,
         "to": 26
       },
       {
-        "username": "manojkulkarni123",
-        "from": 23,
+        "username": "rohanbagel",
+        "from": 18,
         "to": 28
       },
       {
-        "username": "KrrishR05",
-        "from": 24,
+        "username": "dev778g-me",
+        "from": 19,
         "to": 29
       },
       {
-        "username": "hariomkhonde108",
-        "from": 25,
-        "to": 30
-      },
-      {
-        "username": "mikedeblin",
-        "from": 26,
+        "username": "avinxshKD",
+        "from": 20,
         "to": 31
       },
       {
-        "username": "Sandipan-seth",
-        "from": 27,
-        "to": 32
-      },
-      {
-        "username": "Vicentesan",
-        "from": 28,
+        "username": "Zyrexam",
+        "from": 22,
         "to": 33
       },
       {
-        "username": "backuprp2temp-oss",
-        "from": 29,
+        "username": "Rupam-Mondal",
+        "from": 21,
         "to": 34
       },
       {
-        "username": "tahaxerel",
-        "from": 30,
+        "username": "karpathy",
+        "from": 23,
         "to": 35
       },
       {
-        "username": "Vyom-26",
-        "from": 31,
+        "username": "NotAditya01",
+        "from": 24,
         "to": 36
       },
       {
-        "username": "snehshahh",
-        "from": 32,
+        "username": "ajitg25",
+        "from": 25,
         "to": 37
       },
       {
-        "username": "mishrabhilash",
-        "from": 33,
-        "to": 38
-      },
-      {
-        "username": "harshmittal1750",
-        "from": 34,
-        "to": 39
-      },
-      {
-        "username": "itsviv0",
-        "from": 35,
+        "username": "Avimanyu8008",
+        "from": 26,
         "to": 40
       },
       {
-        "username": "sh1vanshgaur",
-        "from": 36,
+        "username": "Anantgoel2005",
+        "from": 27,
         "to": 41
       },
       {
-        "username": "pranshugupta01",
-        "from": 37,
-        "to": 42
-      },
-      {
-        "username": "Pratyush",
-        "from": 38,
+        "username": "manojkulkarni123",
+        "from": 28,
         "to": 43
       },
       {
-        "username": "Shravan-Parikh",
-        "from": 39,
+        "username": "KrrishR05",
+        "from": 29,
         "to": 44
       },
       {
-        "username": "Sanchitbajaj02",
-        "from": 40,
-        "to": 45
-      },
-      {
-        "username": "levelsio",
-        "from": 41,
-        "to": 46
-      },
-      {
-        "username": "Atharv12377",
-        "from": 42,
+        "username": "mikedeblin",
+        "from": 31,
         "to": 47
       },
       {
-        "username": "jaishankar101",
-        "from": 43,
+        "username": "hariomkhonde108",
+        "from": 30,
         "to": 48
       },
       {
-        "username": "guptabittu998",
-        "from": 44,
+        "username": "Sandipan-seth",
+        "from": 32,
         "to": 49
       },
       {
-        "username": "swaroopb2001",
-        "from": 45,
+        "username": "backuprp2temp-oss",
+        "from": 34,
         "to": 50
       },
       {
-        "username": "nisha-2408",
-        "from": 46,
+        "username": "tahaxerel",
+        "from": 35,
         "to": 51
       },
       {
-        "username": "abc",
-        "from": 47,
+        "username": "Vyom-26",
+        "from": 36,
         "to": 52
       },
       {
-        "username": "akankshkonduruu",
-        "from": 48,
+        "username": "snehshahh",
+        "from": 37,
         "to": 53
       },
       {
-        "username": "ShyDev",
-        "from": 49,
+        "username": "sh1vanshgaur",
+        "from": 41,
         "to": 54
       },
       {
-        "username": "Dev778g",
-        "from": 50,
-        "to": 55
-      },
-      {
-        "username": "pratyush-1966",
-        "from": 51,
+        "username": "Vicentesan",
+        "from": 33,
         "to": 56
       },
       {
-        "username": "pewdiepie",
-        "from": 52,
+        "username": "mishrabhilash",
+        "from": 38,
         "to": 57
+      },
+      {
+        "username": "harshmittal1750",
+        "from": 39,
+        "to": 58
+      },
+      {
+        "username": "itsviv0",
+        "from": 40,
+        "to": 59
+      },
+      {
+        "username": "pranshugupta01",
+        "from": 42,
+        "to": 60
+      },
+      {
+        "username": "Pratyush",
+        "from": 43,
+        "to": 61
+      },
+      {
+        "username": "Shravan-Parikh",
+        "from": 44,
+        "to": 62
+      },
+      {
+        "username": "Sanchitbajaj02",
+        "from": 45,
+        "to": 63
+      },
+      {
+        "username": "levelsio",
+        "from": 46,
+        "to": 64
+      },
+      {
+        "username": "Atharv12377",
+        "from": 47,
+        "to": 65
+      },
+      {
+        "username": "jaishankar101",
+        "from": 48,
+        "to": 70
+      },
+      {
+        "username": "guptabittu998",
+        "from": 49,
+        "to": 71
+      },
+      {
+        "username": "swaroopb2001",
+        "from": 50,
+        "to": 73
+      },
+      {
+        "username": "nisha-2408",
+        "from": 51,
+        "to": 76
+      },
+      {
+        "username": "abc",
+        "from": 52,
+        "to": 77
+      },
+      {
+        "username": "akankshkonduruu",
+        "from": 53,
+        "to": 78
+      },
+      {
+        "username": "ShyDev",
+        "from": 54,
+        "to": 79
+      },
+      {
+        "username": "Dev778g",
+        "from": 55,
+        "to": 80
+      },
+      {
+        "username": "pratyush-1966",
+        "from": 56,
+        "to": 81
+      },
+      {
+        "username": "pewdiepie",
+        "from": 57,
+        "to": 82
+      },
+      {
+        "username": "harshabakku",
+        "from": 58,
+        "to": 83
       }
     ]
   },
   "leaderboard": [
     {
       "rank": 1,
-      "username": "sanskarpan",
-      "name": "Sanskar Pandey",
-      "commits": 19738,
-      "streak": 106,
-      "language": "Go",
+      "username": "standardgalactic",
+      "name": "Cogito Ergo Sum",
+      "commits": 28696,
+      "streak": 82,
+      "language": "TeX",
       "quality": "verified"
     },
     {
       "rank": 2,
+      "username": "sanskarpan",
+      "name": "Sanskar Pandey",
+      "commits": 19743,
+      "streak": 108,
+      "language": "Go",
+      "quality": "verified"
+    },
+    {
+      "rank": 3,
       "username": "torvalds",
       "name": "Linus Torvalds",
-      "commits": 3763,
+      "commits": 3775,
       "streak": 104,
       "language": "C",
       "quality": "verified"
     },
     {
-      "rank": 3,
+      "rank": 4,
       "username": "mitchellh",
       "name": "Mitchell Hashimoto",
-      "commits": 3212,
-      "streak": 343,
+      "commits": 3228,
+      "streak": 345,
       "language": "Zig",
       "quality": "verified"
     },
     {
-      "rank": 4,
+      "rank": 5,
       "username": "KunjShah95",
       "name": "Kunj SHAH",
-      "commits": 3153,
+      "commits": 3158,
       "streak": 47,
       "language": "TypeScript",
       "quality": "verified"
     },
     {
-      "rank": 5,
+      "rank": 6,
       "username": "ayush-that",
       "name": "shydev",
-      "commits": 1956,
+      "commits": 1988,
       "streak": 48,
       "language": "TypeScript",
       "quality": "verified"
     },
     {
-      "rank": 6,
-      "username": "samanx10",
-      "name": "Saman Pandey",
-      "commits": 1465,
-      "streak": 35,
-      "language": "JavaScript",
-      "quality": "verified"
-    },
-    {
       "rank": 7,
-      "username": "kaihere14",
-      "name": "Arman Thakur",
-      "commits": 1347,
-      "streak": 343,
-      "language": "TypeScript",
+      "username": "emamhosen1999",
+      "name": "Emam Hosen",
+      "commits": 1865,
+      "streak": 11,
+      "language": "PHP",
       "quality": "verified"
     },
     {
       "rank": 8,
+      "username": "samanx10",
+      "name": "Saman Pandey",
+      "commits": 1475,
+      "streak": 37,
+      "language": "TypeScript",
+      "quality": "verified"
+    },
+    {
+      "rank": 9,
+      "username": "kaihere14",
+      "name": "Arman Thakur",
+      "commits": 1349,
+      "streak": 345,
+      "language": "TypeScript",
+      "quality": "verified"
+    },
+    {
+      "rank": 10,
+      "username": "Lootziffer666",
+      "name": "Christian Amine",
+      "commits": 1348,
+      "streak": 21,
+      "language": "TypeScript",
+      "quality": "verified"
+    },
+    {
+      "rank": 11,
+      "username": "VijetHegde604",
+      "name": "Vijet Hegde",
+      "commits": 1204,
+      "streak": 16,
+      "language": "Python",
+      "quality": "verified"
+    },
+    {
+      "rank": 12,
+      "username": "sarvan-2187",
+      "name": "Sarvan Kumar",
+      "commits": 1146,
+      "streak": 115,
+      "language": "TypeScript",
+      "quality": "verified"
+    },
+    {
+      "rank": 13,
+      "username": "SanTiwari07",
+      "name": "Sanskar Tiwari",
+      "commits": 1110,
+      "streak": 8,
+      "language": "Python",
+      "quality": "verified"
+    },
+    {
+      "rank": 14,
+      "username": "ak495867",
+      "name": "Ak",
+      "commits": 946,
+      "streak": 17,
+      "language": "Python",
+      "quality": "verified"
+    },
+    {
+      "rank": 15,
       "username": "KunalSiyag",
       "name": "Kunal Siyag",
-      "commits": 920,
+      "commits": 929,
       "streak": 34,
       "language": "JavaScript",
       "quality": "verified"
     },
     {
-      "rank": 9,
+      "rank": 16,
       "username": "itstheanurag",
       "name": "Gaurav",
       "commits": 885,
@@ -301,52 +481,61 @@
       "quality": "verified"
     },
     {
-      "rank": 10,
+      "rank": 17,
       "username": "kaizakin",
       "name": "Karthik Balasubramanian",
-      "commits": 855,
+      "commits": 856,
       "streak": 19,
       "language": "Go",
       "quality": "verified"
     },
     {
-      "rank": 11,
-      "username": "DarshanKrishna-DK",
-      "name": "Darshan Krishna N",
-      "commits": 692,
-      "streak": 11,
-      "language": "TypeScript",
+      "rank": 18,
+      "username": "drewsum",
+      "name": "Drewsum",
+      "commits": 722,
+      "streak": 24,
+      "language": "C",
       "quality": "verified"
     },
     {
-      "rank": 12,
+      "rank": 19,
       "username": "chandan0000001",
       "name": "CHANDAN",
-      "commits": 681,
+      "commits": 713,
       "streak": 48,
       "language": "TypeScript",
       "quality": "verified"
     },
     {
-      "rank": 13,
+      "rank": 20,
+      "username": "DarshanKrishna-DK",
+      "name": "Darshan Krishna N",
+      "commits": 695,
+      "streak": 13,
+      "language": "TypeScript",
+      "quality": "verified"
+    },
+    {
+      "rank": 21,
       "username": "mayoyoyo",
       "name": "hanson kang",
-      "commits": 663,
+      "commits": 664,
       "streak": 15,
       "language": "TypeScript",
       "quality": "verified"
     },
     {
-      "rank": 14,
+      "rank": 22,
       "username": "tailaiying32",
       "name": "Tailai Ying",
-      "commits": 616,
+      "commits": 629,
       "streak": 24,
       "language": "Python",
       "quality": "verified"
     },
     {
-      "rank": 15,
+      "rank": 23,
       "username": "maxmandia",
       "name": "Max",
       "commits": 609,
@@ -355,25 +544,43 @@
       "quality": "verified"
     },
     {
-      "rank": 16,
+      "rank": 24,
       "username": "Hardik180704",
       "name": "Hardik Sharma",
-      "commits": 599,
+      "commits": 601,
       "streak": 69,
       "language": "TypeScript",
       "quality": "verified"
     },
     {
-      "rank": 17,
+      "rank": 25,
+      "username": "rnagulapalle",
+      "name": "Raj Nagulapalle",
+      "commits": 585,
+      "streak": 37,
+      "language": "Python",
+      "quality": "verified"
+    },
+    {
+      "rank": 26,
       "username": "MehulGarg22",
       "name": "Mehul Garg",
-      "commits": 528,
+      "commits": 532,
       "streak": 15,
       "language": "JavaScript",
       "quality": "verified"
     },
     {
-      "rank": 18,
+      "rank": 27,
+      "username": "codex-dev",
+      "name": "Ravindu Fernando",
+      "commits": 522,
+      "streak": 7,
+      "language": "Java",
+      "quality": "verified"
+    },
+    {
+      "rank": 28,
       "username": "rohanbagel",
       "name": "Rohan Benegal",
       "commits": 485,
@@ -382,7 +589,7 @@
       "quality": "verified"
     },
     {
-      "rank": 19,
+      "rank": 29,
       "username": "dev778g-me",
       "name": "Dev",
       "commits": 425,
@@ -391,34 +598,52 @@
       "quality": "verified"
     },
     {
-      "rank": 20,
+      "rank": 30,
+      "username": "delize",
+      "name": "Andrew Doering",
+      "commits": 419,
+      "streak": 117,
+      "language": "Python",
+      "quality": "verified"
+    },
+    {
+      "rank": 31,
       "username": "avinxshKD",
       "name": "Avinash Kumar Deepak",
-      "commits": 390,
+      "commits": 408,
       "streak": 39,
       "language": "TypeScript",
       "quality": "verified"
     },
     {
-      "rank": 21,
-      "username": "Rupam-Mondal",
-      "name": "Rupam",
-      "commits": 248,
-      "streak": 10,
-      "language": "JavaScript",
+      "rank": 32,
+      "username": "armoredglock",
+      "name": "Sagnik Datta",
+      "commits": 343,
+      "streak": 7,
+      "language": "Python",
       "quality": "verified"
     },
     {
-      "rank": 22,
+      "rank": 33,
       "username": "Zyrexam",
       "name": "Mohit Kumar",
-      "commits": 246,
+      "commits": 248,
       "streak": 5,
       "language": "Python",
       "quality": "verified"
     },
     {
-      "rank": 23,
+      "rank": 34,
+      "username": "Rupam-Mondal",
+      "name": "Rupam",
+      "commits": 239,
+      "streak": 10,
+      "language": "JavaScript",
+      "quality": "verified"
+    },
+    {
+      "rank": 35,
       "username": "karpathy",
       "name": "Andrej",
       "commits": 224,
@@ -427,7 +652,7 @@
       "quality": "verified"
     },
     {
-      "rank": 24,
+      "rank": 36,
       "username": "NotAditya01",
       "name": "Swappy",
       "commits": 221,
@@ -436,16 +661,34 @@
       "quality": "verified"
     },
     {
-      "rank": 25,
+      "rank": 37,
       "username": "ajitg25",
       "name": "Ajit J Gupta",
-      "commits": 213,
-      "streak": 8,
+      "commits": 219,
+      "streak": 11,
       "language": "Python",
       "quality": "verified"
     },
     {
-      "rank": 26,
+      "rank": 38,
+      "username": "Subham503",
+      "name": "Subham sahu",
+      "commits": 183,
+      "streak": 13,
+      "language": "Jupyter Notebook",
+      "quality": "verified"
+    },
+    {
+      "rank": 39,
+      "username": "Elitsuv",
+      "name": "Suvro Bhowmick",
+      "commits": 170,
+      "streak": 13,
+      "language": "Python",
+      "quality": "verified"
+    },
+    {
+      "rank": 40,
       "username": "Avimanyu8008",
       "name": "Avimanyu Adhikari",
       "commits": 162,
@@ -454,7 +697,7 @@
       "quality": "verified"
     },
     {
-      "rank": 27,
+      "rank": 41,
       "username": "Anantgoel2005",
       "name": "Anant Goel",
       "commits": 160,
@@ -463,7 +706,16 @@
       "quality": "verified"
     },
     {
-      "rank": 28,
+      "rank": 42,
+      "username": "OverDsh",
+      "name": "Valentin",
+      "commits": 138,
+      "streak": 7,
+      "language": "Python",
+      "quality": "verified"
+    },
+    {
+      "rank": 43,
       "username": "manojkulkarni123",
       "name": "manoj kulkarni",
       "commits": 119,
@@ -472,7 +724,7 @@
       "quality": "verified"
     },
     {
-      "rank": 29,
+      "rank": 44,
       "username": "KrrishR05",
       "name": "Krrish Raj",
       "commits": 117,
@@ -481,25 +733,43 @@
       "quality": "verified"
     },
     {
-      "rank": 30,
-      "username": "hariomkhonde108",
-      "name": "Hariom  Khonde",
-      "commits": 100,
-      "streak": 3,
-      "language": "JavaScript",
+      "rank": 45,
+      "username": "madhugoutham",
+      "name": "Madhu Goutham Reddy Ambati",
+      "commits": 116,
+      "streak": 26,
+      "language": "TypeScript",
       "quality": "verified"
     },
     {
-      "rank": 31,
+      "rank": 46,
+      "username": "Manish-dev38",
+      "name": "Manish-dev38",
+      "commits": 116,
+      "streak": 7,
+      "language": "HTML",
+      "quality": "verified"
+    },
+    {
+      "rank": 47,
       "username": "mikedeblin",
       "name": "Mike Deblin",
-      "commits": 99,
+      "commits": 114,
       "streak": 4,
       "language": "C",
       "quality": "verified"
     },
     {
-      "rank": 32,
+      "rank": 48,
+      "username": "hariomkhonde108",
+      "name": "Hariom  Khonde",
+      "commits": 110,
+      "streak": 3,
+      "language": "Python",
+      "quality": "verified"
+    },
+    {
+      "rank": 49,
       "username": "Sandipan-seth",
       "name": "Sandipan Seth",
       "commits": 94,
@@ -508,16 +778,7 @@
       "quality": "verified"
     },
     {
-      "rank": 33,
-      "username": "Vicentesan",
-      "name": "Vicente Sanchez",
-      "commits": 80,
-      "streak": 23,
-      "language": "TypeScript",
-      "quality": "verified"
-    },
-    {
-      "rank": 34,
+      "rank": 50,
       "username": "backuprp2temp-oss",
       "name": "Rajesh",
       "commits": 77,
@@ -526,7 +787,7 @@
       "quality": "verified"
     },
     {
-      "rank": 35,
+      "rank": 51,
       "username": "tahaxerel",
       "name": "Taha Erel",
       "commits": 74,
@@ -535,7 +796,7 @@
       "quality": "verified"
     },
     {
-      "rank": 36,
+      "rank": 52,
       "username": "Vyom-26",
       "name": "Vyom Goyal",
       "commits": 72,
@@ -544,7 +805,7 @@
       "quality": "verified"
     },
     {
-      "rank": 37,
+      "rank": 53,
       "username": "snehshahh",
       "name": "Sneh Shah",
       "commits": 70,
@@ -553,7 +814,34 @@
       "quality": "verified"
     },
     {
-      "rank": 38,
+      "rank": 54,
+      "username": "sh1vanshgaur",
+      "name": "Shivansh Gaur",
+      "commits": 65,
+      "streak": 3,
+      "language": "Python",
+      "quality": "verified"
+    },
+    {
+      "rank": 55,
+      "username": "nameisnarayana7",
+      "name": "Lakshmi Narayana Murthi Kondeti",
+      "commits": 65,
+      "streak": 9,
+      "language": "Python",
+      "quality": "verified"
+    },
+    {
+      "rank": 56,
+      "username": "Vicentesan",
+      "name": "Vicente Sanchez",
+      "commits": 60,
+      "streak": 23,
+      "language": "TypeScript",
+      "quality": "verified"
+    },
+    {
+      "rank": 57,
       "username": "mishrabhilash",
       "name": "Abhilash Mishra",
       "commits": 60,
@@ -562,7 +850,7 @@
       "quality": "verified"
     },
     {
-      "rank": 39,
+      "rank": 58,
       "username": "harshmittal1750",
       "name": "Harsh Mittal",
       "commits": 59,
@@ -571,7 +859,7 @@
       "quality": "verified"
     },
     {
-      "rank": 40,
+      "rank": 59,
       "username": "itsviv0",
       "name": "Vivek Ganesh Sindagi",
       "commits": 58,
@@ -580,16 +868,7 @@
       "quality": "verified"
     },
     {
-      "rank": 41,
-      "username": "sh1vanshgaur",
-      "name": "Shivansh Gaur",
-      "commits": 57,
-      "streak": 3,
-      "language": "Python",
-      "quality": "verified"
-    },
-    {
-      "rank": 42,
+      "rank": 60,
       "username": "pranshugupta01",
       "name": "PRANSHU GUPTA",
       "commits": 52,
@@ -598,7 +877,7 @@
       "quality": "verified"
     },
     {
-      "rank": 43,
+      "rank": 61,
       "username": "Pratyush",
       "name": "Pratyush Mishra",
       "commits": 48,
@@ -607,7 +886,7 @@
       "quality": "verified"
     },
     {
-      "rank": 44,
+      "rank": 62,
       "username": "Shravan-Parikh",
       "name": "Shravan Parikh",
       "commits": 45,
@@ -616,7 +895,7 @@
       "quality": "verified"
     },
     {
-      "rank": 45,
+      "rank": 63,
       "username": "Sanchitbajaj02",
       "name": "Sanchit Bajaj",
       "commits": 43,
@@ -625,7 +904,7 @@
       "quality": "verified"
     },
     {
-      "rank": 46,
+      "rank": 64,
       "username": "levelsio",
       "name": "levelsio",
       "commits": 39,
@@ -634,7 +913,7 @@
       "quality": "verified"
     },
     {
-      "rank": 47,
+      "rank": 65,
       "username": "Atharv12377",
       "name": "AtharvNayak",
       "commits": 34,
@@ -643,7 +922,43 @@
       "quality": "verified"
     },
     {
-      "rank": 48,
+      "rank": 66,
+      "username": "hny287",
+      "name": "Hruday Charan",
+      "commits": 30,
+      "streak": 3,
+      "language": "TypeScript",
+      "quality": "verified"
+    },
+    {
+      "rank": 67,
+      "username": "sai-sahith7",
+      "name": "Sai Sahith Bonugala",
+      "commits": 24,
+      "streak": 13,
+      "language": "JavaScript",
+      "quality": "verified"
+    },
+    {
+      "rank": 68,
+      "username": "Aritra-01",
+      "name": "Aritra",
+      "commits": 20,
+      "streak": 5,
+      "language": "Rust",
+      "quality": "verified"
+    },
+    {
+      "rank": 69,
+      "username": "me-sanath",
+      "name": "Sanath Naik",
+      "commits": 17,
+      "streak": 10,
+      "language": "Python",
+      "quality": "verified"
+    },
+    {
+      "rank": 70,
       "username": "jaishankar101",
       "name": "Jai Shankar K S",
       "commits": 11,
@@ -652,7 +967,7 @@
       "quality": "verified"
     },
     {
-      "rank": 49,
+      "rank": 71,
       "username": "guptabittu998",
       "name": "guptabittu998",
       "commits": 8,
@@ -661,7 +976,16 @@
       "quality": "verified"
     },
     {
-      "rank": 50,
+      "rank": 72,
+      "username": "TThimmesh",
+      "name": "Taylor Thimmesh",
+      "commits": 6,
+      "streak": 3,
+      "language": "HTML",
+      "quality": "verified"
+    },
+    {
+      "rank": 73,
       "username": "swaroopb2001",
       "name": "Swaroop Bharadwaj",
       "commits": 4,
@@ -670,7 +994,25 @@
       "quality": "verified"
     },
     {
-      "rank": 51,
+      "rank": 74,
+      "username": "deluxe",
+      "name": "Deluxe",
+      "commits": 2,
+      "streak": 3,
+      "language": "Java",
+      "quality": "verified"
+    },
+    {
+      "rank": 75,
+      "username": "ErikJhonatta",
+      "name": "Erik Jhonatta",
+      "commits": 2,
+      "streak": 1,
+      "language": "JavaScript",
+      "quality": "verified"
+    },
+    {
+      "rank": 76,
       "username": "nisha-2408",
       "name": "Nisha P",
       "commits": 0,
@@ -679,7 +1021,7 @@
       "quality": "verified"
     },
     {
-      "rank": 52,
+      "rank": 77,
       "username": "abc",
       "name": "Blake Campbell",
       "commits": 0,
@@ -688,7 +1030,7 @@
       "quality": "verified"
     },
     {
-      "rank": 53,
+      "rank": 78,
       "username": "akankshkonduruu",
       "name": "Akanksh Konduru",
       "commits": 0,
@@ -697,7 +1039,7 @@
       "quality": "verified"
     },
     {
-      "rank": 54,
+      "rank": 79,
       "username": "ShyDev",
       "name": "Yury Sinev",
       "commits": 0,
@@ -706,7 +1048,7 @@
       "quality": "verified"
     },
     {
-      "rank": 55,
+      "rank": 80,
       "username": "Dev778g",
       "name": "Dev778g",
       "commits": 0,
@@ -715,7 +1057,7 @@
       "quality": "verified"
     },
     {
-      "rank": 56,
+      "rank": 81,
       "username": "pratyush-1966",
       "name": "PRATYUSH PANDEY",
       "commits": 0,
@@ -724,7 +1066,7 @@
       "quality": "verified"
     },
     {
-      "rank": 57,
+      "rank": 82,
       "username": "pewdiepie",
       "name": "pewdiepie",
       "commits": 0,
@@ -733,66 +1075,118 @@
       "quality": "verified"
     },
     {
-      "rank": 58,
+      "rank": 83,
       "username": "harshabakku",
       "name": "harsha bakku",
       "commits": 0,
       "streak": 0,
       "language": "JavaScript",
       "quality": "verified"
+    },
+    {
+      "rank": 84,
+      "username": "ekn-j",
+      "name": "Johannes Ek",
+      "commits": 0,
+      "streak": 18,
+      "language": "Go",
+      "quality": "verified"
+    },
+    {
+      "rank": 85,
+      "username": "yash-scapia",
+      "name": "yash-scapia",
+      "commits": 0,
+      "streak": 26,
+      "language": "Polyglot",
+      "quality": "verified"
+    },
+    {
+      "rank": 86,
+      "username": "ekthar",
+      "name": "Junaid S",
+      "commits": 0,
+      "streak": 0,
+      "language": "TypeScript",
+      "quality": "verified"
     }
   ],
   "usernames": [
+    "standardgalactic",
     "sanskarpan",
     "torvalds",
     "mitchellh",
     "KunjShah95",
     "ayush-that",
+    "emamhosen1999",
     "samanx10",
     "kaihere14",
+    "Lootziffer666",
+    "VijetHegde604",
+    "sarvan-2187",
+    "SanTiwari07",
+    "ak495867",
     "KunalSiyag",
     "itstheanurag",
     "kaizakin",
-    "DarshanKrishna-DK",
+    "drewsum",
     "chandan0000001",
+    "DarshanKrishna-DK",
     "mayoyoyo",
     "tailaiying32",
     "maxmandia",
     "Hardik180704",
+    "rnagulapalle",
     "MehulGarg22",
+    "codex-dev",
     "rohanbagel",
     "dev778g-me",
+    "delize",
     "avinxshKD",
-    "Rupam-Mondal",
+    "armoredglock",
     "Zyrexam",
+    "Rupam-Mondal",
     "karpathy",
     "NotAditya01",
     "ajitg25",
+    "Subham503",
+    "Elitsuv",
     "Avimanyu8008",
     "Anantgoel2005",
+    "OverDsh",
     "manojkulkarni123",
     "KrrishR05",
-    "hariomkhonde108",
+    "madhugoutham",
+    "Manish-dev38",
     "mikedeblin",
+    "hariomkhonde108",
     "Sandipan-seth",
-    "Vicentesan",
     "backuprp2temp-oss",
     "tahaxerel",
     "Vyom-26",
     "snehshahh",
+    "sh1vanshgaur",
+    "nameisnarayana7",
+    "Vicentesan",
     "mishrabhilash",
     "harshmittal1750",
     "itsviv0",
-    "sh1vanshgaur",
     "pranshugupta01",
     "Pratyush",
     "Shravan-Parikh",
     "Sanchitbajaj02",
     "levelsio",
     "Atharv12377",
+    "hny287",
+    "sai-sahith7",
+    "Aritra-01",
+    "me-sanath",
     "jaishankar101",
     "guptabittu998",
+    "TThimmesh",
     "swaroopb2001",
+    "deluxe",
+    "ErikJhonatta",
     "nisha-2408",
     "abc",
     "akankshkonduruu",
@@ -800,6 +1194,9 @@
     "Dev778g",
     "pratyush-1966",
     "pewdiepie",
-    "harshabakku"
+    "harshabakku",
+    "ekn-j",
+    "yash-scapia",
+    "ekthar"
   ]
 }
