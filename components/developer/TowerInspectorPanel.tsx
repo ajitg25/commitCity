@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  BookOpen,
   ArrowUpRight,
   Building2,
   Code2,
@@ -15,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { ChatRoom } from "@/components/chat/ChatRoom";
 import { ShareTowerActions } from "@/components/developer/ShareTowerActions";
 import {
   PendingLinkIcon,
@@ -22,6 +24,7 @@ import {
 } from "@/components/navigation/LinkPendingIndicator";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { getBuildingTier } from "@/lib/calculations/buildingTier";
+import { towerRoom } from "@/lib/chat/rules";
 import { getDeveloperYearPath } from "@/lib/seo/profile";
 import type { TowerData } from "@/types/developer";
 
@@ -210,6 +213,21 @@ export function TowerInspectorPanel({
                     : "2026 profile data is not verified."}
               </span>
             </div>
+
+            {/* Guestbook: one note per signed-in GitHub user */}
+            <section aria-label="Guestbook" className="space-y-2.5 rounded-xl border border-slate-400/15 bg-slate-900/40 p-3">
+              <h3 className="flex items-center gap-1.5 text-xs font-bold text-white">
+                <BookOpen className="h-3.5 w-3.5 text-amber-300" />
+                Guestbook
+              </h3>
+              <ChatRoom
+                key={tower.developer.username}
+                room={towerRoom(tower.developer.username)}
+                layout="guestbook"
+                placeholder={`Leave a note for @${tower.developer.username}…`}
+                emptyText="No notes yet. Be the first!"
+              />
+            </section>
 
             {/* Pinned to the bottom of the card so actions never need scrolling */}
             <div className="sticky bottom-0 -mx-5 -mb-4 space-y-2 border-t border-slate-400/15 bg-[#070f20] px-5 pb-4 pt-3">

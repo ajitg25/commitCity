@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, LogOut, Send, Trash2 } from "lucide-react";
+import { CheckCircle2, Loader2, LogOut, Send } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { GithubMark } from "@/components/chat/GithubMark";
 import { useGithubSession } from "@/components/chat/useGithubSession";
@@ -11,7 +11,6 @@ interface Viewer {
   githubId: number;
   username: string;
   avatarUrl: string;
-  isAdmin: boolean;
   isBanned: boolean;
 }
 
@@ -154,12 +153,11 @@ export function ChatRoom({
     setSending(false);
   };
 
-  const remove = async (id: number) => {
-    const res = await fetch(`/api/chat/${id}`, { method: "DELETE" });
-    if (res.ok) setMessages((list) => list.filter((m) => m.id !== id));
-  };
-
   const ordered = layout === "chat" ? messages : [...messages].reverse();
+  // Guestbooks take one note per person.
+  const alreadySigned =
+    layout === "guestbook" &&
+    Boolean(viewer && messages.some((m) => m.author_github_id === viewer.githubId));
 
   const messageList = (
     <div
@@ -182,8 +180,6 @@ export function ChatRoom({
       )}
       {ordered.length === 0 && <p className="py-6 text-center text-sm text-slate-400">{emptyText}</p>}
       {ordered.map((m) => {
-        const canDelete =
-          viewer && (viewer.githubId === m.author_github_id || viewer.isAdmin);
         return (
           <article key={m.id} className="group flex gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -208,16 +204,6 @@ export function ChatRoom({
                 <time dateTime={m.created_at} className="shrink-0 text-[10px] text-slate-500">
                   {timeAgo(m.created_at, now)}
                 </time>
-                {canDelete && (
-                  <button
-                    type="button"
-                    onClick={() => remove(m.id)}
-                    aria-label="Delete message"
-                    className="ml-auto text-slate-500 opacity-0 transition hover:text-rose-400 group-hover:opacity-100 focus:opacity-100"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                )}
               </div>
               <p className="whitespace-pre-wrap break-words text-sm text-slate-200">{m.body}</p>
             </div>
@@ -241,6 +227,11 @@ export function ChatRoom({
       <GithubMark className="h-4 w-4" />
       Sign in with GitHub to post
     </button>
+  ) : alreadySigned ? (
+    <p className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500/10 px-3 py-2.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/25">
+      <CheckCircle2 className="h-4 w-4" />
+      You&apos;ve signed this guestbook
+    </p>
   ) : viewer?.isBanned ? (
     <p className="text-center text-xs text-rose-300">Your account can&apos;t post here.</p>
   ) : (

@@ -12,8 +12,8 @@ import {
   ChatStoreError,
   checkRateLimit,
   getOrRefreshAuthor,
+  hasPostedInRoom,
   insertMessage,
-  isChatAdmin,
   listMessages,
 } from "@/lib/chat/store";
 import { getGitropolisRepository } from "@/lib/db/repository";
@@ -45,7 +45,6 @@ export async function GET(request: NextRequest) {
               githubId: author.github_user_id,
               username: author.github_username,
               avatarUrl: author.avatar_url,
-              isAdmin: isChatAdmin(author.github_username),
               isBanned: author.is_banned,
             }
           : null,
@@ -101,6 +100,9 @@ export async function POST(request: NextRequest) {
     if (parsedRoom.kind === "tower") {
       const owner = await getGitropolisRepository().getDeveloperByUsername(parsedRoom.username);
       if (!owner) return fail(404, "That tower doesn't exist.");
+      if (await hasPostedInRoom(author.github_user_id, room)) {
+        return fail(409, "You've already signed this guestbook. One note per tower.");
+      }
     }
 
     const limited = await checkRateLimit(author.github_user_id);

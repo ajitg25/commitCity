@@ -32,14 +32,6 @@ function db() {
   return client;
 }
 
-export function isChatAdmin(username: string): boolean {
-  const admins = (process.env.CHAT_ADMIN_GITHUB_USERNAMES ?? "")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  return admins.includes(username.toLowerCase());
-}
-
 /** Messages in a room, oldest first. `beforeId` loads the page before that message. */
 export async function listMessages(room: string, beforeId?: number): Promise<ChatMessage[]> {
   let query = db()
@@ -142,17 +134,13 @@ export async function insertMessage(author: ChatAuthor, room: string, body: stri
   return data;
 }
 
-export async function getMessage(id: number): Promise<ChatMessage | null> {
-  const { data, error } = await db()
+/** True when this author already has a message in the room (guestbooks allow one each). */
+export async function hasPostedInRoom(githubId: number, room: string): Promise<boolean> {
+  const { count, error } = await db()
     .from("chat_messages")
-    .select(MESSAGE_COLUMNS)
-    .eq("id", id)
-    .maybeSingle<ChatMessage>();
+    .select("id", { count: "exact", head: true })
+    .eq("author_github_id", githubId)
+    .eq("room", room);
   if (error) throw new ChatStoreError(error.message);
-  return data;
-}
-
-export async function deleteMessage(id: number): Promise<void> {
-  const { error } = await db().from("chat_messages").delete().eq("id", id);
-  if (error) throw new ChatStoreError(error.message);
+  return (count ?? 0) > 0;
 }
