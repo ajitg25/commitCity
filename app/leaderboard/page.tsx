@@ -7,11 +7,14 @@ import {
   Crown,
   Globe2,
   Layers,
+  Search,
   Trophy,
+  X,
 } from "lucide-react";
 import { Footer } from "@/components/layout/Footer";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { Navbar } from "@/components/navigation/Navbar";
+import { WrappedLookupForm } from "@/components/search/WrappedLookupForm";
 import {
   JsonLd,
   createBreadcrumbSchema,
@@ -31,7 +34,12 @@ const NEW_MEMBER_WINDOW_MS = 60 * 60 * 1000;
 const PAGE_SIZE = 25;
 
 interface LeaderboardPageProps {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; q?: string }>;
+}
+
+/** Search text from ?q=, trimmed, without a leading @, capped at 40 chars. */
+function parseQuery(raw: string | undefined): string {
+  return (raw ?? "").trim().replace(/^@/, "").slice(0, 40);
 }
 
 function parsePage(raw: string | undefined): number {
@@ -39,8 +47,12 @@ function parsePage(raw: string | undefined): number {
   return Number.isFinite(n) && n >= 1 ? n : 1;
 }
 
-function pageHref(page: number): string {
-  return page <= 1 ? "/leaderboard" : `/leaderboard?page=${page}`;
+function pageHref(page: number, q = ""): string {
+  const params = new URLSearchParams();
+  if (q) params.set("q", q);
+  if (page > 1) params.set("page", String(page));
+  const qs = params.toString();
+  return qs ? `/leaderboard?${qs}` : "/leaderboard";
 }
 
 function formatJoinedAgo(
@@ -61,7 +73,9 @@ function formatJoinedAgo(
 export async function generateMetadata({
   searchParams,
 }: LeaderboardPageProps): Promise<Metadata> {
-  const page = parsePage((await searchParams).page);
+  const params = await searchParams;
+  const page = parsePage(params.page);
+  const q = parseQuery(params.q);
   const base =
     page > 1
       ? `2026 Global Leaderboard – Page ${page}`
@@ -71,8 +85,10 @@ export async function generateMetadata({
     description:
       "Discover the tallest GitHub developer towers and top 2026 public commit contributors in Gitropolis.",
     alternates: {
-      canonical: pageHref(page),
+      canonical: q ? "/leaderboard" : pageHref(page),
     },
+    // Search results are for people, not for the index.
+    ...(q ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: `${base} · Gitropolis`,
       description:
@@ -91,7 +107,9 @@ export async function generateMetadata({
 export default async function LeaderboardPage({
   searchParams,
 }: LeaderboardPageProps) {
-  const requestedPage = parsePage((await searchParams).page);
+  const params = await searchParams;
+  const requestedPage = parsePage(params.page);
+  const q = parseQuery(params.q);
   const repo = getGitropolisRepository();
   const developers = await repo.listAllDevelopers();
   const world = generateCityWorld({ cityId: "global", developers });
@@ -127,10 +145,20 @@ export default async function LeaderboardPage({
     .sort((a, b) => joinedTime(b) - joinedTime(a))
     .slice(0, 12);
 
-  const totalPages = Math.max(1, Math.ceil(allRanked.length / PAGE_SIZE));
-  if (requestedPage > totalPages) redirect(pageHref(totalPages));
+  // Search keeps each developer's real city rank.
+  const needle = q.toLowerCase();
+  const listed = needle
+    ? allRanked.filter(
+        ({ tower }) =>
+          tower.developer.username.toLowerCase().includes(needle) ||
+          tower.developer.displayName.toLowerCase().includes(needle),
+      )
+    : allRanked;
+
+  const totalPages = Math.max(1, Math.ceil(listed.length / PAGE_SIZE));
+  if (requestedPage > totalPages) redirect(pageHref(totalPages, q));
   const currentPage = requestedPage;
-  const rankedTowers = allRanked.slice(
+  const rankedTowers = listed.slice(
     (currentPage - 1) * PAGE_SIZE,
     currentPage * PAGE_SIZE,
   );
@@ -284,8 +312,76 @@ export default async function LeaderboardPage({
           </section>
         )}
 
+        {/* Search */}
+        <section aria-label="Search the leaderboard" className="space-y-3">
+          <form
+            action="/leaderboard"
+            method="get"
+            role="search"
+            className="flex items-center gap-2 rounded-2xl border border-slate-400/20 bg-[#0b1428] p-2"
+          >
+            <label htmlFor="leaderboard-search" className="sr-only">
+              Search developers by name or GitHub username
+            </label>
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                id="leaderboard-search"
+                name="q"
+                type="search"
+                defaultValue={q}
+                maxLength={40}
+                autoComplete="off"
+                placeholder="Search by name or @username…"
+                className="h-11 w-full rounded-xl bg-slate-900/90 pl-10 pr-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/40"
+              />
+            </div>
+            <button
+              type="submit"
+              className="h-11 rounded-xl bg-amber-400 px-4 text-sm font-bold text-slate-950 transition hover:bg-amber-300"
+            >
+              Search
+            </button>
+          </form>
+          {q && (
+            <div className="flex flex-wrap items-center gap-2 text-sm text-slate-300">
+              <span>
+                {listed.length === 0
+                  ? "No developers in the city match"
+                  : listed.length === 1
+                    ? "1 developer matches"
+                    : `${listed.length} developers match`}{" "}
+                <span className="font-mono text-sky-300">&ldquo;{q}&rdquo;</span>
+              </span>
+              <Link
+                href="/leaderboard"
+                className="inline-flex items-center gap-1 rounded-full border border-slate-400/25 px-2.5 py-1 text-xs text-slate-300 transition hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-3 w-3" />
+                Clear
+              </Link>
+            </div>
+          )}
+          {q && listed.length === 0 && (
+            <div className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-5">
+              <p className="mb-3 text-sm text-slate-300">
+                Not in Gitropolis yet? Look them up on GitHub and their tower gets built:
+              </p>
+              <WrappedLookupForm
+                placeholder={`GitHub username, e.g. ${q}`}
+                buttonLabel="Build Tower"
+                source="leaderboard_search_empty"
+              />
+            </div>
+          )}
+        </section>
+
         {/* Developer Tower Table */}
-        <section className="overflow-hidden rounded-3xl border border-slate-400/20 bg-[#0b1428] shadow-2xl">
+        <section
+          className={`overflow-hidden rounded-3xl border border-slate-400/20 bg-[#0b1428] shadow-2xl ${
+            listed.length === 0 ? "hidden" : ""
+          }`}
+        >
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-slate-400/15 bg-slate-900/70 text-xs uppercase tracking-wider text-slate-400">
@@ -426,7 +522,7 @@ export default async function LeaderboardPage({
           >
             {currentPage > 1 && (
               <Link
-                href={pageHref(currentPage - 1)}
+                href={pageHref(currentPage - 1, q)}
                 className="rounded-lg border border-slate-400/20 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
               >
                 ← Prev
@@ -435,7 +531,7 @@ export default async function LeaderboardPage({
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
               <Link
                 key={page}
-                href={pageHref(page)}
+                href={pageHref(page, q)}
                 aria-current={page === currentPage ? "page" : undefined}
                 className={`min-w-9 rounded-lg px-3 py-1.5 text-center font-mono text-xs font-bold transition ${
                   page === currentPage
@@ -448,16 +544,17 @@ export default async function LeaderboardPage({
             ))}
             {currentPage < totalPages && (
               <Link
-                href={pageHref(currentPage + 1)}
+                href={pageHref(currentPage + 1, q)}
                 className="rounded-lg border border-slate-400/20 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
               >
                 Next →
               </Link>
             )}
             <span className="w-full text-center text-xs text-slate-500">
-              Showing ranks {(currentPage - 1) * PAGE_SIZE + 1}–
-              {Math.min(currentPage * PAGE_SIZE, allRanked.length)} of{" "}
-              {allRanked.length}
+              {q ? "Showing results" : "Showing ranks"}{" "}
+              {(currentPage - 1) * PAGE_SIZE + 1}–
+              {Math.min(currentPage * PAGE_SIZE, listed.length)} of{" "}
+              {listed.length}
             </span>
           </nav>
         )}
