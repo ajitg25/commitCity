@@ -16,7 +16,12 @@ import { GLOBAL_ROOM } from "@/lib/chat/rules";
  * The drawer is portaled to <body>: the navbar uses backdrop-blur, which would
  * otherwise trap a `position: fixed` child inside the 56px header.
  */
-export function GlobalChatButton() {
+export function GlobalChatButton({
+  variant = "nav",
+}: {
+  /** "nav" for the site navbar, "world" for the 3D world's top bar. */
+  variant?: "nav" | "world";
+} = {}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -45,10 +50,27 @@ export function GlobalChatButton() {
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-controls="global-chat"
-        className="flex min-w-11 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-[10px] font-medium text-slate-300 transition-colors hover:bg-slate-800/80 hover:text-white sm:flex-row sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm"
+        className={
+          variant === "world"
+            ? "flex h-9 items-center gap-1.5 rounded-2xl border border-sky-400/30 bg-[#091224]/88 px-2.5 text-[11px] font-semibold text-sky-300 shadow-xl backdrop-blur-xl transition hover:bg-slate-800 sm:h-10 sm:px-3.5 sm:text-xs"
+            : "flex min-w-11 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-[10px] font-medium text-slate-300 transition-colors hover:bg-slate-800/80 hover:text-white sm:flex-row sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm"
+        }
       >
+        {variant === "world" && (
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+          </span>
+        )}
         <MessagesSquare className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-        <span>Chat</span>
+        {variant === "world" ? (
+          <>
+            <span className="sm:hidden">Chat</span>
+            <span className="hidden sm:inline">City Chat</span>
+          </>
+        ) : (
+          <span>Chat</span>
+        )}
       </button>
 
       {open &&

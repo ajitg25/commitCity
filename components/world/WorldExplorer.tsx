@@ -25,6 +25,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { GlobalChatButton } from "@/components/chat/GlobalChatButton";
 import { TowerInspectorPanel } from "@/components/developer/TowerInspectorPanel";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { CityLoader } from "@/components/world/CityLoader";
@@ -381,6 +382,8 @@ export function WorldExplorer({
               </button>
             ))}
           </div>
+
+          <GlobalChatButton variant="world" />
 
           <Link
             href="/leaderboard"
