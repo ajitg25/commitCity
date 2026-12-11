@@ -102,6 +102,7 @@ export function DeveloperProfileView({
           avatarUrl: developer.avatarUrl,
           githubUrl: developer.profileUrl,
           profilePath,
+          guestbookNotes: guestbookMessages.length,
         })}
       />
       <JsonLd

@@ -39,6 +39,11 @@ const ALL_GUIDE_LINKS: readonly RelatedLink[] = [
     description: "Live 2026 developer metrics, languages & districts.",
   },
   {
+    href: "/city-chat",
+    label: "City Chat & Guestbooks",
+    description: "Chat live with developers and leave notes on towers.",
+  },
+  {
     href: "/how-it-works",
     label: "How It Works",
     description: "Tower height math, ring geometry & procedural generation.",
@@ -46,7 +51,7 @@ const ALL_GUIDE_LINKS: readonly RelatedLink[] = [
   {
     href: "/data-and-privacy",
     label: "Data & Privacy",
-    description: "Public-only GitHub methodology & zero-OAuth policy.",
+    description: "Public-only GitHub data and what optional sign-in stores.",
   },
 ];
 

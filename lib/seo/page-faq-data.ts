@@ -90,7 +90,7 @@ export const ALTERNATIVES_FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "Does Gitropolis need a login?",
     answer:
-      "No. Gitropolis needs no login, OAuth permissions or signup. You enter a public username and it reads public contribution data only.",
+      "Not to get your Wrapped: you enter a public username and it reads public contribution data only, with no login or signup. GitHub sign-in is only needed if you want to post in City Chat or leave a guestbook note.",
   },
   {
     question: "Can I see someone else's GitHub Wrapped?",
@@ -106,5 +106,48 @@ export const ALTERNATIVES_FAQ_ITEMS: readonly FaqItem[] = [
     question: "How is Gitropolis different from GitHub Skyline?",
     answer:
       "GitHub Skyline turns a contribution graph into a 3D model you can view or print. Gitropolis turns public commit totals into a tower placed in a shared city with a leaderboard, tiers and a share card.",
+  },
+];
+
+export const CITY_CHAT_FAQ_ITEMS: readonly FaqItem[] = [
+  {
+    question: "What is City Chat in Gitropolis?",
+    answer:
+      "City Chat is one live chat room for every developer in Gitropolis. It opens as a see-through panel over the 3D city, so the city keeps moving while you talk. Anyone can read it; signing in with GitHub lets you post.",
+  },
+  {
+    question: "Who can post in City Chat?",
+    answer:
+      "Only people who sign in with GitHub. To keep spam bots out, the GitHub account must be at least 30 days old, links are only allowed from accounts older than 6 months, and there is a short limit on how fast you can send messages.",
+  },
+  {
+    question: "What is a tower guestbook?",
+    answer:
+      "Every developer tower in Gitropolis has a guestbook. Hover any tower in the 3D city to see 'Leave a note for @username', click it, and a book opens where you can leave that developer a note. Notes also appear at the top of each developer's /developer/<username>/2026 profile.",
+  },
+  {
+    question: "How many notes can I leave on one tower?",
+    answer:
+      "One note per person per tower, so every note counts. You can leave a note on as many different towers as you like.",
+  },
+  {
+    question: "Are chat messages and guestbook notes public?",
+    answer:
+      "Yes. City Chat messages and guestbook notes are public and can be read by anyone, including people who are not signed in. Do not share anything private in them.",
+  },
+  {
+    question: "Do I need to search my username before I can chat?",
+    answer:
+      "No. When you sign in with GitHub for the first time, Gitropolis builds your tower automatically, the same way a username search does, so you show up on the skyline and the leaderboard.",
+  },
+  {
+    question: "Does signing in give Gitropolis access to my repositories?",
+    answer:
+      "No. GitHub sign-in is only used to know who is posting. Gitropolis never asks for repository access, and getting your GitHub Wrapped still needs no login at all.",
+  },
+  {
+    question: "Can I use emojis?",
+    answer:
+      "Yes. On phones, use your keyboard's emojis. On laptops and desktops, click the smiley button next to the message box to pick one.",
   },
 ];

@@ -19,6 +19,9 @@ export function Footer({ transparent = false }: FooterProps) {
           aria-label="Footer"
           className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1"
         >
+          <Link href="/city-chat" className="transition hover:text-white">
+            City Chat
+          </Link>
           <Link href="/how-it-works" className="transition hover:text-white">
             How It Works
           </Link>

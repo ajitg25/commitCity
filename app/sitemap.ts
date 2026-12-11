@@ -53,6 +53,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.85,
     },
     {
+      url: `${SITE_URL}/city-chat`,
+      lastModified: STATIC_LAST_MODIFIED,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
       url: `${SITE_URL}/github-wrapped-alternatives`,
       lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: "weekly",
@@ -91,7 +97,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     }));
 
-    return [...staticRoutes, ...developerEntries];
+    // Leaderboard pages 2..N (25 per page) so crawlers reach every profile.
+    const pageCount = Math.ceil(developers.length / 25);
+    const leaderboardPages: MetadataRoute.Sitemap = Array.from(
+      { length: Math.max(0, pageCount - 1) },
+      (_, i) => ({
+        url: `${SITE_URL}/leaderboard?page=${i + 2}`,
+        lastModified: STATIC_LAST_MODIFIED,
+        changeFrequency: "daily" as const,
+        priority: 0.6,
+      })
+    );
+
+    return [...staticRoutes, ...leaderboardPages, ...developerEntries];
   } catch {
     return staticRoutes;
   }

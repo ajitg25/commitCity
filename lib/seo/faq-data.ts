@@ -33,7 +33,17 @@ export const GITROPOLIS_FAQ_ITEMS: readonly FaqItem[] = [
   {
     question: "Does Gitropolis require GitHub login?",
     answer:
-      "No. Gitropolis requires zero OAuth permissions, zero passwords, and zero account signup. Looking up any public GitHub username works directly with read-only public GitHub contribution data.",
+      "No, not to get your GitHub Wrapped. Looking up any public GitHub username needs no login, password or signup and reads only public contribution data. GitHub sign-in is optional and only needed to post in City Chat or leave a note in a tower guestbook; it never asks for repository access.",
+  },
+  {
+    question: "Can I chat with other developers on Gitropolis?",
+    answer:
+      "Yes. City Chat is one live chat room for every developer in the city. Open it from the homepage, the navbar or the 3D world; anyone can read it, and signing in with GitHub lets you post. See /city-chat.",
+  },
+  {
+    question: "Can I leave a note for a developer?",
+    answer:
+      "Yes. Every tower has a guestbook. Hover a tower in the 3D world to see 'Leave a note for @username', click it, and write one note. Notes also appear on that developer's /developer/<username>/2026 profile.",
   },
   {
     question: "Does it access private repositories?",

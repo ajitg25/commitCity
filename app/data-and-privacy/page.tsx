@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EyeOff, LockOpen, RefreshCw, ShieldCheck } from "lucide-react";
+import { EyeOff, LockOpen, MessagesSquare, RefreshCw, ShieldCheck } from "lucide-react";
 import { SeoGuideShell } from "@/components/seo/SeoGuideShell";
 
 export const metadata: Metadata = {
   title: "Data Sources, Methodology & Privacy",
   description:
-    "How Gitropolis handles GitHub public data: zero OAuth login, no private repository access, transparent data quality badges and 15-minute public sync caching.",
+    "How Gitropolis handles GitHub data: no login to get your Wrapped, no private repository access, what optional GitHub sign-in for City Chat stores, data quality badges and 15-minute caching.",
   alternates: {
     canonical: "/data-and-privacy",
   },
@@ -32,7 +32,7 @@ export default function DataAndPrivacyPage() {
       badgeText="Transparency & Public-Only Security"
       h1Prefix="Data Sources &"
       h1Accent="Privacy Guarantees."
-      intro="Gitropolis is designed around read-only public GitHub metadata. You never log in, never authorize repository scopes, and private commits are excluded from leaderboard competition."
+      intro="Gitropolis is designed around read-only public GitHub metadata. You never need to log in to get your Wrapped, you never authorize repository scopes, and private commits are excluded from leaderboard competition. GitHub sign-in is optional and only used to post in City Chat and tower guestbooks."
       searchSource="data_privacy_page"
       searchPlaceholder="Check any public GitHub profile..."
       searchButtonLabel="Inspect Public Data"
@@ -42,13 +42,13 @@ export default function DataAndPrivacyPage() {
         <article className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-6">
           <LockOpen className="h-5 w-5 text-emerald-400" />
           <h2 className="mt-3 text-lg font-bold text-white">
-            Zero GitHub OAuth or User Passwords
+            No Login to Get Your Wrapped
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
             Unlike wrapped sites that ask for broad GitHub OAuth tokens,
             Gitropolis performs server-side lookups using only public GitHub
-            usernames. Visitors never sign in or grant read/write access to any
-            personal repository.
+            usernames. Looking up any developer needs no sign-in, and nobody
+            ever grants read/write access to a personal repository.
           </p>
         </article>
 
@@ -105,6 +105,45 @@ export default function DataAndPrivacyPage() {
             </li>
           </ul>
         </article>
+      </section>
+
+      <section className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-6">
+        <MessagesSquare className="h-5 w-5 text-sky-400" />
+        <h2 className="mt-3 text-lg font-bold text-white">
+          Optional GitHub Sign-In for City Chat &amp; Guestbooks
+        </h2>
+        <ul className="mt-2 space-y-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+          <li>
+            • Only needed to post in{" "}
+            <Link href="/city-chat" className="font-semibold text-sky-300 hover:text-sky-200">
+              City Chat
+            </Link>{" "}
+            or leave a tower guestbook note. Reading both is open to everyone.
+          </li>
+          <li>
+            • Uses GitHub sign-in through Supabase Auth to confirm who you are. No
+            repository access is requested.
+          </li>
+          <li>
+            • Stores your GitHub user id, username, avatar and account creation
+            date (used to block brand-new spam accounts), plus the messages and
+            notes you post.
+          </li>
+          <li>
+            • Chat messages and guestbook notes are public, including on
+            developer profile pages that search engines can index. Don&apos;t
+            post anything private.
+          </li>
+          <li>
+            • Signing in for the first time builds your 2026 tower from public
+            data, the same as a username search. To remove your data or a
+            message, use the{" "}
+            <Link href="/contact" className="font-semibold text-sky-300 hover:text-sky-200">
+              contact page
+            </Link>
+            .
+          </li>
+        </ul>
       </section>
 
       <section className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-6 text-xs leading-relaxed text-slate-300 sm:text-sm">

@@ -160,6 +160,39 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
+      <section className="rounded-3xl border border-slate-400/20 bg-[#0b1428] p-6 sm:p-8">
+        <span className="text-xs font-bold uppercase tracking-widest text-sky-300">
+          Community layer
+        </span>
+        <h2 className="mt-2 text-xl font-extrabold text-white">
+          City Chat &amp; Tower Guestbooks
+        </h2>
+        <div className="mt-3 space-y-3 text-xs leading-relaxed text-slate-300 sm:text-sm">
+          <p>
+            Every visitor shares one live City Chat, which opens as a see-through
+            panel over the 3D city. New messages arrive instantly through Supabase
+            Realtime, and the header shows how many people are online.
+          </p>
+          <p>
+            Every tower also has a guestbook. Hovering a tower shows &ldquo;Leave a
+            note for @username&rdquo;; clicking it opens a two-page book that grows
+            out of the spot you clicked. Each GitHub user can leave one note per
+            tower, and notes are rendered into the developer&apos;s profile page so
+            they are part of the page, not loaded later.
+          </p>
+          <p>
+            Posting needs GitHub sign-in. The server checks the session, the
+            GitHub account&apos;s age and a send limit before saving a message, and a
+            first-time sign-in builds the visitor&apos;s tower automatically. Read
+            more on the{" "}
+            <Link href="/city-chat" className="font-semibold text-sky-300 hover:text-sky-200">
+              City Chat guide
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+
       <FaqSection />
     </SeoGuideShell>
   );

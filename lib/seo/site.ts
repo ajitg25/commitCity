@@ -26,7 +26,7 @@ export const SITE_TITLE =
   "GitHub Wrapped 2026 – Turn Your Year in Code Into a 3D City | Gitropolis";
 export const SITE_DESCRIPTION =
   "Discover your GitHub Wrapped 2026 on Gitropolis. Turn your public GitHub contributions into a unique 3D skyscraper, explore the developer city and share your tower.";
-export const STATIC_LAST_MODIFIED = "2026-12-05";
+export const STATIC_LAST_MODIFIED = "2026-12-11";
 
 export const SITE_KEYWORDS = [
   "GitHub Wrapped 2026",
@@ -39,5 +39,9 @@ export const SITE_KEYWORDS = [
   "Free developer year in review",
   "GitHub Wrapped without login",
   "GitHub contribution visualizer 3D",
+  "developer chat",
+  "chat with developers",
+  "GitHub developer community",
+  "developer guestbook",
   "Gitropolis",
 ];

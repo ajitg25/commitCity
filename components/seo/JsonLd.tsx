@@ -67,11 +67,14 @@ export function createSoftwareAppSchema(options?: {
     browserRequirements: "Requires WebGL and JavaScript",
     screenshot: `${SITE_URL}/opengraph-image`,
     featureList: [
-      "Free 2026 GitHub Wrapped with no OAuth login required",
+      "Free 2026 GitHub Wrapped with no login needed to look up any username",
       "Procedural Three.js 3D city with Orbit, Free-Flight Drone, and Skyline Tour modes",
       "Persistent developer plots and logarithmic tower height scaling",
       "Downloadable PNG tower share card and X Open Graph preview",
       "Global 2026 GitHub developer leaderboard and live city statistics",
+      "City Chat: one live chat for every developer, as a see-through panel over the 3D city (GitHub sign-in to post)",
+      "Tower guestbooks: leave one note for any developer by clicking their tower",
+      "Signing in with GitHub automatically builds your 2026 tower",
     ],
     offers: {
       "@type": "Offer",
@@ -104,15 +107,18 @@ export function createFaqSchema(items: readonly FaqItem[] = GITROPOLIS_FAQ_ITEMS
 }
 
 export function createHowToSchema(
-  steps: readonly HowToStepItem[] = GITROPOLIS_HOWTO_STEPS
+  steps: readonly HowToStepItem[] = GITROPOLIS_HOWTO_STEPS,
+  options?: { name?: string; description?: string; totalTime?: string }
 ) {
   return {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    name: "How to generate your free 2026 GitHub Wrapped tower in Gitropolis",
+    name:
+      options?.name ?? "How to generate your free 2026 GitHub Wrapped tower in Gitropolis",
     description:
+      options?.description ??
       "Turn your 2026 public GitHub commits into a 3D skyscraper in Gitropolis without logging in and share your tower card on X.",
-    totalTime: "PT30S",
+    totalTime: options?.totalTime ?? "PT30S",
     step: steps.map((step, index) => ({
       "@type": "HowToStep",
       position: index + 1,
@@ -145,11 +151,22 @@ export function createProfileSchema(options: {
   avatarUrl: string;
   githubUrl: string;
   profilePath: string;
+  /** Number of guestbook notes on this developer's tower. */
+  guestbookNotes?: number;
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "ProfilePage",
     url: `${SITE_URL}${options.profilePath}`,
+    ...(options.guestbookNotes
+      ? {
+          interactionStatistic: {
+            "@type": "InteractionCounter",
+            interactionType: "https://schema.org/CommentAction",
+            userInteractionCount: options.guestbookNotes,
+          },
+        }
+      : {}),
     name: `${options.displayName} (@${options.username}) — 2026 GitHub Wrapped · Gitropolis`,
     description: options.description,
     mainEntity: {
