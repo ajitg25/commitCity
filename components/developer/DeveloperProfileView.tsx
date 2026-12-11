@@ -120,6 +120,11 @@ export function DeveloperProfileView({
       <Navbar activeRoute="developer" />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-3 py-6 sm:px-6 sm:py-8">
+        <TowerGuestbook
+          username={developer.username}
+          initialMessages={guestbookMessages}
+        />
+
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
@@ -366,11 +371,6 @@ export function DeveloperProfileView({
             </div>
           </div>
         </section>
-
-        <TowerGuestbook
-          username={developer.username}
-          initialMessages={guestbookMessages}
-        />
       </main>
       <Footer />
     </div>

@@ -12,7 +12,7 @@ export function TowerGuestbook({ username, initialMessages }: TowerGuestbookProp
   return (
     <section
       aria-labelledby="guestbook-heading"
-      className="mt-6 rounded-3xl border border-slate-400/20 bg-[#0b1428] px-4 py-5 shadow-2xl sm:px-8 sm:py-6"
+      className="mb-6 rounded-3xl border border-slate-400/20 bg-[#0b1428] px-4 py-5 shadow-2xl sm:px-8 sm:py-6"
     >
       <div className="mb-4 flex items-center gap-2">
         <BookOpen className="h-4 w-4 text-amber-300" />
