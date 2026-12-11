@@ -3,7 +3,11 @@ import Link from "next/link";
 import { BookOpen, MessagesSquare, ShieldCheck, Sparkles } from "lucide-react";
 import { SeoGuideShell } from "@/components/seo/SeoGuideShell";
 import { PageFaq } from "@/components/seo/PageFaq";
-import { JsonLd, createFaqSchema, createHowToSchema } from "@/components/seo/JsonLd";
+import {
+  JsonLd,
+  createFaqSchema,
+  createHowToSchema,
+} from "@/components/seo/JsonLd";
 import { WORLD_CHAT_HREF } from "@/components/chat/openChat";
 import {
   MAX_MESSAGE_LENGTH,
@@ -11,7 +15,13 @@ import {
   MIN_GITHUB_ACCOUNT_AGE_DAYS,
 } from "@/lib/chat/rules";
 import { CITY_CHAT_FAQ_ITEMS } from "@/lib/seo/page-faq-data";
+import { LatestNotes } from "@/components/chat/LatestNotes";
+import { listLatestGuestbookNotes } from "@/lib/chat/store";
+import { getGitropolisRepository } from "@/lib/db/repository";
 import { SITE_URL } from "@/lib/seo/site";
+
+// Shows the latest guestbook notes, so render per request.
+export const dynamic = "force-dynamic";
 
 const TITLE = "City Chat & Tower Guestbooks – Chat With Developers";
 const DESCRIPTION =
@@ -60,7 +70,14 @@ const STEPS = [
   },
 ] as const;
 
-export default function CityChatPage() {
+export default async function CityChatPage() {
+  const [latestNotes, developers] = await Promise.all([
+    listLatestGuestbookNotes(9),
+    getGitropolisRepository().listAllDevelopers().catch(() => []),
+  ]);
+  const ownerNames = Object.fromEntries(
+    developers.map((d) => [d.username.toLowerCase(), d.username]),
+  );
   return (
     <SeoGuideShell
       currentPath="/city-chat"
@@ -98,7 +115,7 @@ export default function CityChatPage() {
           {
             name: "How to join City Chat and leave a note on a developer's tower",
             description: DESCRIPTION,
-          }
+          },
         )}
       />
       <JsonLd data={createFaqSchema(CITY_CHAT_FAQ_ITEMS)} />
@@ -106,54 +123,81 @@ export default function CityChatPage() {
       <section className="grid gap-4 sm:grid-cols-2">
         <article className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-6">
           <MessagesSquare className="h-5 w-5 text-sky-400" />
-          <h2 className="mt-3 text-lg font-bold text-white">City Chat: one room for every developer</h2>
+          <h2 className="mt-3 text-lg font-bold text-white">
+            City Chat: one room for every developer
+          </h2>
           <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-            City Chat is a single live chat for everyone in Gitropolis. It opens as a see-through
-            panel on the right, so the 3D city keeps moving behind it while you talk. New messages
-            appear instantly, and the panel shows how many people are online.
+            City Chat is a single live chat for everyone in Gitropolis. It opens
+            as a see-through panel on the right, so the 3D city keeps moving
+            behind it while you talk. New messages appear instantly, and the
+            panel shows how many people are online.
           </p>
         </article>
 
         <article className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-6">
           <BookOpen className="h-5 w-5 text-amber-300" />
-          <h2 className="mt-3 text-lg font-bold text-white">Tower guestbooks: leave a note</h2>
+          <h2 className="mt-3 text-lg font-bold text-white">
+            Tower guestbooks: leave a note
+          </h2>
           <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-            Every developer tower has a guestbook. Hover a tower to see &ldquo;Leave a note for
-            @username&rdquo;, click it, and a book opens right where you clicked. Notes from
-            visitors are on the left page; yours goes on the right. Each person can leave one note
-            per tower, and notes also show on the developer&apos;s{" "}
-            <code className="text-sky-300">/developer/&lt;username&gt;/2026</code> profile.
+            Every developer tower has a guestbook. Hover a tower to see
+            &ldquo;Leave a note for @username&rdquo;, click it, and a book opens
+            right where you clicked. Notes from visitors are on the left page;
+            yours goes on the right. Each person can leave one note per tower,
+            and notes also show on the developer&apos;s{" "}
+            <code className="text-sky-300">
+              /developer/&lt;username&gt;/2026
+            </code>{" "}
+            profile.
           </p>
         </article>
 
         <article className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-6">
           <ShieldCheck className="h-5 w-5 text-emerald-400" />
-          <h2 className="mt-3 text-lg font-bold text-white">GitHub users only, built to stop spam</h2>
+          <h2 className="mt-3 text-lg font-bold text-white">
+            GitHub users only, built to stop spam
+          </h2>
           <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-            <li>• Posting needs a GitHub sign-in; reading is open to everyone.</li>
-            <li>• GitHub accounts must be at least {MIN_GITHUB_ACCOUNT_AGE_DAYS} days old to post.</li>
+            <li>
+              • Posting needs a GitHub sign-in; reading is open to everyone.
+            </li>
+            <li>
+              • GitHub accounts must be at least {MIN_GITHUB_ACCOUNT_AGE_DAYS}{" "}
+              days old to post.
+            </li>
             <li>
               • Links are only allowed from accounts older than{" "}
               {Math.round(MIN_ACCOUNT_AGE_FOR_LINKS_DAYS / 30)} months.
             </li>
-            <li>• Messages are up to {MAX_MESSAGE_LENGTH} characters, with a short send limit.</li>
+            <li>
+              • Messages are up to {MAX_MESSAGE_LENGTH} characters, with a short
+              send limit.
+            </li>
             <li>• No repository access is ever requested.</li>
           </ul>
         </article>
 
         <article className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-6">
           <Sparkles className="h-5 w-5 text-purple-400" />
-          <h2 className="mt-3 text-lg font-bold text-white">Your tower comes with you</h2>
+          <h2 className="mt-3 text-lg font-bold text-white">
+            Your tower comes with you
+          </h2>
           <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-            Signing in with GitHub for the first time builds your 2026 tower automatically, the
-            same way a username search does, so you appear on the skyline and the{" "}
-            <Link href="/leaderboard" className="font-semibold text-sky-300 hover:text-sky-200">
+            Signing in with GitHub for the first time builds your 2026 tower
+            automatically, the same way a username search does, so you appear on
+            the skyline and the{" "}
+            <Link
+              href="/leaderboard"
+              className="font-semibold text-sky-300 hover:text-sky-200"
+            >
               global leaderboard
             </Link>
             . On laptops, a smiley button adds emojis to your message.
           </p>
         </article>
       </section>
+
+      <LatestNotes notes={latestNotes} variant="list" ownerNames={ownerNames} />
 
       <section className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-6">
         <h2 className="text-lg font-bold text-white">How to join</h2>
@@ -171,15 +215,25 @@ export default function CityChatPage() {
         </ol>
         <p className="mt-4 text-xs text-slate-400">
           Messages and notes are public. See{" "}
-          <Link href="/data-and-privacy" className="font-semibold text-sky-300 hover:text-sky-200">
+          <Link
+            href="/data-and-privacy"
+            className="font-semibold text-sky-300 hover:text-sky-200"
+          >
             Data &amp; Privacy
           </Link>{" "}
           for what GitHub sign-in stores. Live at{" "}
-          <span className="font-mono text-slate-300">{SITE_URL.replace(/^https?:\/\//, "")}</span>.
+          <span className="font-mono text-slate-300">
+            {SITE_URL.replace(/^https?:\/\//, "")}
+          </span>
+          .
         </p>
       </section>
 
-      <PageFaq id="city-chat-faq" heading="City Chat & guestbook questions" items={CITY_CHAT_FAQ_ITEMS} />
+      <PageFaq
+        id="city-chat-faq"
+        heading="City Chat & guestbook questions"
+        items={CITY_CHAT_FAQ_ITEMS}
+      />
     </SeoGuideShell>
   );
 }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { useGithubSession } from "@/components/chat/useGithubSession";
 import { MESSAGES_PAGE_SIZE, type ChatMessage } from "@/lib/chat/rules";
+export { timeAgo } from "@/lib/chat/rules";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 export interface ChatViewer {
@@ -15,21 +16,6 @@ export interface ChatViewer {
 function upsertById(list: ChatMessage[], message: ChatMessage): ChatMessage[] {
   if (list.some((m) => m.id === message.id)) return list;
   return [...list, message].sort((a, b) => a.id - b.id);
-}
-
-export function timeAgo(iso: string, now: number): string {
-  const s = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 1000));
-  if (s < 45) return "just now";
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${Math.max(1, m)}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  const d = Math.floor(h / 24);
-  if (d < 30) return `${d}d ago`;
-  return new Date(iso).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
 }
 
 /**

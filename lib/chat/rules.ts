@@ -23,12 +23,13 @@ export function towerRoom(username: string): string {
 
 /** Returns the tower owner's username for a tower room, or null for global/invalid. */
 export function parseRoom(
-  room: string
+  room: string,
 ): { kind: "global" } | { kind: "tower"; username: string } | null {
   if (room === GLOBAL_ROOM) return { kind: "global" };
   if (!room.startsWith("tower:")) return null;
   const username = room.slice("tower:".length);
-  if (!GITHUB_USERNAME.test(username) || username !== username.toLowerCase()) return null;
+  if (!GITHUB_USERNAME.test(username) || username !== username.toLowerCase())
+    return null;
   return { kind: "tower", username };
 }
 
@@ -41,13 +42,17 @@ export function cleanMessageBody(raw: unknown): string {
     .trim();
 }
 
-const LINK_PATTERN = /(https?:\/\/|www\.)|\b[a-z0-9-]+\.(com|net|org|io|xyz|ru|cn|ly|gg|co|me|app|dev|link|site|top)\b/i;
+const LINK_PATTERN =
+  /(https?:\/\/|www\.)|\b[a-z0-9-]+\.(com|net|org|io|xyz|ru|cn|ly|gg|co|me|app|dev|link|site|top)\b/i;
 
 export function containsLink(body: string): boolean {
   return LINK_PATTERN.test(body);
 }
 
-export function accountAgeDays(createdAt: string | null | undefined, now = Date.now()): number | null {
+export function accountAgeDays(
+  createdAt: string | null | undefined,
+  now = Date.now(),
+): number | null {
   if (!createdAt) return null;
   const t = new Date(createdAt).getTime();
   if (!Number.isFinite(t)) return null;
@@ -73,6 +78,34 @@ export const LOGIN_RETURN_COOKIE = "gitropolis_login_next";
 
 /** Only allow post-login redirects back to a path on this site. */
 export function safeNextPath(raw: string | null): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return "/";
+  if (
+    !raw ||
+    !raw.startsWith("/") ||
+    raw.startsWith("//") ||
+    raw.includes("\\")
+  )
+    return "/";
   return raw;
+}
+
+/** Tower owner's username (lowercase) for a tower room, else null. */
+export function towerOwnerFromRoom(room: string): string | null {
+  const parsed = parseRoom(room);
+  return parsed?.kind === "tower" ? parsed.username : null;
+}
+
+/** Short relative time like "just now", "5m ago", "3h ago", "2d ago". */
+export function timeAgo(iso: string, now: number): string {
+  const s = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 1000));
+  if (s < 45) return "just now";
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${Math.max(1, m)}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  const d = Math.floor(h / 24);
+  if (d < 30) return `${d}d ago`;
+  return new Date(iso).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
 }

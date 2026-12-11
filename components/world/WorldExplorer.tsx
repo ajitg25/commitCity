@@ -98,7 +98,19 @@ export function WorldExplorer({
   const [selectedTower, setSelectedTower] = useState<TowerData | null>(null);
   const [hoveredInfo, setHoveredInfo] = useState<HoveredTowerInfo | null>(null);
   // Where the visitor last pressed, so a tower's guestbook can open from that spot.
-  const lastPointerRef = useRef<{ x: number; y: number; at: number } | null>(null);
+  const lastPointerRef = useRef<{ x: number; y: number; at: number } | null>(
+    null,
+  );
+  // Guestbook note counts per tower owner (lowercase username), for hover cards.
+  const [noteCounts, setNoteCounts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    fetch("/api/chat/counts")
+      .then((r) => (r.ok ? r.json() : { counts: {} }))
+      .then((d: { counts: Record<string, number> }) =>
+        setNoteCounts(d.counts ?? {}),
+      )
+      .catch(() => {});
+  }, []);
   const [bookRequest, setBookRequest] = useState<{
     x: number;
     y: number;
@@ -170,7 +182,11 @@ export function WorldExplorer({
     const press = lastPointerRef.current;
     lastPointerRef.current = null;
     if (tower && press && performance.now() - press.at < 1500) {
-      setBookRequest((prev) => ({ x: press.x, y: press.y, n: (prev?.n ?? 0) + 1 }));
+      setBookRequest((prev) => ({
+        x: press.x,
+        y: press.y,
+        n: (prev?.n ?? 0) + 1,
+      }));
     }
   }, []);
 
@@ -259,6 +275,10 @@ export function WorldExplorer({
   }) => {
     canvasRef.current?.setTouchFlightInput(input);
   };
+
+  const hoverNotes = hoveredInfo
+    ? (noteCounts[hoveredInfo.tower.developer.username.toLowerCase()] ?? 0)
+    : 0;
 
   return (
     <div
@@ -540,7 +560,11 @@ export function WorldExplorer({
             {hoveredInfo.tower.tierName} • Ring {hoveredInfo.tower.ring}
           </p>
           <p className="mt-1.5 border-t border-amber-300/20 pt-1.5 text-[11px] font-semibold text-amber-300">
-            📖 Leave a note for @{hoveredInfo.tower.developer.username}
+            📖{" "}
+            {hoverNotes > 0
+              ? `${hoverNotes} note${hoverNotes === 1 ? "" : "s"} · `
+              : ""}
+            Leave a note for @{hoveredInfo.tower.developer.username}
           </p>
         </div>
       )}

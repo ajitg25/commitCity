@@ -22,6 +22,13 @@ export function TowerGuestbook({
         <h2 id="guestbook-heading" className="text-sm font-bold text-white">
           Guestbook
         </h2>
+        {initialMessages.length > 0 && (
+          <span className="rounded bg-amber-400/15 px-1.5 py-0.5 text-[11px] font-bold text-amber-300">
+            📖 {initialMessages.length}
+            {initialMessages.length >= 50 ? "+" : ""} note
+            {initialMessages.length === 1 ? "" : "s"}
+          </span>
+        )}
         <span className="text-xs text-slate-400">
           Leave a note on @{username}&apos;s tower
         </span>
