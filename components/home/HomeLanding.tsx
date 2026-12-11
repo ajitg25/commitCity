@@ -10,12 +10,15 @@ import {
   GitCommitHorizontal,
   Layers,
   Loader2,
+  MessagesSquare,
   Search,
   Sparkles,
   Trophy,
   Users,
 } from "lucide-react";
 import { ProductHuntBanner } from "@/components/launch/ProductHuntBanner";
+import { HomeChatPreview } from "@/components/chat/HomeChatPreview";
+import { openCityChat } from "@/components/chat/openChat";
 import { Footer } from "@/components/layout/Footer";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { Navbar } from "@/components/navigation/Navbar";
@@ -106,7 +109,7 @@ export function HomeLanding({
           <Navbar activeRoute="home" transparent />
         </div>
 
-        <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] w-full max-w-7xl flex-col justify-center px-4 py-10 sm:px-6">
+        <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] w-full max-w-7xl flex-col justify-center px-4 py-10 sm:px-6 xl:flex-row xl:items-center xl:justify-between xl:gap-10">
           <div className="pointer-events-auto max-w-2xl space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/12 px-3.5 py-1 text-xs font-semibold text-sky-300 backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5" />
@@ -187,16 +190,18 @@ export function HomeLanding({
                 <span>Explore Global World</span>
               </Link>
 
-              <Link
-                href="/world?mode=fly"
-                onClick={() => trackWorldExploration("fly_mode", "home_hero")}
-                className="inline-flex items-center gap-2 rounded-xl border border-amber-400/35 bg-amber-400/12 px-4 py-3 text-sm font-semibold text-amber-200 backdrop-blur-md transition hover:bg-amber-400/20"
+              <button
+                type="button"
+                onClick={openCityChat}
+                className="inline-flex items-center gap-2 rounded-xl border border-sky-400/40 bg-sky-500/15 px-4 py-3 text-sm font-semibold text-sky-200 backdrop-blur-md transition hover:bg-sky-500/25"
               >
-                <PendingLinkIcon>
-                  <Sparkles className="h-4 w-4 text-amber-300" />
-                </PendingLinkIcon>
-                <span>Fly Through Skyline</span>
-              </Link>
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                </span>
+                <MessagesSquare className="h-4 w-4 text-sky-300" />
+                <span>City Chat</span>
+              </button>
 
               <Link
                 href="/leaderboard"
@@ -250,6 +255,8 @@ export function HomeLanding({
               </div>
             </div>
           </div>
+
+          <HomeChatPreview className="pointer-events-auto hidden shrink-0 xl:block" />
         </main>
 
         <div className="pointer-events-auto">

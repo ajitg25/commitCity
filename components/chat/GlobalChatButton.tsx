@@ -4,6 +4,7 @@ import { MessagesSquare, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChatRoom } from "@/components/chat/ChatRoom";
+import { OPEN_CHAT_EVENT } from "@/components/chat/openChat";
 import { GLOBAL_ROOM } from "@/lib/chat/rules";
 
 /**
@@ -13,6 +14,12 @@ import { GLOBAL_ROOM } from "@/lib/chat/rules";
  */
 export function GlobalChatButton() {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener(OPEN_CHAT_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, onOpen);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
