@@ -98,7 +98,7 @@ export function WorldExplorer({
   const [selectedTower, setSelectedTower] = useState<TowerData | null>(null);
   const [hoveredInfo, setHoveredInfo] = useState<HoveredTowerInfo | null>(null);
   // Where the visitor last pressed, so a tower's guestbook can open from that spot.
-  const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
+  const lastPointerRef = useRef<{ x: number; y: number; at: number } | null>(null);
   const [bookRequest, setBookRequest] = useState<{
     x: number;
     y: number;
@@ -164,10 +164,13 @@ export function WorldExplorer({
   const handleCanvasTowerSelect = useCallback((tower: TowerData | null) => {
     triggerHaptic(tower ? "select" : "light");
     setSelectedTower(tower);
-    // Clicking a tower opens its guestbook, flying out from the click point.
-    const at = lastPointerRef.current;
-    if (tower && at) {
-      setBookRequest((prev) => ({ x: at.x, y: at.y, n: (prev?.n ?? 0) + 1 }));
+    // Clicking a tower in the 3D city opens its guestbook, flying out from the
+    // click point. Picking a tower from the chips, search or a link also calls
+    // this, so require a press on the canvas itself just now.
+    const press = lastPointerRef.current;
+    lastPointerRef.current = null;
+    if (tower && press && performance.now() - press.at < 1500) {
+      setBookRequest((prev) => ({ x: press.x, y: press.y, n: (prev?.n ?? 0) + 1 }));
     }
   }, []);
 
@@ -261,7 +264,10 @@ export function WorldExplorer({
     <div
       className="relative h-screen w-screen overflow-hidden bg-[#070d1a]"
       onPointerDownCapture={(e) => {
-        lastPointerRef.current = { x: e.clientX, y: e.clientY };
+        lastPointerRef.current =
+          e.target instanceof HTMLCanvasElement
+            ? { x: e.clientX, y: e.clientY, at: performance.now() }
+            : null;
       }}
     >
       {/* 3D WebGL Game Viewport */}
