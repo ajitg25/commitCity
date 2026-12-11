@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, Compass, Crown, Globe2, Layers, Trophy } from "lucide-react";
+import { redirect } from "next/navigation";
+import {
+  Building2,
+  Compass,
+  Crown,
+  Globe2,
+  Layers,
+  Trophy,
+} from "lucide-react";
 import { Footer } from "@/components/layout/Footer";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { Navbar } from "@/components/navigation/Navbar";
@@ -19,10 +27,26 @@ export const dynamic = "force-dynamic";
 
 /** The latest arrival, plus anyone who joined within this window, is highlighted. */
 const NEW_MEMBER_WINDOW_MS = 60 * 60 * 1000;
-/** New members ranked below the top 75 are still listed, up to this many. */
-const MAX_EXTRA_NEW_ROWS = 25;
+/** Rows shown on each leaderboard page. */
+const PAGE_SIZE = 25;
 
-function formatJoinedAgo(joinedAt: string | undefined, now: number): string | null {
+interface LeaderboardPageProps {
+  searchParams: Promise<{ page?: string }>;
+}
+
+function parsePage(raw: string | undefined): number {
+  const n = Number.parseInt(raw ?? "1", 10);
+  return Number.isFinite(n) && n >= 1 ? n : 1;
+}
+
+function pageHref(page: number): string {
+  return page <= 1 ? "/leaderboard" : `/leaderboard?page=${page}`;
+}
+
+function formatJoinedAgo(
+  joinedAt: string | undefined,
+  now: number,
+): string | null {
   if (!joinedAt) return null;
   const ms = now - new Date(joinedAt).getTime();
   if (!Number.isFinite(ms) || ms < 0) return null;
@@ -34,28 +58,40 @@ function formatJoinedAgo(joinedAt: string | undefined, now: number): string | nu
   return `${Math.floor(hours / 24)}d ago`;
 }
 
-export const metadata: Metadata = {
-  title: "2026 Global Leaderboard",
-  description:
-    "Discover the tallest GitHub developer towers and top 2026 public commit contributors in Gitropolis.",
-  alternates: {
-    canonical: "/leaderboard",
-  },
-  openGraph: {
-    title: "2026 Global Leaderboard · Gitropolis",
+export async function generateMetadata({
+  searchParams,
+}: LeaderboardPageProps): Promise<Metadata> {
+  const page = parsePage((await searchParams).page);
+  const base =
+    page > 1
+      ? `2026 Global Leaderboard – Page ${page}`
+      : "2026 Global Leaderboard";
+  return {
+    title: base,
     description:
-      "Compare 2026 public GitHub commits, tower heights, and architectural tiers across Gitropolis.",
-    url: "/leaderboard",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "2026 Global Leaderboard · Gitropolis",
-    description:
-      "Compare 2026 public GitHub commits and tallest developer towers in Gitropolis.",
-  },
-};
+      "Discover the tallest GitHub developer towers and top 2026 public commit contributors in Gitropolis.",
+    alternates: {
+      canonical: pageHref(page),
+    },
+    openGraph: {
+      title: `${base} · Gitropolis`,
+      description:
+        "Compare 2026 public GitHub commits, tower heights, and architectural tiers across Gitropolis.",
+      url: pageHref(page),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "2026 Global Leaderboard · Gitropolis",
+      description:
+        "Compare 2026 public GitHub commits and tallest developer towers in Gitropolis.",
+    },
+  };
+}
 
-export default async function LeaderboardPage() {
+export default async function LeaderboardPage({
+  searchParams,
+}: LeaderboardPageProps) {
+  const requestedPage = parsePage((await searchParams).page);
   const repo = getGitropolisRepository();
   const developers = await repo.listAllDevelopers();
   const world = generateCityWorld({ cityId: "global", developers });
@@ -67,29 +103,33 @@ export default async function LeaderboardPage() {
 
   const now = Date.now();
   const joinedTime = (t: (typeof allRanked)[number]) =>
-    t.tower.developer.joinedAt ? new Date(t.tower.developer.joinedAt).getTime() : 0;
+    t.tower.developer.joinedAt
+      ? new Date(t.tower.developer.joinedAt).getTime()
+      : 0;
   // Always the single latest arrival, plus everyone who joined in the last hour
   const latest = allRanked.reduce<(typeof allRanked)[number] | null>(
     (best, t) => (joinedTime(t) > (best ? joinedTime(best) : 0) ? t : best),
-    null
+    null,
   );
   const newIds = new Set(
     allRanked
-      .filter((t) => joinedTime(t) > 0 && now - joinedTime(t) < NEW_MEMBER_WINDOW_MS)
-      .map((t) => t.tower.id)
+      .filter(
+        (t) => joinedTime(t) > 0 && now - joinedTime(t) < NEW_MEMBER_WINDOW_MS,
+      )
+      .map((t) => t.tower.id),
   );
   if (latest && joinedTime(latest) > 0) newIds.add(latest.tower.id);
 
-  // Top 75 by rank; new members ranked lower are listed after them so they can still be spotted
-  const extraNew = allRanked
-    .filter((t) => t.rank > 75 && newIds.has(t.tower.id))
-    .sort((a, b) => joinedTime(b) - joinedTime(a))
-    .slice(0, MAX_EXTRA_NEW_ROWS)
-    .sort((a, b) => a.rank - b.rank);
-  const rankedTowers = [...allRanked.slice(0, 75), ...extraNew];
+  const totalPages = Math.max(1, Math.ceil(allRanked.length / PAGE_SIZE));
+  if (requestedPage > totalPages) redirect(pageHref(totalPages));
+  const currentPage = requestedPage;
+  const rankedTowers = allRanked.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
 
   const realCount = developers.filter((d) => d.dataQuality !== "mock").length;
-  const tallestHeight = rankedTowers[0]?.tower.virtualHeight ?? 0;
+  const tallestHeight = allRanked[0]?.tower.virtualHeight ?? 0;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#070d1a] text-slate-100">
@@ -120,8 +160,8 @@ export default async function LeaderboardPage() {
               Global Skyline Leaderboard
             </h1>
             <p className="mt-1 text-sm text-slate-400">
-              Every GitHub developer who has been searched, together in one growing
-              3D city.
+              Every GitHub developer who has been searched, together in one
+              growing 3D city.
             </p>
           </div>
 
@@ -196,7 +236,10 @@ export default async function LeaderboardPage() {
               <tbody className="divide-y divide-slate-400/10">
                 {rankedTowers.map(({ tower, rank }) => {
                   const isNew = newIds.has(tower.id);
-                  const joinedAgo = formatJoinedAgo(tower.developer.joinedAt, now);
+                  const joinedAgo = formatJoinedAgo(
+                    tower.developer.joinedAt,
+                    now,
+                  );
                   return (
                     <tr
                       key={tower.id}
@@ -204,12 +247,12 @@ export default async function LeaderboardPage() {
                         isNew
                           ? "border-l-4 border-emerald-400 bg-emerald-400/[0.16]"
                           : rank === 1
-                              ? "bg-amber-400/[0.04]"
-                              : rank === 2
-                                ? "bg-slate-300/[0.03]"
-                                : rank === 3
-                                  ? "bg-orange-500/[0.03]"
-                                  : ""
+                            ? "bg-amber-400/[0.04]"
+                            : rank === 2
+                              ? "bg-slate-300/[0.03]"
+                              : rank === 3
+                                ? "bg-orange-500/[0.03]"
+                                : ""
                       }`}
                     >
                       <td className="px-4 py-3 font-mono text-xs font-bold">
@@ -266,15 +309,19 @@ export default async function LeaderboardPage() {
                               )}
                             </div>
                             <p className="font-mono text-xs text-sky-300">
-                              @{tower.developer.username} • {tower.developer.primaryLanguage}
-                              {isNew && joinedAgo ? ` • joined ${joinedAgo}` : ""}
+                              @{tower.developer.username} •{" "}
+                              {tower.developer.primaryLanguage}
+                              {isNew && joinedAgo
+                                ? ` • joined ${joinedAgo}`
+                                : ""}
                             </p>
                           </div>
                         </Link>
                       </td>
                       <td className="px-4 py-3">
                         <p className="text-xs font-medium text-slate-200">
-                          {DISTRICT_SPECS[tower.districtType].label} (Ring {tower.ring})
+                          {DISTRICT_SPECS[tower.districtType].label} (Ring{" "}
+                          {tower.ring})
                         </p>
                         <p className="font-mono text-[11px] text-slate-400">
                           {tower.plotCode}
@@ -289,7 +336,7 @@ export default async function LeaderboardPage() {
                       <td className="px-4 py-3 text-right">
                         <Link
                           href={`/world?focus=${encodeURIComponent(
-                            tower.developer.username
+                            tower.developer.username,
                           )}`}
                           className="inline-flex items-center gap-1 rounded-lg bg-sky-500/15 px-2.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/25"
                         >
@@ -306,6 +353,49 @@ export default async function LeaderboardPage() {
             </table>
           </div>
         </section>
+
+        {totalPages > 1 && (
+          <nav
+            aria-label="Leaderboard pages"
+            className="flex flex-wrap items-center justify-center gap-2"
+          >
+            {currentPage > 1 && (
+              <Link
+                href={pageHref(currentPage - 1)}
+                className="rounded-lg border border-slate-400/20 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
+              >
+                ← Prev
+              </Link>
+            )}
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+              <Link
+                key={page}
+                href={pageHref(page)}
+                aria-current={page === currentPage ? "page" : undefined}
+                className={`min-w-9 rounded-lg px-3 py-1.5 text-center font-mono text-xs font-bold transition ${
+                  page === currentPage
+                    ? "bg-amber-400 text-slate-950"
+                    : "border border-slate-400/20 text-slate-300 hover:bg-slate-800"
+                }`}
+              >
+                {page}
+              </Link>
+            ))}
+            {currentPage < totalPages && (
+              <Link
+                href={pageHref(currentPage + 1)}
+                className="rounded-lg border border-slate-400/20 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
+              >
+                Next →
+              </Link>
+            )}
+            <span className="w-full text-center text-xs text-slate-500">
+              Showing ranks {(currentPage - 1) * PAGE_SIZE + 1}–
+              {Math.min(currentPage * PAGE_SIZE, allRanked.length)} of{" "}
+              {allRanked.length}
+            </span>
+          </nav>
+        )}
       </main>
       <Footer />
     </div>
