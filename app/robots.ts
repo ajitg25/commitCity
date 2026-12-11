@@ -42,6 +42,7 @@ export default function robots(): MetadataRoute.Robots {
           "/api/cities",
           "/api/leaderboard",
           "/api/chat",
+          "/chat",
           "/auth/",
         ],
       },
