@@ -1,0 +1,11 @@
+Gitropolis – City Chat & Tower Guestbooks (27.8s, 1.25x, voice: macOS "Tara", free)
+
+1. Gitropolis now has City Chat.
+2. Hit Join the chat, sign in with GitHub, and talk with every developer in the city, live.
+3. Every tower now has a guestbook too. Hover any tower, and click it.
+4. Leave one note for the developer you look up to.
+5. Use City Chat, or leave a note for your favourite developer, at gitropolis dot space.
+
+On screen: homepage -> Join the chat -> "Launching City Chat in Gitropolis 🚀" in City Chat
+-> hover @torvalds ("Leave a note for @torvalds") -> guestbook book -> "You are the GOAT 🐐"
+-> end card. Recorded with OpenScreen on www.gitropolis.space.
