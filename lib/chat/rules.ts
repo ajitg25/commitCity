@@ -64,6 +64,13 @@ export interface ChatMessage {
   created_at: string;
 }
 
+/**
+ * Cookie that remembers which page to return to after GitHub login. Supabase only
+ * accepts redirect URLs that exactly match its allow list, so the callback URL
+ * itself carries no query string.
+ */
+export const LOGIN_RETURN_COOKIE = "gitropolis_login_next";
+
 /** Only allow post-login redirects back to a path on this site. */
 export function safeNextPath(raw: string | null): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return "/";

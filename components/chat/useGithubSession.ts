@@ -2,6 +2,7 @@
 
 import type { User } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
+import { LOGIN_RETURN_COOKIE } from "@/lib/chat/rules";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 /** GitHub login state for chat and guestbooks. GitHub is the only sign-in option. */
@@ -29,12 +30,13 @@ export function useGithubSession() {
 
   const signIn = useCallback(async () => {
     if (!supabase) return;
-    const next = `${window.location.pathname}${window.location.search}`;
+    const here = new URL(window.location.href);
+    here.searchParams.delete("login");
+    const next = `${here.pathname}${here.search}`;
+    document.cookie = `${LOGIN_RETURN_COOKIE}=${encodeURIComponent(next)}; Path=/; Max-Age=600; SameSite=Lax`;
     await supabase.auth.signInWithOAuth({
       provider: "github",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-      },
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
     });
   }, [supabase]);
 
