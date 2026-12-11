@@ -262,17 +262,30 @@ export function ChatRoom({
         </button>
       </div>
       <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-        <span className="truncate">
-          {error ? (
-            <span className="text-rose-300">{error}</span>
-          ) : (
-            <>Posting as @{viewer?.username ?? user.user_metadata?.user_name}</>
-          )}
-        </span>
+        {error ? (
+          <span className="truncate text-rose-300">{error}</span>
+        ) : (
+          <span className="flex min-w-0 items-center gap-1.5 text-slate-400">
+            {(viewer?.avatarUrl ?? user.user_metadata?.avatar_url) && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={viewer?.avatarUrl ?? user.user_metadata?.avatar_url}
+                alt=""
+                width={16}
+                height={16}
+                className="h-4 w-4 shrink-0 rounded-full ring-1 ring-sky-400/40"
+              />
+            )}
+            <span className="shrink-0">Posting as</span>
+            <span className="truncate font-mono font-semibold text-sky-300">
+              @{viewer?.username ?? user.user_metadata?.user_name}
+            </span>
+          </span>
+        )}
         <button
           type="button"
           onClick={signOut}
-          className="flex shrink-0 items-center gap-1 hover:text-slate-300"
+          className="flex shrink-0 items-center gap-1 rounded-full border border-slate-400/25 px-2.5 py-1 font-medium text-slate-300 transition hover:border-rose-400/50 hover:bg-rose-500/10 hover:text-rose-300"
         >
           <LogOut className="h-3 w-3" />
           Sign out
