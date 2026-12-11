@@ -73,6 +73,24 @@ export default function CityChatPage() {
       searchPlaceholder="Find a developer's tower (e.g. torvalds)"
       searchButtonLabel="Find Tower"
       activeNav="guide"
+      heroActions={
+        <>
+          <Link
+            href={WORLD_CHAT_HREF}
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:from-sky-400 hover:to-indigo-400 sm:text-sm"
+          >
+            <MessagesSquare className="h-4 w-4" />
+            <span>Join City Chat</span>
+          </Link>
+          <Link
+            href="/world"
+            className="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/15 px-4 py-2.5 text-xs font-bold text-amber-200 transition hover:bg-amber-400/25 sm:text-sm"
+          >
+            <BookOpen className="h-4 w-4" />
+            <span>Leave a note on a tower</span>
+          </Link>
+        </>
+      }
     >
       <JsonLd
         data={createHowToSchema(
@@ -84,23 +102,6 @@ export default function CityChatPage() {
         )}
       />
       <JsonLd data={createFaqSchema(CITY_CHAT_FAQ_ITEMS)} />
-
-      <div className="flex flex-wrap gap-3">
-        <Link
-          href={WORLD_CHAT_HREF}
-          className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-3 text-sm font-bold text-white transition hover:bg-sky-400"
-        >
-          <MessagesSquare className="h-4 w-4" />
-          Join City Chat
-        </Link>
-        <Link
-          href="/world"
-          className="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/15 px-5 py-3 text-sm font-bold text-amber-200 transition hover:bg-amber-400/25"
-        >
-          <BookOpen className="h-4 w-4" />
-          Leave a note on a tower
-        </Link>
-      </div>
 
       <section className="grid gap-4 sm:grid-cols-2">
         <article className="rounded-2xl border border-slate-400/15 bg-[#0b1428] p-6">

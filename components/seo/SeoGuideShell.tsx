@@ -66,6 +66,8 @@ interface SeoGuideShellProps {
   searchPlaceholder?: string;
   searchButtonLabel?: string;
   activeNav?: "wrap" | "stats" | "guide";
+  /** Extra buttons shown first in the hero's button row. */
+  heroActions?: ReactNode;
   children: ReactNode;
 }
 
@@ -80,6 +82,7 @@ export function SeoGuideShell({
   searchPlaceholder = "Enter any GitHub username (e.g. ajitg25, torvalds)",
   searchButtonLabel = "Get My 2026 Wrap",
   activeNav = "guide",
+  heroActions,
   children,
 }: SeoGuideShellProps) {
   const related = ALL_GUIDE_LINKS.filter((item) => item.href !== currentPath);
@@ -120,7 +123,12 @@ export function SeoGuideShell({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <div
+            className={`flex flex-wrap items-center justify-center gap-3 pt-1 ${
+              heroActions ? "lg:-mx-16" : ""
+            }`}
+          >
+            {heroActions}
             <Link
               href="/world"
               className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-sky-400 sm:text-sm"
