@@ -93,8 +93,8 @@ export function TowerGuestbookBook({
         ) : !gb.user ? (
           <div className="space-y-3">
             <p className="text-sm leading-relaxed text-stone-600">
-              Only GitHub developers can leave notes. Sign in, write one note, and it
-              stays on this tower for good.
+              Only GitHub developers can leave notes. Sign in, write one note,
+              and it stays on this tower for good.
             </p>
             <button
               type="button"
