@@ -1,24 +1,10 @@
 "use client";
 
 import { CheckCircle2, Loader2, LogOut, Send } from "lucide-react";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GithubMark } from "@/components/chat/GithubMark";
-import { useGithubSession } from "@/components/chat/useGithubSession";
+import { timeAgo, useChatRoom } from "@/components/chat/useChatRoom";
 import { MAX_MESSAGE_LENGTH, type ChatMessage } from "@/lib/chat/rules";
-import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
-
-interface Viewer {
-  githubId: number;
-  username: string;
-  avatarUrl: string;
-  isBanned: boolean;
-}
 
 interface ChatRoomProps {
   room: string;
@@ -29,26 +15,6 @@ interface ChatRoomProps {
   /** Newest at the bottom with auto-scroll (chat) or newest first (guestbook). */
   layout: "chat" | "guestbook";
   className?: string;
-}
-
-function timeAgo(iso: string, now: number): string {
-  const s = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 1000));
-  if (s < 45) return "just now";
-  const m = Math.floor(s / 60);
-  if (m < 60) return `${Math.max(1, m)}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  const d = Math.floor(h / 24);
-  if (d < 30) return `${d}d ago`;
-  return new Date(iso).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
-}
-
-function upsertById(list: ChatMessage[], message: ChatMessage): ChatMessage[] {
-  if (list.some((m) => m.id === message.id)) return list;
-  return [...list, message].sort((a, b) => a.id - b.id);
 }
 
 export function ChatRoom({
@@ -65,73 +31,20 @@ export function ChatRoom({
     available,
     signIn,
     signOut,
-  } = useGithubSession();
-  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
-  const [viewer, setViewer] = useState<Viewer | null>(null);
+    messages,
+    viewer,
+    sending,
+    error,
+    hasOlder,
+    loadingOlder,
+    now,
+    loadOlder: fetchOlder,
+    send: sendMessage,
+    alreadySigned: viewerHasPosted,
+  } = useChatRoom(room, initialMessages);
   const [draft, setDraft] = useState("");
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [hasOlder, setHasOlder] = useState(initialMessages.length >= 50);
-  const [loadingOlder, setLoadingOlder] = useState(false);
-  const [now, setNow] = useState(() => Date.now());
   const listRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
-
-  const load = useCallback(async () => {
-    const res = await fetch(`/api/chat?room=${encodeURIComponent(room)}`, {
-      cache: "no-store",
-    });
-    if (!res.ok) return;
-    const data = (await res.json()) as {
-      messages: ChatMessage[];
-      viewer: Viewer | null;
-    };
-    setMessages(data.messages);
-    setViewer(data.viewer);
-    setHasOlder(data.messages.length >= 50);
-  }, [room]);
-
-  // Reload when the signed-in user changes so `viewer` (delete rights) is current.
-  useEffect(() => {
-    if (sessionLoading) return;
-    void load();
-  }, [load, sessionLoading, user?.id]);
-
-  // Live updates.
-  useEffect(() => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    const channel = supabase
-      .channel(`chat:${room}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "chat_messages",
-          filter: `room=eq.${room}`,
-        },
-        (payload) =>
-          setMessages((list) => upsertById(list, payload.new as ChatMessage)),
-      )
-      .on(
-        "postgres_changes",
-        { event: "DELETE", schema: "public", table: "chat_messages" },
-        (payload) => {
-          const id = (payload.old as { id?: number }).id;
-          if (id) setMessages((list) => list.filter((m) => m.id !== id));
-        },
-      )
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, [room]);
-
-  useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(t);
-  }, []);
 
   // Chat layout: keep pinned to the newest message unless the reader scrolled up.
   useEffect(() => {
@@ -141,54 +54,19 @@ export function ChatRoom({
   }, [messages, layout]);
 
   const loadOlder = async () => {
-    const oldest = messages[0];
-    if (!oldest) return;
-    setLoadingOlder(true);
     stickToBottom.current = false;
-    const res = await fetch(
-      `/api/chat?room=${encodeURIComponent(room)}&before=${oldest.id}`,
-      { cache: "no-store" },
-    );
-    if (res.ok) {
-      const data = (await res.json()) as { messages: ChatMessage[] };
-      setMessages((list) => [...data.messages, ...list]);
-      setHasOlder(data.messages.length >= 50);
-    }
-    setLoadingOlder(false);
+    await fetchOlder();
   };
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
-    const body = draft.trim();
-    if (!body || sending) return;
-    setSending(true);
-    setError(null);
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ room, body }),
-    });
-    const data = (await res.json().catch(() => ({}))) as {
-      message?: ChatMessage;
-      error?: string;
-    };
-    if (res.ok && data.message) {
-      stickToBottom.current = true;
-      setMessages((list) => upsertById(list, data.message!));
-      setDraft("");
-    } else {
-      setError(data.error ?? "Couldn't send. Try again.");
-    }
-    setSending(false);
+    stickToBottom.current = true;
+    if (await sendMessage(draft)) setDraft("");
   };
 
   const ordered = layout === "chat" ? messages : [...messages].reverse();
   // Guestbooks take one note per person.
-  const alreadySigned =
-    layout === "guestbook" &&
-    Boolean(
-      viewer && messages.some((m) => m.author_github_id === viewer.githubId),
-    );
+  const alreadySigned = layout === "guestbook" && viewerHasPosted;
 
   const messageList = (
     <div
@@ -268,7 +146,7 @@ export function ChatRoom({
   ) : sessionLoading ? null : !user ? (
     <button
       type="button"
-      onClick={signIn}
+      onClick={() => signIn()}
       className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-slate-200"
     >
       <GithubMark className="h-4 w-4" />

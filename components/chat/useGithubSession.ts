@@ -28,11 +28,12 @@ export function useGithubSession() {
     };
   }, [supabase]);
 
-  const signIn = useCallback(async () => {
+  /** `returnTo` overrides the page to come back to after GitHub login. */
+  const signIn = useCallback(async (returnTo?: string) => {
     if (!supabase) return;
     const here = new URL(window.location.href);
     here.searchParams.delete("login");
-    const next = `${here.pathname}${here.search}`;
+    const next = returnTo ?? `${here.pathname}${here.search}`;
     document.cookie = `${LOGIN_RETURN_COOKIE}=${encodeURIComponent(next)}; Path=/; Max-Age=600; SameSite=Lax`;
     await supabase.auth.signInWithOAuth({
       provider: "github",
