@@ -4,6 +4,7 @@ import { MessagesSquare, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChatRoom } from "@/components/chat/ChatRoom";
+import { useOnlineCount } from "@/components/chat/useOnlineCount";
 import {
   CHAT_VISIBILITY_EVENT,
   OPEN_CHAT_EVENT,
@@ -23,6 +24,8 @@ export function GlobalChatButton({
   variant?: "nav" | "world";
 } = {}) {
   const [open, setOpen] = useState(false);
+  // Mounted on every page (navbar / world bar), so each visitor is counted online.
+  const online = useOnlineCount();
 
   // Arriving from a "/world?chat=1" link: open straight away, then tidy the URL.
   useEffect(() => {
@@ -93,8 +96,16 @@ export function GlobalChatButton({
           >
             <header className="flex items-center justify-between border-b border-slate-400/15 px-4 py-3">
               <div>
-                <h2 className="text-sm font-bold text-white">City chat</h2>
-                <p className="text-[11px] text-slate-400">
+                <h2 className="flex items-center gap-2 text-sm font-bold text-white">
+                  City chat
+                  {online !== null && (
+                    <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/25">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                      {online} online
+                    </span>
+                  )}
+                </h2>
+                <p className="text-[11px] font-medium text-sky-200/90">
                   Everyone in Gitropolis. Sign in with GitHub to talk.
                 </p>
               </div>

@@ -119,7 +119,7 @@ export function ChatRoom({
                 </a>
                 <time
                   dateTime={m.created_at}
-                  className="shrink-0 text-[10px] text-slate-500"
+                  className="shrink-0 text-[10px] font-medium text-emerald-300/90"
                 >
                   {timeAgo(m.created_at, now)}
                 </time>

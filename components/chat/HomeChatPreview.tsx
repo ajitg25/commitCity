@@ -7,6 +7,7 @@ import {
   CHAT_VISIBILITY_EVENT,
   WORLD_CHAT_HREF,
 } from "@/components/chat/openChat";
+import { useOnlineCount } from "@/components/chat/useOnlineCount";
 import { GLOBAL_ROOM, type ChatMessage } from "@/lib/chat/rules";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
@@ -16,6 +17,7 @@ const PREVIEW_COUNT = 5;
 export function HomeChatPreview({ className = "" }: { className?: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [chatOpen, setChatOpen] = useState(false);
+  const online = useOnlineCount();
 
   // Step aside while the full chat panel is open in the same spot.
   useEffect(() => {
@@ -82,7 +84,7 @@ export function HomeChatPreview({ className = "" }: { className?: string }) {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
           </span>
-          Live
+          {online !== null ? `${online} online` : "Live"}
         </span>
       </div>
 
