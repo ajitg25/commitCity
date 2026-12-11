@@ -2,8 +2,9 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Feather, Loader2, LogOut, X } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
+import { EmojiPicker } from "@/components/chat/EmojiPicker";
 import { GithubMark } from "@/components/chat/GithubMark";
 import { timeAgo, useChatRoom } from "@/components/chat/useChatRoom";
 import { MAX_MESSAGE_LENGTH, towerRoom } from "@/lib/chat/rules";
@@ -32,6 +33,7 @@ export function TowerGuestbookBook({
   const room = towerRoom(username);
   const gb = useChatRoom(room);
   const [draft, setDraft] = useState("");
+  const noteRef = useRef<HTMLTextAreaElement>(null);
   const [justSigned, setJustSigned] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -123,16 +125,28 @@ export function TowerGuestbookBook({
           </p>
         ) : (
           <form onSubmit={submit} className="space-y-3">
-            <textarea
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              maxLength={MAX_MESSAGE_LENGTH}
-              rows={5}
-              autoFocus
-              placeholder={`Dear @${username}, …`}
-              aria-label={`Your note for @${username}`}
-              className="w-full resize-none rounded-lg border border-stone-300 bg-[repeating-linear-gradient(transparent,transparent_27px,#d6c7a8_28px)] px-3 py-1.5 font-serif text-[15px] leading-7 text-stone-800 placeholder:text-stone-400 focus:border-amber-600 focus:outline-none"
-            />
+            <div className="relative">
+              <textarea
+                ref={noteRef}
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                maxLength={MAX_MESSAGE_LENGTH}
+                rows={5}
+                autoFocus
+                placeholder={`Dear @${username}, …`}
+                aria-label={`Your note for @${username}`}
+                className="w-full resize-none rounded-lg border border-stone-300 bg-[repeating-linear-gradient(transparent,transparent_27px,#d6c7a8_28px)] px-3 py-1.5 pr-12 font-serif text-[15px] leading-7 text-stone-800 placeholder:text-stone-400 focus:border-amber-600 focus:outline-none"
+              />
+              <div className="absolute bottom-2.5 right-2">
+                <EmojiPicker
+                  inputRef={noteRef}
+                  value={draft}
+                  onChange={setDraft}
+                  maxLength={MAX_MESSAGE_LENGTH}
+                  tone="paper"
+                />
+              </div>
+            </div>
             {gb.error && (
               <p className="text-xs font-semibold text-rose-700">{gb.error}</p>
             )}
