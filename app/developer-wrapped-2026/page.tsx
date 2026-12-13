@@ -17,21 +17,32 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Developer Wrapped 2026 – Compare Towers & Districts",
   description:
-    "Explore your Developer Wrapped 2026 on Gitropolis. Compare 2026 coding output against global builders, unlock skyscraper tiers across four city districts and share your monument.",
+    "Explore Developer Wrapped 2026 on Gitropolis. Compare coding output with global builders, unlock tower tiers across four districts, and share your card.",
   alternates: {
     canonical: "/developer-wrapped-2026",
   },
   openGraph: {
+    type: "website",
+    siteName: "Gitropolis",
     title: "Developer Wrapped 2026 · Gitropolis",
     description:
       "Turn 2026 public GitHub commits into skyscraper tiers, compare towers side-by-side and explore four procedural developer districts.",
     url: "/developer-wrapped-2026",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Developer Wrapped 2026 · Gitropolis",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Developer Wrapped 2026 · Gitropolis",
     description:
       "Your 2026 Developer Wrapped built into a 3D skyline — compare towers, districts and ranks with zero login.",
+    images: ["/opengraph-image"],
   },
 };
 

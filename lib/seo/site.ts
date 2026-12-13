@@ -23,7 +23,7 @@ export const SITE_URL =
 
 export const SITE_NAME = "Gitropolis";
 export const SITE_TITLE =
-  "GitHub Wrapped 2026 – Turn Your Year in Code Into a 3D City | Gitropolis";
+  "GitHub Wrapped 2026 – 3D Developer City | Gitropolis";
 export const SITE_DESCRIPTION =
   "Get your free GitHub Wrapped 2026 as a 3D skyscraper in a shared developer city. Explore, chat live with developers and leave a note on their towers.";
 export const STATIC_LAST_MODIFIED = "2026-12-11";

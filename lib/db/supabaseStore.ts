@@ -21,7 +21,7 @@ interface SupabaseDeveloperRow {
   streak_days: number;
   data_quality: string;
   data_note: string | null;
-  calendar: ContributionDay[] | null;
+  calendar?: ContributionDay[] | null;
   last_synced_at: string;
   created_at?: string;
   towers: { plot_id: string } | Array<{ plot_id: string }> | null;
@@ -81,9 +81,11 @@ export async function listDevelopersFromSupabase(): Promise<DeveloperProfile[] |
   const allRows: SupabaseDeveloperRow[] = [];
 
   while (true) {
+    // Exclude the large 365-day `calendar` JSONB column on list reads;
+    // only single-profile lookups render the contribution heatmap.
     const url =
       `${config.url}/rest/v1/developers` +
-      `?select=*,towers(plot_id)` +
+      `?select=id,github_user_id,github_username,display_name,avatar_url,profile_url,bio,primary_language,top_repo,public_commits,streak_days,data_quality,data_note,last_synced_at,created_at,towers(plot_id)` +
       `&order=public_commits.desc,github_username.asc` +
       `&limit=${pageSize}&offset=${offset}`;
 

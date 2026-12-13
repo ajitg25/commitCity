@@ -107,6 +107,15 @@ export const resolveDeveloperProfile = cache(
   }
 );
 
+function buildDeveloperTitle(displayName: string, username: string): string {
+  // Root layout template appends " · Gitropolis" (13 chars); keep total <= 68 chars.
+  const full = `${displayName} (@${username}) — 2026 GitHub Wrapped`;
+  if (full.length <= 55) return full;
+  const handleOnly = `@${username} — 2026 GitHub Wrapped`;
+  if (handleOnly.length <= 55) return handleOnly;
+  return `@${username} — 2026 Wrap`;
+}
+
 export async function buildDeveloperYearMetadata(
   rawUsername: string
 ): Promise<Metadata> {
@@ -130,9 +139,10 @@ export async function buildDeveloperYearMetadata(
   const commitsText = `${developer.publicCommits.toLocaleString()} public 2026 commits`;
   const heightText = `${tower.virtualHeight.toFixed(1)}m`;
   const indexable = isIndexableDeveloperProfile(developer);
+  const pageTitle = buildDeveloperTitle(developer.displayName, developer.username);
 
   return {
-    title: `${developer.displayName} (@${developer.username}) — 2026 GitHub Wrapped`,
+    title: pageTitle,
     description: `${developer.displayName}'s 2026 GitHub Wrapped on Gitropolis: ${commitsText}, ${heightText} Tier ${tower.tier} skyscraper in ${districtLabel} (Rank #${tower.cityRank}).`,
     alternates: {
       canonical: profilePath,

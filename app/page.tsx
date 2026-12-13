@@ -21,6 +21,8 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
+    type: "website",
+    siteName: "Gitropolis",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: "/",

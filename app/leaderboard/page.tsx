@@ -88,13 +88,15 @@ export async function generateMetadata({
   return {
     title: base,
     description:
-      "Discover the tallest GitHub developer towers and top 2026 public commit contributors in Gitropolis.",
+      "Discover the tallest 2026 GitHub developer towers, compare public commit counts, architectural tiers, and city ranks on the Gitropolis leaderboard.",
     alternates: {
       canonical: q ? "/leaderboard" : pageHref(page),
     },
     // Search results are for people, not for the index.
     ...(q ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
+      type: "website",
+      siteName: "Gitropolis",
       title: `${base} · Gitropolis`,
       description:
         "Compare 2026 public GitHub commits, tower heights, and architectural tiers across Gitropolis.",

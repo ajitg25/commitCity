@@ -12,23 +12,34 @@ import { YEAR_IN_REVIEW_FAQ_ITEMS } from "@/lib/seo/page-faq-data";
 import { SITE_URL } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
-  title: "GitHub Year in Review 2026 – Free Coding Recap & Heatmap",
+  title: "GitHub Year in Review 2026 – Free Coding Recap",
   description:
-    "Create your 2026 GitHub Year in Review with zero OAuth login. Visualize your 2026 coding recap, best contribution streak, top language and shareable 3D tower card.",
+    "Create your 2026 GitHub Year in Review with zero OAuth login. View your coding recap, best commit streak, top language, and shareable 3D tower card.",
   alternates: {
     canonical: "/github-year-in-review",
   },
   openGraph: {
+    type: "website",
+    siteName: "Gitropolis",
     title: "GitHub Year in Review 2026 · Gitropolis",
     description:
       "A free GitHub Wrapped alternative for your 2026 coding recap — inspect streaks, contribution heatmaps, and your 3D skyscraper card.",
     url: "/github-year-in-review",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "GitHub Year in Review 2026 · Gitropolis",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "GitHub Year in Review 2026 · Gitropolis",
     description:
       "Generate a free 2026 coding recap and 3D developer tower from any public GitHub username.",
+    images: ["/opengraph-image"],
   },
 };
 
