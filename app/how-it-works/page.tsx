@@ -8,23 +8,34 @@ import { BUILDING_TIERS } from "@/lib/calculations/buildingTier";
 import { calculateVirtualTowerHeight } from "@/lib/calculations/towerHeight";
 
 export const metadata: Metadata = {
-  title: "How Gitropolis Works – Tower Height Formula & 3D Engine",
+  title: "How Gitropolis Works – Tower Height & 3D Engine",
   description:
-    "Learn how Gitropolis calculates virtual tower height from 2026 public GitHub commits, locks concentric city plots in PostgreSQL and renders thousands of towers in Three.js.",
+    "How Gitropolis computes virtual tower height from 2026 public GitHub commits, locks concentric plots in Postgres, and renders 3D towers in Three.js.",
   alternates: {
     canonical: "/how-it-works",
   },
   openGraph: {
+    type: "website",
+    siteName: "Gitropolis",
     title: "How Gitropolis Works · Architecture & Tower Formula",
     description:
       "Power-log height curve H = 5 + 7.2 * (log10(commits + 1) ^ 1.65), persistent concentric plots and deterministic Three.js world generation.",
     url: "/how-it-works",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "How Gitropolis Works · Architecture & Tower Formula",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "How Gitropolis Works · Architecture & Tower Formula",
     description:
       "Inside Gitropolis: 2026 GitHub commit collection, tower height curve and expanding concentric 3D districts.",
+    images: ["/opengraph-image"],
   },
 };
 

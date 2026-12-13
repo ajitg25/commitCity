@@ -13,13 +13,30 @@ import { SITE_URL } from "@/lib/seo/site";
 export const metadata: Metadata = {
   title: "GitHub Wrapped Alternatives 2026 – Compared",
   description:
-    "Compare ways to get a GitHub Wrapped or year in review in 2026: Gitropolis, GitHub Skyline and README stats cards. Login requirements, privacy, sharing and who each suits.",
+    "Compare 2026 GitHub Wrapped options: Gitropolis, GitHub Skyline, and README stats cards across login needs, privacy, sharing, and best use cases.",
   alternates: { canonical: "/github-wrapped-alternatives" },
   openGraph: {
+    type: "website",
+    siteName: "Gitropolis",
     title: "GitHub Wrapped Alternatives 2026 · Gitropolis",
     description:
       "How Gitropolis, GitHub Skyline and README stats cards compare for a 2026 GitHub recap.",
     url: "/github-wrapped-alternatives",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "GitHub Wrapped Alternatives 2026 · Gitropolis",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GitHub Wrapped Alternatives 2026 · Gitropolis",
+    description:
+      "How Gitropolis, GitHub Skyline and README stats cards compare for a 2026 GitHub recap.",
+    images: ["/opengraph-image"],
   },
 };
 

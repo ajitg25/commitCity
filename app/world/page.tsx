@@ -60,6 +60,8 @@ export async function generateMetadata({
     },
     ...(hasParams ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
+      type: "website",
+      siteName: "Gitropolis",
       title,
       description,
       url: focused ? `/world?focus=${encodeURIComponent(focused.username)}` : "/world",

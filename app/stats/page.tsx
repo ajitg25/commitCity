@@ -30,23 +30,34 @@ import { SITE_URL } from "@/lib/seo/site";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "2026 Developer City Statistics & Public Commit Report",
+  title: "2026 Developer City Stats & Public Commit Report",
   description:
-    "Live 2026 Gitropolis aggregate report: total towers, verified public GitHub commits, top programming languages, most active city districts and tallest developer monuments.",
+    "Live 2026 Gitropolis report: total developer towers, verified public GitHub commits, top programming languages, active city districts, and monuments.",
   alternates: {
     canonical: "/stats",
   },
   openGraph: {
+    type: "website",
+    siteName: "Gitropolis",
     title: "2026 Developer City Statistics · Gitropolis",
     description:
       "Real database-backed 2026 GitHub developer telemetry: towers built, public commits recorded, leading programming languages and active city districts.",
     url: "/stats",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "2026 Developer City Statistics · Gitropolis",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "2026 Developer City Statistics · Gitropolis",
     description:
       "Explore aggregate 2026 GitHub developer statistics, popular languages and tallest towers in Gitropolis.",
+    images: ["/opengraph-image"],
   },
 };
 

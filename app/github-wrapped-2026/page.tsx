@@ -32,11 +32,13 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Free 2026 GitHub Wrapped Generator (No Login Required)",
   description:
-    "Generate your free 2026 GitHub Wrapped in 5 seconds with no OAuth login. Turn your 2026 public commits into a 3D skyscraper, fly the skyline, and download a shareable X card.",
+    "Generate your free 2026 GitHub Wrapped with no OAuth login. Turn public commits into a 3D skyscraper, fly the city skyline, and download your X card.",
   alternates: {
     canonical: "/github-wrapped-2026",
   },
   openGraph: {
+    type: "website",
+    siteName: "Gitropolis",
     title: "Free 2026 GitHub Wrapped Generator · Gitropolis",
     description:
       "Turn your 2026 public GitHub commits into a persistent 3D tower and downloadable 1200x630 X share card — no login required.",

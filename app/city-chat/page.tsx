@@ -40,6 +40,8 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "/city-chat" },
   openGraph: {
+    type: "website",
+    siteName: "Gitropolis",
     title: "City Chat & Tower Guestbooks · Gitropolis",
     description: DESCRIPTION,
     url: "/city-chat",

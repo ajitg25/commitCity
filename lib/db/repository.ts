@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import { getCityConfig } from "@/constants/cities";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
+import { MemoryTTLCache } from "@/lib/cache/memoryCache";
 import { tryGetSqliteDatabase } from "@/lib/db/sqliteStore";
 import { TemporarilyUnavailableError } from "@/lib/errors";
 import {
@@ -105,6 +106,8 @@ export class GitropolisRepository {
   private readonly customDbPath?: string;
   private useRemoteSupabase: boolean;
   private memoryRoster: DeveloperProfile[] = [];
+  private remoteRosterCache = new MemoryTTLCache<DeveloperProfile[]>(30_000);
+  private inflightRemoteRoster: Promise<DeveloperProfile[]> | null = null;
 
   constructor(customDbPath?: string) {
     this.customDbPath = customDbPath;
@@ -206,11 +209,20 @@ export class GitropolisRepository {
 
   async listAllDevelopers(): Promise<DeveloperProfile[]> {
     if (this.useRemoteSupabase) {
-      return readRemote("list developers", async () => {
+      const cached = this.remoteRosterCache.get("all");
+      if (cached) return cached;
+      if (this.inflightRemoteRoster) return this.inflightRemoteRoster;
+
+      this.inflightRemoteRoster = readRemote("list developers", async () => {
         const remote = await listDevelopersFromSupabase();
         if (!remote) throw new Error("Supabase is not configured.");
+        this.remoteRosterCache.set("all", remote);
         return remote;
+      }).finally(() => {
+        this.inflightRemoteRoster = null;
       });
+
+      return this.inflightRemoteRoster;
     }
 
     const db = this.getLocalDb();
@@ -269,6 +281,7 @@ export class GitropolisRepository {
   async deleteDeveloper(dev: DeveloperProfile): Promise<void> {
     if (this.useRemoteSupabase) {
       await deleteDeveloperFromSupabase(dev.githubUserId, dev.assignedPlotCode);
+      this.remoteRosterCache = new MemoryTTLCache<DeveloperProfile[]>(30_000);
     }
     const db = this.getLocalDb();
     if (db && (!this.useRemoteSupabase || this.customDbPath)) {
@@ -328,6 +341,7 @@ export class GitropolisRepository {
       if (!result.ok && result.error) {
         throw new Error(`Supabase persistence failed: ${result.error}`);
       }
+      this.remoteRosterCache = new MemoryTTLCache<DeveloperProfile[]>(30_000);
     }
 
     const db = this.getLocalDb();

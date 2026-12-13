@@ -48,12 +48,22 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     type: "website",
     siteName: SITE_NAME,
+    url: "/",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Gitropolis — 2026 GitHub Wrapped 3D Developer City",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     creator: "@unfiltered_ajit",
+    images: ["/opengraph-image"],
   },
 };
 

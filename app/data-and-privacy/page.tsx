@@ -6,21 +6,32 @@ import { SeoGuideShell } from "@/components/seo/SeoGuideShell";
 export const metadata: Metadata = {
   title: "Data Sources, Methodology & Privacy",
   description:
-    "How Gitropolis handles GitHub data: no login to get your Wrapped, no private repository access, what optional GitHub sign-in for City Chat stores, data quality badges and 15-minute caching.",
+    "Public-only GitHub Wrapped 2026: no OAuth login, private commits excluded, transparent verified vs estimated badges, and 15-minute profile caching.",
   alternates: {
     canonical: "/data-and-privacy",
   },
   openGraph: {
+    type: "website",
+    siteName: "Gitropolis",
     title: "Data & Privacy · Gitropolis",
     description:
       "Public-only GitHub wrapped architecture: zero account login, private commits excluded, and transparent verified vs estimated badges.",
     url: "/data-and-privacy",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Data & Privacy · Gitropolis",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Data & Privacy · Gitropolis",
     description:
       "How Gitropolis computes 2026 towers safely using public GitHub metadata without OAuth scopes.",
+    images: ["/opengraph-image"],
   },
 };
 

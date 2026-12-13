@@ -54,7 +54,8 @@ export function createSoftwareAppSchema(options?: {
 }) {
   return {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
+    // WebApplication (subtype of SoftwareApplication) permits browserRequirements in Schema.org
+    "@type": "WebApplication",
     name: options?.name ?? `${SITE_NAME} — 2026 GitHub Wrapped & 3D Developer City`,
     alternateName: ["Gitropolis", "Gitropolis 2026", "2026 GitHub Wrapped"],
     url: options?.url ?? SITE_URL,
