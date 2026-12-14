@@ -8,11 +8,13 @@ import {
 } from "react";
 import { Game } from "@/game/core/Game";
 import type { TowerData } from "@/types/developer";
+import type { ResidentAvatar } from "@/types/resident";
 import type {
   CameraMode,
   CameraTelemetry,
   CityWorldData,
   HoveredPerkInfo,
+  HoveredResidentInfo,
   HoveredTowerInfo,
   TimeOfDayMode,
 } from "@/types/game";
@@ -26,6 +28,7 @@ export interface CityCanvasHandle {
     right?: number;
     vertical?: number;
   }) => void;
+  setResidents: (list: ResidentAvatar[], viewerUsername: string | null) => void;
   resetCamera: () => void;
   zoomIn: () => void;
   zoomOut: () => void;
@@ -38,6 +41,8 @@ interface CityCanvasProps {
   worldData: CityWorldData;
   onTowerSelect?: (tower: TowerData | null) => void;
   onTowerHover?: (info: HoveredTowerInfo | null) => void;
+  onResidentSelect?: (resident: ResidentAvatar | null) => void;
+  onResidentHover?: (info: HoveredResidentInfo | null) => void;
   onPerkHover?: (info: HoveredPerkInfo | null) => void;
   onCameraModeChange?: (mode: CameraMode) => void;
   onTelemetry?: (telemetry: CameraTelemetry) => void;
@@ -50,6 +55,8 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       worldData,
       onTowerSelect,
       onTowerHover,
+      onResidentSelect,
+      onResidentHover,
       onPerkHover,
       onCameraModeChange,
       onTelemetry,
@@ -63,6 +70,8 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
     const callbacksRef = useRef({
       onTowerSelect,
       onTowerHover,
+      onResidentSelect,
+      onResidentHover,
       onPerkHover,
       onCameraModeChange,
       onTelemetry,
@@ -73,12 +82,14 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       callbacksRef.current = {
         onTowerSelect,
         onTowerHover,
+        onResidentSelect,
+        onResidentHover,
       onPerkHover,
         onCameraModeChange,
         onTelemetry,
         onReady,
       };
-    }, [onTowerSelect, onTowerHover, onPerkHover, onCameraModeChange, onTelemetry, onReady]);
+    }, [onTowerSelect, onTowerHover, onResidentSelect, onResidentHover, onPerkHover, onCameraModeChange, onTelemetry, onReady]);
 
     useEffect(() => {
       const container = containerRef.current;
@@ -87,6 +98,9 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       const game = new Game(container, worldData, {
         onTowerSelect: (tower) => callbacksRef.current.onTowerSelect?.(tower),
         onTowerHover: (info) => callbacksRef.current.onTowerHover?.(info),
+        onResidentSelect: (resident) =>
+          callbacksRef.current.onResidentSelect?.(resident),
+        onResidentHover: (info) => callbacksRef.current.onResidentHover?.(info),
         onPerkHover: (info) => callbacksRef.current.onPerkHover?.(info),
         onCameraModeChange: (mode) =>
           callbacksRef.current.onCameraModeChange?.(mode),
@@ -125,6 +139,9 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       },
       setTouchFlightInput: (input) => {
         gameRef.current?.setTouchFlightInput(input);
+      },
+      setResidents: (list, viewerUsername) => {
+        gameRef.current?.setResidents(list, viewerUsername);
       },
       resetCamera: () => {
         gameRef.current?.resetCamera();

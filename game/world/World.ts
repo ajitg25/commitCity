@@ -4,6 +4,7 @@ import { ResourceManager } from "@/game/core/ResourceManager";
 import { FounderBlimp } from "@/game/entities/FounderBlimp";
 import { CityHelicopter } from "@/game/entities/CityHelicopter";
 import { PedestrianSystem } from "@/game/entities/Pedestrian";
+import { ResidentAvatarSystem } from "@/game/entities/Residents";
 import { VehicleSystem } from "@/game/entities/Vehicle";
 import { createCityEnvironmentMeshes } from "@/game/rendering/InstancedBuildings";
 import { createInstancedTrees } from "@/game/rendering/InstancedTrees";
@@ -25,6 +26,7 @@ export class World {
   readonly towerLabels: TowerLabels;
   readonly vehicles: VehicleSystem;
   readonly pedestrians: PedestrianSystem;
+  readonly residents: ResidentAvatarSystem;
   readonly founderBlimp: FounderBlimp;
   readonly cityHelicopter: CityHelicopter;
 
@@ -79,6 +81,13 @@ export class World {
     );
     this.root.add(this.pedestrians.group);
 
+    this.residents = new ResidentAvatarSystem(
+      worldData.towers,
+      this.materials,
+      this.resources
+    );
+    this.root.add(this.residents.group);
+
     this.founderBlimp = new FounderBlimp(worldData, this.resources);
     this.root.add(this.founderBlimp.group);
 
@@ -91,6 +100,7 @@ export class World {
     this.towerRenderer.update(deltaSeconds, elapsedSeconds);
     this.vehicles.update(deltaSeconds);
     this.pedestrians.update(deltaSeconds);
+    this.residents.update(deltaSeconds, elapsedSeconds);
     this.founderBlimp.update(deltaSeconds, elapsedSeconds);
     this.cityHelicopter.update(deltaSeconds, elapsedSeconds);
   }

@@ -7,11 +7,13 @@ import { InteractionSystem } from "@/game/systems/InteractionSystem";
 import { LightingSystem } from "@/game/systems/LightingSystem";
 import { World } from "@/game/world/World";
 import type { TowerData } from "@/types/developer";
+import type { ResidentAvatar } from "@/types/resident";
 import type {
   CameraMode,
   CameraTelemetry,
   CityWorldData,
   HoveredPerkInfo,
+  HoveredResidentInfo,
   HoveredTowerInfo,
   TimeOfDayMode,
 } from "@/types/game";
@@ -19,6 +21,8 @@ import type {
 export interface GameCallbacks {
   onTowerSelect?: (tower: TowerData | null) => void;
   onTowerHover?: (info: HoveredTowerInfo | null) => void;
+  onResidentSelect?: (resident: ResidentAvatar | null) => void;
+  onResidentHover?: (info: HoveredResidentInfo | null) => void;
   onPerkHover?: (info: HoveredPerkInfo | null) => void;
   onTimeOfDayChange?: (timeOfDay: number) => void;
   onCameraModeChange?: (mode: CameraMode) => void;
@@ -55,6 +59,11 @@ export class Game {
   private timeMode: TimeOfDayMode = GAME_CONFIG.initialTimeMode;
   private timeOfDay: number = GAME_CONFIG.initialTimeOfDay;
   private disposed = false;
+  /** Latest avatar roster, reapplied after every world (re)load. */
+  private residents: { list: ResidentAvatar[]; viewerUsername: string | null } = {
+    list: [],
+    viewerUsername: null,
+  };
 
   constructor(
     container: HTMLElement,
@@ -88,6 +97,11 @@ export class Game {
         onPerkHover: (info) => this.callbacks.onPerkHover?.(info),
         onHelicopterHover: (over) => {
           this.helicopterHovered = over;
+        },
+        onResidentHover: (info) => this.callbacks.onResidentHover?.(info),
+        onResidentSelect: (resident) => {
+          if (!resident) this.callbacks.onResidentSelect?.(null);
+          else this.callbacks.onResidentSelect?.(resident);
         },
         onTowerSelect: (tower) => {
           if (tower) {
@@ -127,6 +141,7 @@ export class Game {
     const key = event.key.toLowerCase();
     if (event.key === "Escape") {
       this.selectTower(null, false);
+      this.callbacks.onResidentSelect?.(null);
       if (this.cameraManager.getMode() !== "orbit") {
         this.setCameraMode("orbit");
       }
@@ -154,6 +169,11 @@ export class Game {
     this.interactionSystem.setTowerRenderer(nextWorld.towerRenderer);
     this.interactionSystem.setFounderBlimp(nextWorld.founderBlimp);
     this.interactionSystem.setCityHelicopter(nextWorld.cityHelicopter);
+    this.interactionSystem.setResidentSystem(nextWorld.residents);
+    nextWorld.residents.setResidents(
+      this.residents.list,
+      this.residents.viewerUsername,
+    );
     this.cameraManager.setWorldSize(worldData.worldSize);
     this.cameraManager.configureTourFromWorld(worldData.worldSize, worldData.towers);
     this.cameraManager.resetOverview();
@@ -174,6 +194,12 @@ export class Game {
       this.cameraManager.focusOnTower(tower);
     }
     this.callbacks.onTowerSelect?.(tower);
+  }
+
+  /** Renders the signed-in resident roster; a null viewer shows the ghost. */
+  setResidents(list: ResidentAvatar[], viewerUsername: string | null): void {
+    this.residents = { list, viewerUsername };
+    this.activeWorld?.residents.setResidents(list, viewerUsername);
   }
 
   focusDistrict(centerX: number, centerZ: number): void {

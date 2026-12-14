@@ -2,16 +2,24 @@ import * as THREE from "three";
 import { FOUNDER } from "@/constants/founder";
 import type { CityHelicopter } from "@/game/entities/CityHelicopter";
 import type { FounderBlimp } from "@/game/entities/FounderBlimp";
+import type { ResidentAvatarSystem } from "@/game/entities/Residents";
 import { trackFounderProfileClick } from "@/lib/analytics/events";
 import type { TowerRenderer } from "@/game/rendering/TowerRenderer";
 import type { TowerData } from "@/types/developer";
-import type { HoveredPerkInfo, HoveredTowerInfo } from "@/types/game";
+import type {
+  HoveredPerkInfo,
+  HoveredResidentInfo,
+  HoveredTowerInfo,
+} from "@/types/game";
+import type { ResidentAvatar } from "@/types/resident";
 
 export interface InteractionCallbacks {
   onTowerHover: (info: HoveredTowerInfo | null) => void;
   onTowerSelect: (tower: TowerData | null) => void;
   onPerkHover?: (info: HoveredPerkInfo | null) => void;
   onHelicopterHover?: (over: boolean) => void;
+  onResidentHover?: (info: HoveredResidentInfo | null) => void;
+  onResidentSelect?: (resident: ResidentAvatar | null) => void;
 }
 
 /**
@@ -26,6 +34,7 @@ export class InteractionSystem {
   private towerRenderer: TowerRenderer | null = null;
   private founderBlimp: FounderBlimp | null = null;
   private cityHelicopter: CityHelicopter | null = null;
+  private residentSystem: ResidentAvatarSystem | null = null;
   private overHelicopter = false;
   private callbacks: InteractionCallbacks;
 
@@ -37,6 +46,7 @@ export class InteractionSystem {
   private lastPerk: "founder" | null = null;
   private lastPerkX = -999;
   private lastPerkY = -999;
+  private lastResidentHover: string | null = null;
 
   constructor(
     domElement: HTMLElement,
@@ -65,6 +75,12 @@ export class InteractionSystem {
   setCityHelicopter(helicopter: CityHelicopter | null): void {
     this.cityHelicopter = helicopter;
     this.setOverHelicopter(false);
+  }
+
+  setResidentSystem(system: ResidentAvatarSystem | null): void {
+    this.residentSystem = system;
+    this.lastResidentHover = null;
+    this.callbacks.onResidentHover?.(null);
   }
 
   private setOverHelicopter(over: boolean): void {
@@ -100,6 +116,7 @@ export class InteractionSystem {
 
   private pickTower(clientX: number, clientY: number): {
     tower: TowerData | null;
+    distance: number;
     screenX: number;
     screenY: number;
   } {
@@ -108,7 +125,7 @@ export class InteractionSystem {
     const screenY = clientY - rect.top;
 
     if (!this.towerRenderer || rect.width === 0 || rect.height === 0) {
-      return { tower: null, screenX, screenY };
+      return { tower: null, distance: Infinity, screenX, screenY };
     }
 
     this.pointerNDC.x = (screenX / rect.width) * 2 - 1;
@@ -121,11 +138,47 @@ export class InteractionSystem {
     );
 
     if (hits.length === 0) {
-      return { tower: null, screenX, screenY };
+      return { tower: null, distance: Infinity, screenX, screenY };
     }
 
     const tower = this.towerRenderer.resolveTowerFromHit(hits[0]);
-    return { tower, screenX, screenY };
+    return { tower, distance: hits[0].distance, screenX, screenY };
+  }
+
+  private pickResident(clientX: number, clientY: number): {
+    resident: ResidentAvatar | null;
+    distance: number;
+    screenX: number;
+    screenY: number;
+  } {
+    const rect = this.domElement.getBoundingClientRect();
+    const screenX = clientX - rect.left;
+    const screenY = clientY - rect.top;
+
+    if (
+      !this.residentSystem ||
+      rect.width === 0 ||
+      rect.height === 0
+    ) {
+      return { resident: null, distance: Infinity, screenX, screenY };
+    }
+
+    this.pointerNDC.x = (screenX / rect.width) * 2 - 1;
+    this.pointerNDC.y = -(screenY / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera(this.pointerNDC, this.camera);
+    const hits = this.raycaster.intersectObjects(
+      this.residentSystem.getPickableMeshes(),
+      false
+    );
+    if (hits.length === 0) {
+      return { resident: null, distance: Infinity, screenX, screenY };
+    }
+    return {
+      resident: this.residentSystem.resolveResidentFromMesh(hits[0].object),
+      distance: hits[0].distance,
+      screenX,
+      screenY,
+    };
   }
 
   private handlePointerMove = (event: PointerEvent): void => {
@@ -134,11 +187,27 @@ export class InteractionSystem {
       this.isOverAircraft(this.cityHelicopter?.getPickableMeshes(), event.clientX, event.clientY)
     );
     const picked = this.pickTower(event.clientX, event.clientY);
-    const { screenX, screenY } = picked;
-    const tower = overBlimp ? null : picked.tower;
-    this.domElement.style.cursor = overBlimp || tower ? "pointer" : "grab";
+    const residentPick = this.pickResident(event.clientX, event.clientY);
+    const residentWins =
+      residentPick.resident !== null &&
+      residentPick.distance < picked.distance;
+    const { screenX, screenY } = residentWins ? residentPick : picked;
+    const tower = residentWins || overBlimp ? null : picked.tower;
+    const resident = residentWins ? residentPick.resident : null;
+    this.domElement.style.cursor =
+      overBlimp || tower || resident ? "pointer" : "grab";
 
     this.emitPerkHover(overBlimp ? "founder" : null, event.clientX, event.clientY);
+
+    const residentId = resident?.username.toLowerCase() ?? null;
+    if (residentId !== this.lastResidentHover) {
+      this.lastResidentHover = residentId;
+      this.callbacks.onResidentHover?.(
+        resident && residentId !== null
+          ? { resident, screenX, screenY }
+          : null,
+      );
+    }
 
     const nextId = tower?.id ?? null;
     const idChanged = nextId !== this.lastHoveredId;
@@ -203,7 +272,18 @@ export class InteractionSystem {
       return;
     }
 
-    const { tower } = this.pickTower(event.clientX, event.clientY);
+    const picked = this.pickTower(event.clientX, event.clientY);
+    const residentPick = this.pickResident(event.clientX, event.clientY);
+    if (
+      residentPick.resident &&
+      residentPick.distance < picked.distance
+    ) {
+      // A nearer avatar wins the click: say hi instead of flying to the tower.
+      this.callbacks.onResidentSelect?.(residentPick.resident);
+      return;
+    }
+
+    const { tower } = picked;
     if (this.towerRenderer) {
       this.towerRenderer.setSelectedTower(tower);
     }
@@ -212,6 +292,10 @@ export class InteractionSystem {
 
   private handlePointerLeave = (): void => {
     this.setOverHelicopter(false);
+    if (this.lastResidentHover !== null) {
+      this.lastResidentHover = null;
+      this.callbacks.onResidentHover?.(null);
+    }
     if (this.lastPerk !== null) {
       this.lastPerk = null;
       this.callbacks.onPerkHover?.(null);

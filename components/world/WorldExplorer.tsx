@@ -15,6 +15,7 @@ import {
   Moon,
   Navigation,
   Orbit,
+  Palette,
   Plane,
   Plus,
   RotateCcw,
@@ -22,26 +23,33 @@ import {
   Sun,
   Sunrise,
   Trophy,
+  Users,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import { GlobalChatButton } from "@/components/chat/GlobalChatButton";
+import { useGithubSession } from "@/components/chat/useGithubSession";
 import { TowerInspectorPanel } from "@/components/developer/TowerInspectorPanel";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
+import { ResidentPanel } from "@/components/residents/ResidentPanel";
 import { CityLoader } from "@/components/world/CityLoader";
 import { CitySearchBox } from "@/components/search/CitySearchBox";
 import type { CityCanvasHandle } from "@/components/world/CityCanvas";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
+import { archetypeSpec } from "@/lib/residents/rules";
+import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { triggerHaptic } from "@/lib/ux/haptics";
 import type { DeveloperProfile, TowerData } from "@/types/developer";
 import type {
   CameraMode,
   CameraTelemetry,
   HoveredPerkInfo,
+  HoveredResidentInfo,
   HoveredTowerInfo,
   TimeOfDayMode,
 } from "@/types/game";
+import type { ResidentAvatar, ResidentProfile } from "@/types/resident";
 
 const LOADER_MIN_MS = 1700;
 
@@ -66,6 +74,7 @@ export function WorldExplorer({
 }: WorldExplorerProps) {
   const canvasRef = useRef<CityCanvasHandle | null>(null);
   const handledInitialFocusRef = useRef<string | null>(null);
+  const session = useGithubSession();
 
   const [engineReady, setEngineReady] = useState(false);
   const [soundMuted, setSoundMuted] = useState(false);
@@ -116,6 +125,64 @@ export function WorldExplorer({
     y: number;
     n: number;
   } | null>(null);
+
+  // Resident avatars: signed-in GitHub users hanging out next to their towers.
+  const [hoveredResident, setHoveredResident] =
+    useState<HoveredResidentInfo | null>(null);
+  const [selectedResident, setSelectedResident] =
+    useState<ResidentAvatar | null>(null);
+  const [residents, setResidents] = useState<ResidentAvatar[]>([]);
+  const [viewerProfile, setViewerProfile] = useState<ResidentProfile | null>(null);
+  const [viewerSignedIn, setViewerSignedIn] = useState(false);
+  const loadResidents = useCallback(async () => {
+    try {
+      const res = await fetch("/api/residents", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = (await res.json()) as {
+        residents: ResidentAvatar[];
+        viewer: { signedIn: boolean; profile: ResidentProfile | null };
+      };
+      setResidents(data.residents ?? []);
+      setViewerProfile(data.viewer?.profile ?? null);
+      setViewerSignedIn(Boolean(data.viewer?.signedIn));
+    } catch {
+      // The city works fine without avatars when Supabase is unreachable.
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadResidents();
+  }, [loadResidents, session.loading, session.user?.id]);
+
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    const channel = supabase
+      .channel(`residents:${Math.random().toString(36).slice(2)}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "resident_profiles" },
+        () => void loadResidents(),
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [loadResidents]);
+
+  useEffect(() => {
+    if (!engineReady) return;
+    canvasRef.current?.setResidents(
+      residents,
+      viewerSignedIn ? (viewerProfile?.username ?? null) : null,
+    );
+  }, [engineReady, residents, viewerSignedIn, viewerProfile]);
+
+  const handleResidentSelect = useCallback((resident: ResidentAvatar | null) => {
+    triggerHaptic(resident ? "select" : "light");
+    setSelectedResident(resident);
+    if (resident) setSelectedTower(null);
+  }, []);
   const [hoveredPerk, setHoveredPerk] = useState<HoveredPerkInfo | null>(null);
   const [timeMode, setTimeMode] = useState<TimeOfDayMode>("day");
   const [cameraMode, setCameraMode] = useState<CameraMode>(initialCameraMode);
@@ -296,6 +363,8 @@ export function WorldExplorer({
         worldData={worldData}
         onTowerSelect={handleCanvasTowerSelect}
         onTowerHover={setHoveredInfo}
+        onResidentSelect={handleResidentSelect}
+        onResidentHover={setHoveredResident}
         onPerkHover={setHoveredPerk}
         onCameraModeChange={setCameraMode}
         onTelemetry={setTelemetry}
@@ -410,6 +479,17 @@ export function WorldExplorer({
           </div>
 
           <GlobalChatButton variant="world" />
+
+          {viewerSignedIn && (
+            <Link
+              href="/avatar"
+              title="Customize your resident avatar"
+              className="flex h-9 items-center gap-1.5 rounded-2xl border border-emerald-400/30 bg-[#091224]/88 px-2.5 text-[11px] font-semibold text-emerald-300 shadow-xl backdrop-blur-xl transition hover:bg-slate-800 sm:h-10 sm:px-3.5 sm:text-xs"
+            >
+              <Palette className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span>Avatar</span>
+            </Link>
+          )}
 
           <Link
             href="/leaderboard"
@@ -595,6 +675,36 @@ export function WorldExplorer({
         </div>
       )}
 
+      {/* Resident avatar hover card */}
+      {hoveredResident && (
+        <div
+          className="pointer-events-none fixed z-30 rounded-xl border border-emerald-400/40 bg-[#091224]/92 px-3 py-2 text-xs shadow-xl backdrop-blur-md"
+          style={{
+            left: Math.min(hoveredResident.screenX + 16, window.innerWidth - 240),
+            top: Math.max(hoveredResident.screenY - 56, 68),
+          }}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono font-bold text-white">
+              @{hoveredResident.resident.username}
+            </p>
+            <span className="rounded bg-emerald-500/25 px-1.5 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
+              {archetypeSpec(hoveredResident.resident.archetype).emoji}{" "}
+              {archetypeSpec(hoveredResident.resident.archetype).label}
+            </span>
+          </div>
+          {hoveredResident.resident.statusText && (
+            <p className="mt-0.5 text-[11px] text-sky-200">
+              {hoveredResident.resident.statusEmoji ?? "💬"}{" "}
+              {hoveredResident.resident.statusText}
+            </p>
+          )}
+          <p className="mt-0.5 text-[10px] font-semibold text-emerald-300">
+            Click to say hi · exchange links
+          </p>
+        </div>
+      )}
+
       {/* Developer Inspector Slide-over */}
       <TowerInspectorPanel
         tower={selectedTower}
@@ -604,6 +714,35 @@ export function WorldExplorer({
           canvasRef.current?.selectTower(null, false);
         }}
       />
+
+      {/* Resident avatar panel */}
+      <ResidentPanel
+        resident={selectedResident}
+        viewerUsername={
+          viewerSignedIn ? (viewerProfile?.username?.toLowerCase() ?? null) : null
+        }
+        onClose={() => setSelectedResident(null)}
+      />
+
+      {/* Ghost banner: signed-out visitors stay invisible until they sign in */}
+      {!session.loading && !session.user && engineReady && (
+        <div className="pointer-events-auto absolute bottom-28 left-1/2 z-20 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2.5 rounded-2xl border border-slate-300/25 bg-[#091224]/92 px-3.5 py-2 text-[11px] text-slate-300 shadow-xl backdrop-blur-xl sm:bottom-32 sm:text-xs">
+          <Users className="h-4 w-4 shrink-0 text-slate-300" />
+          <span className="font-semibold text-slate-200">
+            You&apos;re invisible in the city
+          </span>
+          <span className="hidden sm:inline">
+            Nobody can see you yet — sign in with GitHub to get your avatar.
+          </span>
+          <button
+            type="button"
+            onClick={() => session.signIn("/world")}
+            className="rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition hover:bg-white"
+          >
+            Become visible
+          </button>
+        </div>
+      )}
 
       {/* Responsive Bottom HUD Wrapper (Zero Overlap on Mobile & Desktop) */}
       <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-col gap-2 sm:inset-x-4 sm:bottom-4 sm:flex-row sm:items-end sm:justify-between">

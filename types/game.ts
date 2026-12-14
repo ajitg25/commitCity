@@ -10,6 +10,7 @@ import type {
   TreeInstanceData,
 } from "./city";
 import type { TowerData } from "./developer";
+import type { ResidentAvatar } from "./resident";
 
 export type TimeOfDayMode = "day" | "sunset" | "night" | "cycle";
 
@@ -49,6 +50,12 @@ export interface CityWorldData {
 
 export interface HoveredTowerInfo {
   tower: TowerData;
+  screenX: number;
+  screenY: number;
+}
+/** Hover card for a street-level resident avatar. */
+export interface HoveredResidentInfo {
+  resident: ResidentAvatar;
   screenX: number;
   screenY: number;
 }

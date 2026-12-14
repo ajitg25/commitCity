@@ -16,6 +16,7 @@ Gitropolis is an interactive 3D developer metropolis powered by Next.js, TypeScr
 - **Plot Persistence Independent of Commit Rank**: A developer's plot is permanently locked in the database; when their 2026 commits increase, their tower grows taller in-place on the exact same plot.
 - **No Login Required to Explore**: Anyone can explore the 3D city, fly through the skyline, search any public GitHub username, inspect towers, read City Chat and guestbooks, and share their developer tower card on X.
 - **Optional GitHub Sign-In to Talk**: Signing in with GitHub (Supabase Auth, no repository access) lets you post in **City Chat** and leave **one note per tower** in any developer's guestbook. A first sign-in builds your tower automatically. See [docs/city-chat.md](docs/city-chat.md).
+- **Resident Avatars for Signed-In Users**: the same GitHub sign-in also gives you your own street-level avatar in the 3D city — archetype and colour customization on [`/avatar`](/avatar), an expiring status bubble, hover/click interactions, and link exchange (LinkedIn, X, portfolio) through `/api/residents`. Signed-out visitors explore as a translucent ghost with a "Become visible" call to action. See [docs/avatars.md](docs/avatars.md).
 - **Transparent GitHub Data**: Strictly separates `verified` public commit totals (server-side GraphQL) from `estimated` (unauthenticated public fallback) and `mock` (test fixtures only; the live city holds only searched GitHub users), and excludes private repository commit counts from tower heights.
 
 ---
@@ -77,6 +78,7 @@ Defined in [001_initial_schema.sql](supabase/migrations/001_initial_schema.sql) 
 2. **`plots`** — Persistent virtual land slots (`id`, `ring`, `district_type`, `plot_number`, `position_x`, `position_z`, `is_occupied`).
 3. **`towers`** — Assigned 2026 tower per developer & plot (`id`, `developer_id`, `plot_id`, `virtual_height`, `scene_height`, `building_tier`, `appearance_seed`, timestamps).
 4. **`chat_authors`** — One row per GitHub user who signed in to chat ([002_chat_guestbook.sql](supabase/migrations/002_chat_guestbook.sql)): GitHub id, auth user id, username, avatar, GitHub account creation date, `is_banned`. Server-only (no RLS policies).
+5. **`resident_profiles`** — One avatar row per signed-in resident ([004_resident_avatars.sql](supabase/migrations/004_resident_avatars.sql)): `archetype`, `shirt_color`, `hair_color`, `skin_color`, ephemeral `status_emoji`/`status_text`/`status_expires_at`, and exchangeable `linkedin_url`/`x_handle`/`portfolio_url`, keyed by GitHub id. Public read, server-only writes, realtime-published.
 5. **`chat_messages`** — City Chat (`room = 'global'`) and tower guestbook notes (`room = 'tower:<lowercase username>'`). Public read, server-only writes, in the `supabase_realtime` publication. [003_guestbook_one_note.sql](supabase/migrations/003_guestbook_one_note.sql) adds a unique index so each author can leave one note per tower.
 
 [repository.ts](lib/db/repository.ts) uses Supabase PostgreSQL ([supabaseStore.ts](lib/db/supabaseStore.ts)) as the primary read/write database when configured, and falls back to local SQLite ([sqliteStore.ts](lib/db/sqliteStore.ts)) for local/offline tests.
@@ -93,6 +95,7 @@ Defined in [001_initial_schema.sql](supabase/migrations/001_initial_schema.sql) 
 - `/how-it-works` — Tower height formula, GraphQL data pipeline, and ring generation
 - `/data-and-privacy` — Public-only data, private repo exclusion, what optional GitHub sign-in stores, and indexability rules
 - `/city-chat` — Indexable guide to City Chat & tower guestbooks, with the latest guestbook notes and FAQ
+- `/avatar` — Resident avatar studio for signed-in GitHub users (archetype, colours, status bubble, LinkedIn/X/portfolio links)
 - `/chat` — Short share link: 307 redirect to `/world?chat=1` (opens the 3D world with City Chat open)
 - `/auth/callback` — GitHub sign-in callback (Supabase code exchange; builds a tower for first-time users)
 - `/stats` — Live aggregate city statistics (towers, commits, languages, districts)
@@ -112,6 +115,8 @@ Defined in [001_initial_schema.sql](supabase/migrations/001_initial_schema.sql) 
 - `GET /api/chat?room=global|tower:<user>&before=<id>` — Public message list (oldest first) plus the signed-in `viewer`
 - `POST /api/chat` `{ room, body }` — Post a message (GitHub sign-in, account age, link and rate limits, one note per tower)
 - `GET /api/chat/counts` — Guestbook note count per tower owner
+- `GET /api/residents` — Public resident avatar roster for the 3D city plus the signed-in viewer's avatar
+- `GET/PUT /api/residents/me` — Read or save the signed-in user's avatar (archetype, colours, status bubble, social links)
 
 ---
 
