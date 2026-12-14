@@ -37,11 +37,18 @@ interface ViewerAvatarState {
   legRight: THREE.Mesh;
   armLeft: THREE.Mesh;
   armRight: THREE.Mesh;
+  /** Pulsing amber ring on the ground so the viewer can always find themselves. */
+  groundRing: THREE.Mesh;
+  /** Animated arrow cone bobbing above the avatar. */
+  arrowMesh: THREE.Mesh;
   stridePhase: number;
   targetX: number;
   targetZ: number;
   targetFacing: number;
   stride: number;
+  /** Spawn position, exposed so the camera can warp here. */
+  spawnX: number;
+  spawnZ: number;
 }
 
 function labelSpriteMaterial(
@@ -254,6 +261,32 @@ export class ResidentAvatarSystem {
     nameSprite.position.set(0, 2.35, 0);
     group.add(nameSprite);
 
+    // Pulsing amber "YOU ▼" arrow cone so the viewer can always spot themselves.
+    const arrowGeo = new THREE.ConeGeometry(0.38, 0.72, 8);
+    arrowGeo.rotateX(Math.PI); // point downward
+    const arrowMat = this.resources.trackMaterial(
+      new THREE.MeshBasicMaterial({ color: "#fbbf24" }),
+    );
+    const arrowMesh = new THREE.Mesh(this.resources.trackGeometry(arrowGeo), arrowMat);
+    arrowMesh.position.set(0, 4.1, 0);
+    group.add(arrowMesh);
+
+    // Golden ring flat on the ground directly under the avatar.
+    const ringGeo = new THREE.RingGeometry(0.72, 1.08, 32);
+    const ringMat = this.resources.trackMaterial(
+      new THREE.MeshBasicMaterial({
+        color: "#fbbf24",
+        transparent: true,
+        opacity: 0.75,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    );
+    const groundRing = new THREE.Mesh(this.resources.trackGeometry(ringGeo), ringMat);
+    groundRing.rotation.x = -Math.PI / 2;
+    groundRing.position.set(0, 0.06, 0);
+    group.add(groundRing);
+
     if (config.statusText) {
       const statusSprite = new THREE.Sprite(
         labelSpriteMaterial(
@@ -296,11 +329,15 @@ export class ResidentAvatarSystem {
       legRight,
       armLeft,
       armRight,
+      groundRing,
+      arrowMesh,
       stridePhase: 0,
       targetX: spot.x,
       targetZ: spot.z,
       targetFacing: spot.facing,
       stride: 0,
+      spawnX: spot.x,
+      spawnZ: spot.z,
     };
     this.refreshGhost();
   }
@@ -317,6 +354,18 @@ export class ResidentAvatarSystem {
     this.viewer.targetZ = state.z;
     this.viewer.targetFacing = state.heading;
     this.viewer.stride = state.stride;
+  }
+
+  /** The spawn position for the camera to warp to when walk mode starts. */
+  getViewerSpawn(): { x: number; z: number; heading: number } {
+    if (this.viewer) {
+      return {
+        x: this.viewer.spawnX,
+        z: this.viewer.spawnZ,
+        heading: this.viewer.targetFacing,
+      };
+    }
+    return { x: 18, z: 22, heading: Math.PI * 0.75 };
   }
 
   getPickableMeshes(): THREE.Object3D[] {

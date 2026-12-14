@@ -394,7 +394,13 @@ export function AvatarStudio({ initialProfile }: AvatarStudioProps) {
                 className="flex items-center gap-1 text-xs font-semibold text-emerald-300"
               >
                 <Check className="h-3.5 w-3.5" />
-                Saved — you&apos;re visible in the city now
+                Saved —{" "}
+                <Link
+                  href="/world?mode=walk"
+                  className="underline underline-offset-2 hover:text-emerald-200"
+                >
+                  walk the city as your avatar →
+                </Link>
               </motion.span>
             )}
             {error && <span className="text-xs text-red-300">{error}</span>}

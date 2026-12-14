@@ -209,7 +209,8 @@ export function WorldExplorer({
   const handleAvatarChosen = useCallback((config: LocalAvatarConfig) => {
     triggerHaptic("success");
     setViewerAvatarState(config);
-    canvasRef.current?.setCameraMode("walk");
+    // walkAsAvatar warps the camera to the spawn point then enters walk mode.
+    canvasRef.current?.walkAsAvatar();
   }, []);
 
   const handleResidentSelect = useCallback((resident: ResidentAvatar | null) => {
@@ -241,6 +242,10 @@ export function WorldExplorer({
     if (!engineReady || initialFocusUsername) return;
     if (initialCameraMode !== "orbit") {
       canvasRef.current?.setCameraMode(initialCameraMode);
+    }
+    // Deep-link /world?mode=walk: warp camera to avatar spawn if one exists.
+    if (initialCameraMode === "walk") {
+      canvasRef.current?.walkAsAvatar();
     }
   }, [engineReady, initialCameraMode, initialFocusUsername]);
 
@@ -528,6 +533,22 @@ export function WorldExplorer({
             <Palette className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
             <span>Avatar</span>
           </Link>
+
+          {effectiveViewerAvatar && cameraMode !== "walk" && (
+            <button
+              type="button"
+              title="Walk the city as your avatar"
+              onClick={() => {
+                triggerHaptic("select");
+                canvasRef.current?.walkAsAvatar();
+              }}
+              className="flex h-9 items-center gap-1.5 rounded-2xl border border-emerald-400/50 bg-emerald-500/20 px-2.5 text-[11px] font-semibold text-emerald-200 shadow-xl backdrop-blur-xl transition hover:bg-emerald-500/35 sm:h-10 sm:px-3.5 sm:text-xs"
+            >
+              <Footprints className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span className="hidden sm:inline">Walk as me</span>
+              <span className="sm:hidden">Walk</span>
+            </button>
+          )}
 
           <Link
             href="/leaderboard"

@@ -30,6 +30,7 @@ export interface CityCanvasHandle {
   }) => void;
   setResidents: (list: ResidentAvatar[], viewerUsername: string | null) => void;
   setViewerAvatar: (config: LocalAvatarConfig | null) => void;
+  walkAsAvatar: () => void;
   setTouchWalkInput: (input: { forward?: number; turn?: number }) => void;
   resetCamera: () => void;
   zoomIn: () => void;
@@ -147,6 +148,9 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       },
       setViewerAvatar: (config) => {
         gameRef.current?.setViewerAvatar(config);
+      },
+      walkAsAvatar: () => {
+        gameRef.current?.walkAsAvatar();
       },
       setTouchWalkInput: (input) => {
         gameRef.current?.setTouchWalkInput(input);

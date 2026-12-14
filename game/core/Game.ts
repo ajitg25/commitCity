@@ -180,6 +180,10 @@ export class Game {
       this.residents.viewerUsername,
     );
     nextWorld.residents.setViewerAvatar(this.viewerAvatar);
+    if (this.viewerAvatar) {
+      const spawn = nextWorld.residents.getViewerSpawn();
+      this.cameraManager.setWalkSpawn(spawn.x, spawn.z, spawn.heading);
+    }
     this.cameraManager.setWorldSize(worldData.worldSize);
     this.cameraManager.configureTourFromWorld(worldData.worldSize, worldData.towers);
     this.cameraManager.resetOverview();
@@ -215,15 +219,29 @@ export class Game {
   setViewerAvatar(config: LocalAvatarConfig | null): void {
     this.viewerAvatar = config;
     this.activeWorld?.residents.setViewerAvatar(config);
-    if (config) {
-      const walk = this.cameraManager.getWalkState();
-      this.activeWorld?.residents.applyViewerWalk(walk);
+    if (config && this.activeWorld) {
+      // Warp the walk camera to spawn right behind the avatar so the player
+      // can see themselves immediately when they enter walk mode.
+      const spawn = this.activeWorld.residents.getViewerSpawn();
+      this.cameraManager.setWalkSpawn(spawn.x, spawn.z, spawn.heading);
     }
   }
 
   /** Street-walk touch thrusters for phones. */
   setTouchWalkInput(input: { forward?: number; turn?: number }): void {
     this.cameraManager.setTouchWalkInput(input);
+  }
+
+  /**
+   * Enters walk mode, warping the camera to the viewer's avatar spawn so they
+   * see themselves immediately. If no avatar is set yet, just enters walk mode.
+   */
+  walkAsAvatar(): void {
+    if (this.viewerAvatar && this.activeWorld) {
+      const spawn = this.activeWorld.residents.getViewerSpawn();
+      this.cameraManager.setWalkSpawn(spawn.x, spawn.z, spawn.heading);
+    }
+    this.setCameraMode("walk");
   }
 
   focusDistrict(centerX: number, centerZ: number): void {
