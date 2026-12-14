@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { listResidentAvatars } from "@/lib/residents/store";
+import { getOrRefreshAuthor, ChatStoreError } from "@/lib/chat/store";
 import {
-  ChatStoreError,
-  getOrRefreshAuthor,
-} from "@/lib/chat/store";
-import { getResidentProfile } from "@/lib/residents/store";
+  ResidentStoreError,
+  getResidentProfile,
+  listResidentAvatars,
+} from "@/lib/residents/store";
 import { getSignedInUser } from "@/lib/supabase/auth";
 import type { ResidentProfile } from "@/types/resident";
 
@@ -30,8 +30,9 @@ export async function GET() {
       }
     }
   } catch (err) {
-    if (err instanceof ChatStoreError) {
-      // Avatar reads must keep working even when the author lookup is down.
+    // Avatar reads keep working even when the roster/author lookup is down or
+    // the resident table has not been migrated yet.
+    if (err instanceof ChatStoreError || err instanceof ResidentStoreError) {
       console.error("[Gitropolis][residents]", err.message);
     } else {
       throw err;
@@ -39,7 +40,12 @@ export async function GET() {
   }
 
   return NextResponse.json(
-    { residents, viewer: viewerProfile ? { signedIn: viewerSignedIn, profile: viewerProfile } : { signedIn: viewerSignedIn, profile: null } },
+    {
+      residents,
+      viewer: viewerSignedIn || viewerProfile
+        ? { signedIn: viewerSignedIn, profile: viewerProfile }
+        : { signedIn: false, profile: null },
+    },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

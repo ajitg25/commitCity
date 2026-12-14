@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { BarChart3, Building2, Globe2, Mail, Trophy, Users } from "lucide-react";
 import { GlobalChatButton } from "@/components/chat/GlobalChatButton";
-import { useGithubSession } from "@/components/chat/useGithubSession";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 
 interface NavbarProps {
@@ -20,7 +19,6 @@ interface NavbarProps {
 }
 
 export function Navbar({ activeRoute = "home", transparent = false }: NavbarProps) {
-  const session = useGithubSession();
   const navItems = [
     {
       href: "/github-wrapped-2026",
@@ -100,17 +98,15 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
             );
           })}
 
-          {/* Signed-in residents can reach their avatar studio from anywhere. */}
-          {!session.loading && session.user && (
-            <Link
-              href="/avatar"
-              className="flex min-w-11 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-[10px] font-medium text-emerald-300 transition-colors hover:bg-emerald-500/15 sm:flex-row sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm"
-            >
-              <Users className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-              <span className="sm:hidden">Avatar</span>
-              <span className="hidden sm:inline">My Avatar</span>
-            </Link>
-          )}
+          {/* Street avatar studio — open to everyone, GitHub link is optional. */}
+          <Link
+            href="/avatar"
+            className="flex min-w-11 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1 text-[10px] font-medium text-emerald-300 transition-colors hover:bg-emerald-500/15 sm:flex-row sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm"
+          >
+            <Users className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span className="sm:hidden">Avatar</span>
+            <span className="hidden sm:inline">Avatar</span>
+          </Link>
 
           <GlobalChatButton />
 

@@ -7,7 +7,7 @@ import { InteractionSystem } from "@/game/systems/InteractionSystem";
 import { LightingSystem } from "@/game/systems/LightingSystem";
 import { World } from "@/game/world/World";
 import type { TowerData } from "@/types/developer";
-import type { ResidentAvatar } from "@/types/resident";
+import type { LocalAvatarConfig, ResidentAvatar } from "@/types/resident";
 import type {
   CameraMode,
   CameraTelemetry,
@@ -64,6 +64,8 @@ export class Game {
     list: [],
     viewerUsername: null,
   };
+  /** Local viewer avatar config (guests included), reapplied on world loads. */
+  private viewerAvatar: LocalAvatarConfig | null = null;
 
   constructor(
     container: HTMLElement,
@@ -153,6 +155,9 @@ export class Game {
     } else if (key === "t") {
       const next = this.cameraManager.getMode() === "tour" ? "orbit" : "tour";
       this.setCameraMode(next);
+    } else if (key === "g") {
+      const next = this.cameraManager.getMode() === "walk" ? "orbit" : "walk";
+      this.setCameraMode(next);
     }
   };
 
@@ -174,6 +179,7 @@ export class Game {
       this.residents.list,
       this.residents.viewerUsername,
     );
+    nextWorld.residents.setViewerAvatar(this.viewerAvatar);
     this.cameraManager.setWorldSize(worldData.worldSize);
     this.cameraManager.configureTourFromWorld(worldData.worldSize, worldData.towers);
     this.cameraManager.resetOverview();
@@ -200,6 +206,24 @@ export class Game {
   setResidents(list: ResidentAvatar[], viewerUsername: string | null): void {
     this.residents = { list, viewerUsername };
     this.activeWorld?.residents.setResidents(list, viewerUsername);
+  }
+
+  /**
+   * Sets the visitor's own avatar (works without GitHub login). Passing null
+   * turns them back into the translucent ghost.
+   */
+  setViewerAvatar(config: LocalAvatarConfig | null): void {
+    this.viewerAvatar = config;
+    this.activeWorld?.residents.setViewerAvatar(config);
+    if (config) {
+      const walk = this.cameraManager.getWalkState();
+      this.activeWorld?.residents.applyViewerWalk(walk);
+    }
+  }
+
+  /** Street-walk touch thrusters for phones. */
+  setTouchWalkInput(input: { forward?: number; turn?: number }): void {
+    this.cameraManager.setTouchWalkInput(input);
   }
 
   focusDistrict(centerX: number, centerZ: number): void {
@@ -275,6 +299,11 @@ export class Game {
 
       this.activeWorld?.update(delta, elapsed);
       this.cameraManager.update(delta);
+      if (this.activeWorld && this.cameraManager.getMode() === "walk") {
+        this.activeWorld.residents.applyViewerWalk(
+          this.cameraManager.getWalkState(),
+        );
+      }
       if (this.activeWorld) {
         this.audioSystem.updateHelicopter(
           this.cameraManager.camera,

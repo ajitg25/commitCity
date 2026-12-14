@@ -48,6 +48,28 @@ function db() {
   return client;
 }
 
+/**
+ * True when Supabase reports the resident table as missing — the 004 migration
+ * has not been applied to this project yet. Avatar reads then fall back to
+ * starter defaults instead of failing the request.
+ */
+export function isMissingResidentTable(err: unknown): boolean {
+  const message =
+    err instanceof Error || typeof err === "string"
+      ? String(err instanceof Error ? err.message : err)
+      : "";
+  return (
+    message.includes("Could not find the table") ||
+    message.includes("schema cache") ||
+    message.includes("does not exist") ||
+    message.includes("PGRST205")
+  );
+}
+
+/** Friendly copy for the one case where saving genuinely cannot work yet. */
+export const AVATARS_NOT_SET_UP_MESSAGE =
+  "Avatar saving isn't set up on this server yet (run supabase/migrations/004_resident_avatars.sql). Your look is saved on this device meanwhile.";
+
 function statusIsLive(expiresAt: string | null, nowMs: number): boolean {
   if (!expiresAt) return true;
   return new Date(expiresAt).getTime() > nowMs;
@@ -117,12 +139,24 @@ export async function getResidentProfile(
   githubId: number,
   author: AuthorRow,
 ): Promise<ResidentProfile> {
-  const { data, error } = await db()
-    .from("resident_profiles")
-    .select(PROFILE_SELECT)
-    .eq("github_user_id", githubId)
-    .maybeSingle<ResidentRow>();
-  if (error) throw new ResidentStoreError(error.message);
+  let data: ResidentRow | null = null;
+  try {
+    const { data: row, error } = await db()
+      .from("resident_profiles")
+      .select(PROFILE_SELECT)
+      .eq("github_user_id", githubId)
+      .maybeSingle<ResidentRow>();
+    if (error) {
+      if (!isMissingResidentTable(error.message)) {
+        throw new ResidentStoreError(error.message);
+      }
+    } else {
+      data = row;
+    }
+  } catch (err) {
+    if (!isMissingResidentTable(err)) throw err;
+    data = null;
+  }
   if (data) return toProfile(data, author, Date.now());
 
   // First visit: deterministic starter avatar derived from the GitHub id.
@@ -145,12 +179,24 @@ export async function saveResidentProfile(
   author: AuthorRow,
   patch: ResidentPatch,
 ): Promise<ResidentProfile> {
-  const { data: existing, error: readError } = await db()
-    .from("resident_profiles")
-    .select(PROFILE_SELECT)
-    .eq("github_user_id", githubId)
-    .maybeSingle<ResidentRow>();
-  if (readError) throw new ResidentStoreError(readError.message);
+  let existing: ResidentRow | null = null;
+  try {
+    const { data: row, error: readError } = await db()
+      .from("resident_profiles")
+      .select(PROFILE_SELECT)
+      .eq("github_user_id", githubId)
+      .maybeSingle<ResidentRow>();
+    if (readError) {
+      if (!isMissingResidentTable(readError.message)) {
+        throw new ResidentStoreError(readError.message);
+      }
+    } else {
+      existing = row;
+    }
+  } catch (err) {
+    if (!isMissingResidentTable(err)) throw err;
+    existing = null;
+  }
 
   const defaults = defaultAvatarForUser(githubId, author.github_username);
   const current: ResidentRow = existing ?? {
@@ -204,13 +250,26 @@ export async function saveResidentProfile(
     }
   }
 
-  const { data: saved, error: saveError } = await db()
-    .from("resident_profiles")
-    .upsert(row, { onConflict: "github_user_id" })
-    .select(PROFILE_SELECT)
-    .single<ResidentRow>();
-  if (saveError) throw new ResidentStoreError(saveError.message);
-  return toProfile(saved, author, Date.now());
+  try {
+    const { data: saved, error: saveError } = await db()
+      .from("resident_profiles")
+      .upsert(row, { onConflict: "github_user_id" })
+      .select(PROFILE_SELECT)
+      .single<ResidentRow>();
+    if (saveError) {
+      if (isMissingResidentTable(saveError.message)) {
+        throw new ResidentStoreError(AVATARS_NOT_SET_UP_MESSAGE);
+      }
+      throw new ResidentStoreError(saveError.message);
+    }
+    return toProfile(saved, author, Date.now());
+  } catch (err) {
+    if (err instanceof ResidentStoreError) throw err;
+    if (isMissingResidentTable(err)) {
+      throw new ResidentStoreError(AVATARS_NOT_SET_UP_MESSAGE);
+    }
+    throw err;
+  }
 }
 
 /** Resolves the signed-in GitHub author for avatar reads and writes. */

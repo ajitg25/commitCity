@@ -9,12 +9,14 @@ import {
 } from "@/lib/residents/rules";
 import type { CityMaterialSet } from "@/game/rendering/Materials";
 import type { TowerData } from "@/types/developer";
-import type { ResidentAvatar } from "@/types/resident";
+import type { LocalAvatarConfig, ResidentAvatar } from "@/types/resident";
 
 /** Sidewalk height matching the pedestrian crowd. */
 const RESIDENT_GROUND_Y = 0.345;
 /** Slow idle sway so residents look alive without walking off their plot. */
 const SWAY_RATE = 1.15;
+/** Walk-cycle radians per world unit, shared with the pedestrian crowd. */
+const STRIDE_RATE = 3.4;
 
 interface ResidentAgent {
   resident: ResidentAvatar;
@@ -23,6 +25,23 @@ interface ResidentAgent {
   facing: number;
   phase: number;
   isViewer: boolean;
+}
+
+interface ViewerAvatarState {
+  config: LocalAvatarConfig;
+  group: THREE.Group;
+  torso: THREE.Mesh;
+  head: THREE.Mesh;
+  hair: THREE.Mesh;
+  legLeft: THREE.Mesh;
+  legRight: THREE.Mesh;
+  armLeft: THREE.Mesh;
+  armRight: THREE.Mesh;
+  stridePhase: number;
+  targetX: number;
+  targetZ: number;
+  targetFacing: number;
+  stride: number;
 }
 
 function labelSpriteMaterial(
@@ -48,13 +67,45 @@ function labelSpriteMaterial(
   );
 }
 
+function pillSprite(
+  text: string,
+  accent: boolean,
+  resources: ResourceManager,
+): THREE.Sprite {
+  const sprite = new THREE.Sprite(
+    labelSpriteMaterial(
+      (ctx) => {
+        ctx.clearRect(0, 0, 320, 56);
+        ctx.fillStyle = accent ? "rgba(251, 191, 36, 0.92)" : "rgba(9, 18, 36, 0.82)";
+        ctx.beginPath();
+        ctx.roundRect(8, 8, 304, 40, 20);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = accent ? "rgba(251, 191, 36, 0.9)" : "rgba(148, 163, 184, 0.6)";
+        ctx.stroke();
+        ctx.fillStyle = accent ? "#091224" : "#e2e8f0";
+        ctx.font = "bold 20px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, 160, 28, 288);
+      },
+      320,
+      56,
+      resources,
+    ),
+  );
+  sprite.scale.set(6.8, 1.2, 1);
+  return sprite;
+}
+
 /**
- * Signed-in GitHub users as street-level avatars. Each resident is drawn with
- * the same instanced low-poly person parts as the pedestrian crowd (so the
- * look stays cheap), plus a floating name pill, an optional status bubble and
- * an invisible pick cylinder for hover / click interactions. Signed-out
- * visitors instead see a translucent ghost near the plaza — the
- * "you're invisible until you sign in" loop from the blueprint.
+ * Street-level avatars for Gitropolis:
+ * - Signed-in residents (server roster) idle on a deterministic sidewalk spot
+ *   around their own tower, drawn with the same instanced low-poly person
+ *   parts as the pedestrian crowd.
+ * - The viewer gets their own dedicated avatar (local config, no login needed)
+ *   which can roam the streets in Walk mode; a translucent ghost stands near
+ *   the plaza until they choose "Become visible".
  */
 export class ResidentAvatarSystem {
   readonly group = new THREE.Group();
@@ -75,6 +126,7 @@ export class ResidentAvatarSystem {
   private sprites: THREE.Sprite[] = [];
   private viewerRing: THREE.Mesh | null = null;
   private ghost: THREE.Group | null = null;
+  private viewer: ViewerAvatarState | null = null;
 
   private model = createPersonModel();
   private base = new THREE.Object3D();
@@ -92,14 +144,24 @@ export class ResidentAvatarSystem {
     this.materials = materials;
     this.resources = resources;
     this.setResidents([], null);
+    this.refreshGhost();
   }
 
-  /** Replaces the rendered roster. `viewerUsername` highlights the signed-in user. */
+  /** Replaces the rendered server roster (signed-in residents). */
   setResidents(residents: ResidentAvatar[], viewerUsername: string | null): void {
-    this.clearDynamicMeshes();
-
     const viewerKey = viewerUsername?.toLowerCase() ?? null;
-    this.agents = residents.map((resident) => {
+
+    this.clearRosterMeshes();
+    this.agents = [];
+    for (const resident of residents) {
+      if (
+        viewerKey &&
+        resident.username.toLowerCase() === viewerKey &&
+        this.viewer !== null
+      ) {
+        // The viewer already has a dedicated avatar; skip the roster duplicate.
+        continue;
+      }
       const seed = hashResidentSeed(`${resident.githubId}:${resident.username}`);
       const tower = this.towers.find(
         (t) => t.developer.username.toLowerCase() === resident.username.toLowerCase(),
@@ -107,21 +169,154 @@ export class ResidentAvatarSystem {
       const spot = tower
         ? getResidentSpot({ worldX: tower.worldX, worldZ: tower.worldZ }, seed)
         : getPlazaSpot(seed);
-      return {
+      this.agents.push({
         resident,
         x: spot.x,
         z: spot.z,
         facing: spot.facing,
-        phase: (seed % 100) / 100 * Math.PI * 2,
-        isViewer: resident.username.toLowerCase() === viewerKey,
-      };
-    });
+        phase: ((seed % 100) / 100) * Math.PI * 2,
+        isViewer:
+          viewerKey !== null &&
+          resident.username.toLowerCase() === viewerKey,
+      });
+    }
 
     this.buildInstancedPeople();
-    this.buildSpritesAndPickers();
+    this.buildRosterSpritesAndPickers();
     this.buildViewerRing();
-    this.buildGhost(viewerUsername === null || viewerUsername === "");
     this.update(0, 0);
+  }
+
+  /**
+   * Sets the viewer's own avatar. Anyone can become visible with a local
+   * config; `null` returns them to the translucent ghost.
+   */
+  setViewerAvatar(config: LocalAvatarConfig | null): void {
+    if (this.viewer) {
+      this.group.remove(this.viewer.group);
+      this.viewer.group.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          (child.material as THREE.Material).dispose();
+        }
+      });
+      this.viewer = null;
+    }
+    if (!config) {
+      this.refreshGhost();
+      return;
+    }
+
+    const seed = hashResidentSeed(`viewer:${config.username ?? "guest"}`);
+    const spot = getPlazaSpot(seed);
+    const group = new THREE.Group();
+    group.name = "ViewerAvatar";
+
+    const shirtMaterial = this.resources.trackMaterial(
+      new THREE.MeshStandardMaterial({ color: config.shirtColor, roughness: 0.68 }),
+    );
+    const skinMaterial = this.resources.trackMaterial(
+      new THREE.MeshStandardMaterial({ color: config.skinColor, roughness: 0.68 }),
+    );
+    const hairMaterial = this.resources.trackMaterial(
+      new THREE.MeshStandardMaterial({ color: config.hairColor, roughness: 0.8 }),
+    );
+    const pantsMaterial = this.resources.trackMaterial(
+      new THREE.MeshStandardMaterial({ color: pantsColorForSeed(seed), roughness: 0.8 }),
+    );
+
+    const mesh = (
+      part: keyof typeof this.model,
+      material: THREE.Material,
+    ): THREE.Mesh =>
+      new THREE.Mesh(this.resources.trackGeometry(this.model[part]), material);
+
+    const torso = mesh("torso", shirtMaterial);
+    const head = mesh("head", skinMaterial);
+    const hair = mesh("hair", hairMaterial);
+    torso.castShadow = true;
+    group.add(torso, head, hair);
+
+    const { hipX, hipY, shoulderX, shoulderY } = PERSON_JOINTS;
+    const legLeft = mesh("legs", pantsMaterial);
+    legLeft.position.set(-hipX, hipY, 0);
+    const legRight = mesh("legs", pantsMaterial);
+    legRight.position.set(hipX, hipY, 0);
+    const armLeft = mesh("arms", skinMaterial);
+    armLeft.position.set(-shoulderX, shoulderY, 0);
+    const armRight = mesh("arms", skinMaterial);
+    armRight.position.set(shoulderX, shoulderY, 0);
+    group.add(legLeft, legRight, armLeft, armRight);
+
+    const label = config.username
+      ? `@${config.username} (you)`
+      : "You (guest resident)";
+    const nameSprite = pillSprite(label, true, this.resources);
+    nameSprite.position.set(0, 2.35, 0);
+    group.add(nameSprite);
+
+    if (config.statusText) {
+      const statusSprite = new THREE.Sprite(
+        labelSpriteMaterial(
+          (ctx) => {
+            ctx.clearRect(0, 0, 360, 64);
+            ctx.fillStyle = "rgba(56, 189, 248, 0.24)";
+            ctx.beginPath();
+            ctx.roundRect(8, 8, 344, 48, 24);
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+            ctx.stroke();
+            ctx.fillStyle = "#e0f2fe";
+            ctx.font = "500 20px ui-monospace, SFMono-Regular, Menlo, monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`${config.statusEmoji ?? "💬"} ${config.statusText}`, 180, 33, 328);
+          },
+          360,
+          64,
+          this.resources,
+        ),
+      );
+      statusSprite.position.set(0, 3.25, 0);
+      statusSprite.scale.set(6.8, 1.2, 1);
+      group.add(statusSprite);
+    }
+
+    group.position.set(spot.x, RESIDENT_GROUND_Y, spot.z);
+    group.rotation.y = spot.facing;
+    this.group.add(group);
+
+    this.viewer = {
+      config,
+      group,
+      torso,
+      head,
+      hair,
+      legLeft,
+      legRight,
+      armLeft,
+      armRight,
+      stridePhase: 0,
+      targetX: spot.x,
+      targetZ: spot.z,
+      targetFacing: spot.facing,
+      stride: 0,
+    };
+    this.refreshGhost();
+  }
+
+  /** Feeds the walk controller's avatar state into the viewer avatar. */
+  applyViewerWalk(state: {
+    x: number;
+    z: number;
+    heading: number;
+    stride: number;
+  }): void {
+    if (!this.viewer) return;
+    this.viewer.targetX = state.x;
+    this.viewer.targetZ = state.z;
+    this.viewer.targetFacing = state.heading;
+    this.viewer.stride = state.stride;
   }
 
   getPickableMeshes(): THREE.Object3D[] {
@@ -132,17 +327,17 @@ export class ResidentAvatarSystem {
     return mesh instanceof THREE.Mesh ? (this.pickIndex.get(mesh) ?? null) : null;
   }
 
-  private clearDynamicMeshes(): void {
-    for (const mesh of [
+  private clearRosterMeshes(): void {
+    for (const meshToDrop of [
       this.torsoMesh,
       this.headMesh,
       this.hairMesh,
       this.legMesh,
       this.armMesh,
     ]) {
-      if (!mesh) continue;
-      this.group.remove(mesh);
-      mesh.dispose();
+      if (!meshToDrop) continue;
+      this.group.remove(meshToDrop);
+      meshToDrop.dispose();
     }
     this.torsoMesh = null;
     this.headMesh = null;
@@ -156,10 +351,10 @@ export class ResidentAvatarSystem {
     }
     this.sprites = [];
 
-    for (const mesh of this.pickables) {
-      this.group.remove(mesh);
-      mesh.geometry.dispose();
-      (mesh.material as THREE.Material).dispose();
+    for (const pickMesh of this.pickables) {
+      this.group.remove(pickMesh);
+      pickMesh.geometry.dispose();
+      (pickMesh.material as THREE.Material).dispose();
     }
     this.pickables = [];
     this.pickIndex.clear();
@@ -170,7 +365,9 @@ export class ResidentAvatarSystem {
       (this.viewerRing.material as THREE.Material).dispose();
       this.viewerRing = null;
     }
+  }
 
+  private refreshGhost(): void {
     if (this.ghost) {
       this.group.remove(this.ghost);
       this.ghost.traverse((child) => {
@@ -180,21 +377,53 @@ export class ResidentAvatarSystem {
       });
       this.ghost = null;
     }
+    if (this.viewer) return;
+
+    const ghost = new THREE.Group();
+    ghost.name = "VisitorGhost";
+    const material = this.resources.trackMaterial(
+      new THREE.MeshStandardMaterial({
+        color: "#dbeafe",
+        transparent: true,
+        opacity: 0.42,
+        roughness: 0.9,
+        depthWrite: false,
+      }),
+    );
+    for (const geometry of [
+      this.model.torso,
+      this.model.head,
+      this.model.hair,
+      this.model.legs,
+      this.model.arms,
+    ]) {
+      ghost.add(new THREE.Mesh(this.resources.trackGeometry(geometry), material));
+    }
+    const spotAngle = Math.PI / 7;
+    ghost.position.set(
+      Math.cos(spotAngle) * 30,
+      RESIDENT_GROUND_Y,
+      Math.sin(spotAngle) * 30,
+    );
+    ghost.rotation.y = spotAngle + Math.PI;
+    ghost.add(pillSprite("You're invisible — pick an avatar", false, this.resources).translateY(2.35));
+    this.group.add(ghost);
+    this.ghost = ghost;
   }
 
   private makePartMesh(
     geometry: THREE.BufferGeometry,
     instances: number,
   ): THREE.InstancedMesh {
-    const mesh = new THREE.InstancedMesh(
+    const instanced = new THREE.InstancedMesh(
       this.resources.trackGeometry(geometry),
       this.materials.pedestrianBody,
       instances,
     );
-    mesh.castShadow = true;
-    mesh.frustumCulled = false;
-    this.group.add(mesh);
-    return mesh;
+    instanced.castShadow = true;
+    instanced.frustumCulled = false;
+    this.group.add(instanced);
+    return instanced;
   }
 
   private buildInstancedPeople(): void {
@@ -226,12 +455,12 @@ export class ResidentAvatarSystem {
       this.armMesh!.setColorAt(i * 2, skin);
       this.armMesh!.setColorAt(i * 2 + 1, skin);
     }
-    for (const mesh of [this.torsoMesh, this.headMesh, this.hairMesh, this.legMesh, this.armMesh]) {
-      if (mesh?.instanceColor) mesh.instanceColor.needsUpdate = true;
+    for (const meshToFlush of [this.torsoMesh, this.headMesh, this.hairMesh, this.legMesh, this.armMesh]) {
+      if (meshToFlush?.instanceColor) meshToFlush.instanceColor.needsUpdate = true;
     }
   }
 
-  private addSprite(
+  private addRosterSprite(
     draw: (ctx: CanvasRenderingContext2D) => void,
     width: number,
     height: number,
@@ -246,14 +475,14 @@ export class ResidentAvatarSystem {
     this.sprites.push(sprite);
   }
 
-  private buildSpritesAndPickers(): void {
+  private buildRosterSpritesAndPickers(): void {
     for (const agent of this.agents) {
       const resident = agent.resident;
       const status = resident.statusText
         ? `${resident.statusEmoji ?? "💬"} ${resident.statusText}`
         : null;
 
-      this.addSprite(
+      this.addRosterSprite(
         (ctx) => {
           ctx.clearRect(0, 0, 300, 56);
           ctx.fillStyle = agent.isViewer ? "rgba(251, 191, 36, 0.92)" : "rgba(9, 18, 36, 0.82)";
@@ -267,10 +496,7 @@ export class ResidentAvatarSystem {
           ctx.font = "bold 22px ui-monospace, SFMono-Regular, Menlo, monospace";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          const label = agent.isViewer
-            ? `@${resident.username} (you)`
-            : `@${resident.username}`;
-          ctx.fillText(label, 150, 29, 272);
+          ctx.fillText(`@${resident.username}`, 150, 29, 272);
         },
         300,
         56,
@@ -279,7 +505,7 @@ export class ResidentAvatarSystem {
       );
 
       if (status) {
-        this.addSprite(
+        this.addRosterSprite(
           (ctx) => {
             ctx.clearRect(0, 0, 360, 64);
             ctx.fillStyle = "rgba(56, 189, 248, 0.24)";
@@ -320,8 +546,8 @@ export class ResidentAvatarSystem {
   }
 
   private buildViewerRing(): void {
-    const viewer = this.agents.find((a) => a.isViewer);
-    if (!viewer) return;
+    const viewerAgent = this.agents.find((a) => a.isViewer);
+    if (!viewerAgent) return;
     const geometry = new THREE.RingGeometry(0.9, 1.25, 32);
     const material = new THREE.MeshBasicMaterial({
       color: "#fbbf24",
@@ -334,68 +560,9 @@ export class ResidentAvatarSystem {
       this.resources.trackMaterial(material),
     );
     ring.rotation.x = -Math.PI / 2;
-    ring.position.set(viewer.x, RESIDENT_GROUND_Y + 0.05, viewer.z);
+    ring.position.set(viewerAgent.x, RESIDENT_GROUND_Y + 0.05, viewerAgent.z);
     this.group.add(ring);
     this.viewerRing = ring;
-  }
-
-  private buildGhost(show: boolean): void {
-    if (!show) return;
-    const ghost = new THREE.Group();
-    ghost.name = "VisitorGhost";
-    const material = this.resources.trackMaterial(
-      new THREE.MeshStandardMaterial({
-        color: "#dbeafe",
-        transparent: true,
-        opacity: 0.42,
-        roughness: 0.9,
-        depthWrite: false,
-      }),
-    );
-    for (const geometry of [
-      this.model.torso,
-      this.model.head,
-      this.model.hair,
-      this.model.legs,
-      this.model.arms,
-    ]) {
-      const mesh = new THREE.Mesh(this.resources.trackGeometry(geometry), material);
-      ghost.add(mesh);
-    }
-    const spotAngle = Math.PI / 7;
-    ghost.position.set(
-      Math.cos(spotAngle) * 30,
-      RESIDENT_GROUND_Y,
-      Math.sin(spotAngle) * 30,
-    );
-    ghost.rotation.y = spotAngle + Math.PI;
-    const nameSprite = new THREE.Sprite(
-      labelSpriteMaterial(
-        (ctx) => {
-          ctx.clearRect(0, 0, 320, 56);
-          ctx.fillStyle = "rgba(148, 163, 184, 0.35)";
-          ctx.beginPath();
-          ctx.roundRect(8, 8, 304, 40, 20);
-          ctx.fill();
-          ctx.strokeStyle = "rgba(226, 232, 240, 0.8)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.fillStyle = "#e2e8f0";
-          ctx.font = "bold 20px ui-monospace, SFMono-Regular, Menlo, monospace";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("You're invisible — sign in", 160, 28, 288);
-        },
-        320,
-        56,
-        this.resources,
-      ),
-    );
-    nameSprite.position.set(0, 2.35, 0);
-    nameSprite.scale.set(6.8, 1.2, 1);
-    ghost.add(nameSprite);
-    this.group.add(ghost);
-    this.ghost = ghost;
   }
 
   update(deltaSeconds: number, elapsedSeconds: number): void {
@@ -404,6 +571,40 @@ export class ResidentAvatarSystem {
         RESIDENT_GROUND_Y + Math.sin(elapsedSeconds * 1.4) * 0.12;
       this.ghost.rotation.y += deltaSeconds * 0.25;
     }
+
+    if (this.viewer) {
+      const viewer = this.viewer;
+      const dx = viewer.targetX - viewer.group.position.x;
+      const dz = viewer.targetZ - viewer.group.position.z;
+      const travel = Math.hypot(dx, dz);
+      const smoothing = 1 - Math.exp(-deltaSeconds * 9);
+      if (travel > 0.02) {
+        viewer.group.position.x += dx * smoothing;
+        viewer.group.position.z += dz * smoothing;
+      } else {
+        viewer.group.position.x = viewer.targetX;
+        viewer.group.position.z = viewer.targetZ;
+      }
+
+      let facingDelta = viewer.targetFacing - viewer.group.rotation.y;
+      facingDelta = Math.atan2(Math.sin(facingDelta), Math.cos(facingDelta));
+      viewer.group.rotation.y += facingDelta * smoothing;
+
+      const moving = viewer.stride > 0.05 || travel > 0.6;
+      const cycleRate = moving ? STRIDE_RATE * (viewer.stride > 0.05 ? viewer.stride : 1) : SWAY_RATE * 0.4;
+      viewer.stridePhase += cycleRate * (moving ? 7.5 : 1) * deltaSeconds;
+      const swing = moving
+        ? Math.sin(viewer.stridePhase)
+        : Math.sin(elapsedSeconds * SWAY_RATE) * 0.2;
+      viewer.group.position.y =
+        RESIDENT_GROUND_Y + (moving ? Math.abs(Math.sin(viewer.stridePhase)) * 0.035 : 0);
+      const legSwing = moving ? swing * 0.6 : swing * 0.12;
+      viewer.legLeft.rotation.x = legSwing;
+      viewer.legRight.rotation.x = -legSwing;
+      viewer.armLeft.rotation.x = -legSwing * 0.8;
+      viewer.armRight.rotation.x = legSwing * 0.8;
+    }
+
     if (!this.torsoMesh || this.agents.length === 0) return;
 
     for (let i = 0; i < this.agents.length; i += 1) {

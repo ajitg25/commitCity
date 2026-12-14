@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Game } from "@/game/core/Game";
 import type { TowerData } from "@/types/developer";
-import type { ResidentAvatar } from "@/types/resident";
+import type { LocalAvatarConfig, ResidentAvatar } from "@/types/resident";
 import type {
   CameraMode,
   CameraTelemetry,
@@ -29,6 +29,8 @@ export interface CityCanvasHandle {
     vertical?: number;
   }) => void;
   setResidents: (list: ResidentAvatar[], viewerUsername: string | null) => void;
+  setViewerAvatar: (config: LocalAvatarConfig | null) => void;
+  setTouchWalkInput: (input: { forward?: number; turn?: number }) => void;
   resetCamera: () => void;
   zoomIn: () => void;
   zoomOut: () => void;
@@ -142,6 +144,12 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       },
       setResidents: (list, viewerUsername) => {
         gameRef.current?.setResidents(list, viewerUsername);
+      },
+      setViewerAvatar: (config) => {
+        gameRef.current?.setViewerAvatar(config);
+      },
+      setTouchWalkInput: (input) => {
+        gameRef.current?.setTouchWalkInput(input);
       },
       resetCamera: () => {
         gameRef.current?.resetCamera();

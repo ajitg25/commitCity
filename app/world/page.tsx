@@ -82,7 +82,9 @@ export default async function WorldPage({ searchParams }: WorldPageProps) {
   const developers = await repo.listAllDevelopers();
   const world = generateCityWorld({ cityId: "global", developers });
   const mode: CameraMode =
-    params.mode === "fly" || params.mode === "tour" ? params.mode : "orbit";
+    params.mode === "fly" || params.mode === "tour" || params.mode === "walk"
+      ? params.mode
+      : "orbit";
 
   return (
     <>

@@ -29,3 +29,19 @@ export interface ResidentAvatar {
 export interface ResidentProfile extends ResidentAvatar {
   statusExpiresAt: string | null;
 }
+
+/**
+ * Device-local avatar for visitors who have not linked GitHub yet. Anyone can
+ * become visible and roam the street; the login join happens later.
+ */
+export interface LocalAvatarConfig {
+  archetype: ResidentArchetype;
+  shirtColor: string;
+  hairColor: string;
+  skinColor: string;
+  /** Present once the visitor links GitHub, so the avatar can use their handle. */
+  username: string | null;
+  statusEmoji: string | null;
+  statusText: string | null;
+}
+

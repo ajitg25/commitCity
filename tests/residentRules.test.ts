@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  guestAvatarDefaults,
+  localAvatarFromProfile,
+  sanitizeLocalAvatar,
+} from "@/lib/residents/local";
+import {
   cleanLinkedinUrl,
   cleanPortfolioUrl,
   cleanStatusEmoji,
@@ -106,6 +111,70 @@ describe("avatar updates", () => {
     expect(sanitizeResidentInput({ shirtColor: "red" }).ok).toBe(false);
     expect(sanitizeResidentInput({ portfolioUrl: "ftp://x" }).ok).toBe(false);
     expect(sanitizeResidentInput(null).ok).toBe(false);
+  });
+});
+
+describe("device-local guest avatars", () => {
+  it("sanitizes unknown stored JSON into a safe config", () => {
+    const config = sanitizeLocalAvatar({
+      archetype: "designer",
+      shirtColor: "#60a5fa",
+      hairColor: "#1f1a17",
+      skinColor: "#e8b48a",
+      username: "ajitg25",
+      statusText: "  roaming   the streets ",
+      statusEmoji: "🚶",
+    });
+    expect(config).not.toBeNull();
+    expect(config!.archetype).toBe("designer");
+    expect(config!.username).toBe("ajitg25");
+    expect(config!.statusText).toBe("roaming the streets");
+    expect(config!.statusEmoji).toBe("🚶");
+  });
+
+  it("falls back to safe defaults and drops unsafe values", () => {
+    const config = sanitizeLocalAvatar({
+      archetype: "wizard",
+      shirtColor: "red",
+      statusText: "",
+      username: "not valid!!",
+    });
+    expect(config!.archetype).toBe("builder");
+    expect(config!.shirtColor).toMatch(/^#[0-9a-f]{6}$/);
+    expect(config!.username).toBeNull();
+    expect(config!.statusText).toBeNull();
+    expect(sanitizeLocalAvatar(null)).toBeNull();
+    expect(sanitizeLocalAvatar("junk")).toBeNull();
+  });
+
+  it("keeps guest defaults stable and visible-ready", () => {
+    const defaults = guestAvatarDefaults();
+    expect(defaults).toEqual(guestAvatarDefaults());
+    expect(defaults.shirtColor).toMatch(/^#[0-9a-f]{6}$/);
+    expect(defaults.username).toBeNull();
+    expect(defaults.statusText).toBeNull();
+  });
+
+  it("maps a linked server profile onto the local shape", () => {
+    expect(localAvatarFromProfile(null)).toBeNull();
+    const mapped = localAvatarFromProfile({
+      githubId: 1,
+      username: "ajitg25",
+      avatarUrl: "https://avatars.githubusercontent.com/u/0",
+      archetype: "founder",
+      shirtColor: "#fde047",
+      hairColor: "#3b2a20",
+      skinColor: "#d29a6a",
+      statusEmoji: "🚀",
+      statusText: "launching",
+      linkedinUrl: null,
+      xUrl: null,
+      portfolioUrl: null,
+      statusExpiresAt: null,
+    });
+    expect(mapped!.username).toBe("ajitg25");
+    expect(mapped!.archetype).toBe("founder");
+    expect(mapped!.statusText).toBe("launching");
   });
 });
 

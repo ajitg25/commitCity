@@ -6,6 +6,11 @@ import { ArrowLeft, Check, Palette, Save } from "lucide-react";
 import Link from "next/link";
 import { useGithubSession } from "@/components/chat/useGithubSession";
 import {
+  guestAvatarDefaults,
+  loadLocalAvatar,
+  saveLocalAvatar,
+} from "@/lib/residents/local";
+import {
   HAIR_COLORS,
   RESIDENT_ARCHETYPES,
   SHIRT_COLORS,
@@ -62,18 +67,20 @@ function AvatarPreview({
  */
 export function AvatarStudio({ initialProfile }: AvatarStudioProps) {
   const session = useGithubSession();
+  // Device-local pick (guests included) seeds the form before any server state.
+  const [localStart] = useState(() => loadLocalAvatar());
   const [profile, setProfile] = useState<ResidentProfile | null>(initialProfile);
   const [archetype, setArchetype] = useState<ResidentArchetype>(
-    initialProfile?.archetype ?? "builder",
+    localStart?.archetype ?? initialProfile?.archetype ?? guestAvatarDefaults().archetype,
   );
   const [shirtColor, setShirtColor] = useState(
-    initialProfile?.shirtColor ?? SHIRT_COLORS[2],
+    localStart?.shirtColor ?? initialProfile?.shirtColor ?? SHIRT_COLORS[2],
   );
   const [hairColor, setHairColor] = useState(
-    initialProfile?.hairColor ?? HAIR_COLORS[1],
+    localStart?.hairColor ?? initialProfile?.hairColor ?? HAIR_COLORS[1],
   );
   const [skinColor, setSkinColor] = useState(
-    initialProfile?.skinColor ?? SKIN_COLORS[1],
+    localStart?.skinColor ?? initialProfile?.skinColor ?? SKIN_COLORS[1],
   );
   const [statusText, setStatusText] = useState(initialProfile?.statusText ?? "");
   const [statusEmoji, setStatusEmoji] = useState(
@@ -91,7 +98,8 @@ export function AvatarStudio({ initialProfile }: AvatarStudioProps) {
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Once GitHub sign-in finishes, pull this user's avatar state.
+  // Once GitHub sign-in finishes, pull this user's avatar state so the local
+  // look also carries their handle and saved links.
   const loadProfile = useCallback(async () => {
     try {
       const res = await fetch("/api/residents/me", { cache: "no-store" });
@@ -119,6 +127,26 @@ export function AvatarStudio({ initialProfile }: AvatarStudioProps) {
   const save = useCallback(async () => {
     setSaving(true);
     setError(null);
+
+    // Everyone saves on this device first — avatars are open without login and
+    // the GitHub join happens later.
+    const localConfig = {
+      archetype,
+      shirtColor,
+      hairColor,
+      skinColor,
+      username: profile?.username ?? null,
+      statusEmoji: statusText ? (statusEmoji || "💬") : null,
+      statusText: statusText || null,
+    };
+    saveLocalAvatar(localConfig);
+
+    if (!signedIn) {
+      setSavedAt(Date.now());
+      setSaving(false);
+      return;
+    }
+
     try {
       const res = await fetch("/api/residents/me", {
         method: "PUT",
@@ -186,19 +214,28 @@ export function AvatarStudio({ initialProfile }: AvatarStudioProps) {
       </div>
 
       {!signedIn && (
-        <div className="rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100">
-          <p className="font-semibold">Avatars are for signed-up users only.</p>
-          <p className="mt-1 text-amber-200/80">
-            Sign in with GitHub to claim your avatar, status bubble and social
-            links. Your Wrapped still works without login.
+        <div className="rounded-2xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm text-emerald-100">
+          <p className="font-semibold">No sign-in needed to roam.</p>
+          <p className="mt-1 text-emerald-200/80">
+            Your avatar is saved on this device and appears on the street right
+            away. Link GitHub later to keep it everywhere and exchange LinkedIn,
+            X and portfolio links with other residents.
           </p>
-          <button
-            type="button"
-            onClick={() => session.signIn("/avatar")}
-            className="mt-3 rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-amber-300"
-          >
-            Sign in with GitHub
-          </button>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Link
+              href="/world"
+              className="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
+            >
+              Roam the city now
+            </Link>
+            <button
+              type="button"
+              onClick={() => session.signIn("/avatar")}
+              className="rounded-xl border border-slate-400/25 bg-slate-800/80 px-3.5 py-2 text-xs font-medium text-slate-100 transition hover:bg-slate-700"
+            >
+              Link GitHub (optional)
+            </button>
+          </div>
         </div>
       )}
 
@@ -331,16 +368,24 @@ export function AvatarStudio({ initialProfile }: AvatarStudioProps) {
             nofollow attributes.
           </p>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              disabled={!signedIn || saving}
+              disabled={saving}
               onClick={() => void save()}
               className="flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Save className="h-3.5 w-3.5" />
               {saving ? "Saving…" : "Save avatar"}
             </button>
+            {!signedIn && (
+              <Link
+                href="/world"
+                className="rounded-xl border border-slate-400/25 bg-slate-800/80 px-3.5 py-2.5 text-xs font-medium text-slate-100 transition hover:bg-slate-700"
+              >
+                Take it to the street →
+              </Link>
+            )}
             {savedAt && !error && (
               <motion.span
                 key={savedAt}

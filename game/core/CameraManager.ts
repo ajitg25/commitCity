@@ -48,6 +48,12 @@ export class CameraManager {
   private tourProgress = 0;
   private tourLookAhead = new THREE.Vector3();
 
+  // Street-level walk state (viewer avatar roaming the city)
+  private walkPos = new THREE.Vector3(18, 0, 22);
+  private walkHeading = Math.PI * 0.75;
+  private walkTouchInput = { forward: 0, turn: 0 };
+  private walkStride = 0;
+
   private forwardVec = new THREE.Vector3();
   private rightVec = new THREE.Vector3();
   private moveDelta = new THREE.Vector3();
@@ -183,6 +189,36 @@ export class CameraManager {
     if (input.vertical !== undefined) this.touchFlightInput.vertical = input.vertical;
   }
 
+  /** Street-walk thrusters for touch devices (forward 1/-1, turn 1/-1). */
+  setTouchWalkInput(input: { forward?: number; turn?: number }): void {
+    if (input.forward !== undefined) this.touchWalk(input.forward);
+    if (input.turn !== undefined) this.touchTurn(input.turn);
+  }
+
+  private touchWalk(forward: number): void {
+    this.walkTouchInput.forward = THREE.MathUtils.clamp(forward, -1, 1);
+  }
+
+  private touchTurn(turn: number): void {
+    this.walkTouchInput.turn = THREE.MathUtils.clamp(turn, -1, 1);
+  }
+
+  /** Drops the roaming avatar at a street position (plaza by default). */
+  setWalkSpawn(x: number, z: number, heading = this.walkHeading): void {
+    this.walkPos.set(x, 0, z);
+    this.walkHeading = heading;
+  }
+
+  /** Live avatar state consumed by the resident renderer each frame. */
+  getWalkState(): { x: number; z: number; heading: number; stride: number } {
+    return {
+      x: this.walkPos.x,
+      z: this.walkPos.z,
+      heading: this.walkHeading,
+      stride: this.walkStride,
+    };
+  }
+
   getMode(): CameraMode {
     return this.mode;
   }
@@ -227,6 +263,9 @@ export class CameraManager {
     } else if (nextMode === "tour") {
       this.controls.enabled = false;
       this.tourProgress = 0;
+    } else if (nextMode === "walk") {
+      this.controls.enabled = false;
+      this.walkTouchInput = { forward: 0, turn: 0 };
     }
 
     this.mode = nextMode;
@@ -513,6 +552,11 @@ export class CameraManager {
       return;
     }
 
+    if (this.mode === "walk") {
+      this.updateStreetWalk(deltaSeconds);
+      return;
+    }
+
     this.applyOrbitKeyboardNavigation(deltaSeconds);
 
     this.controls.target.x = THREE.MathUtils.clamp(
@@ -579,6 +623,42 @@ export class CameraManager {
       -this.worldHalfBounds * 1.25,
       this.worldHalfBounds * 1.25
     );
+  }
+
+  /**
+   * Third-person street walk: A/D or Left/Right turn, W/S or Up/Down walk, and
+   * the camera trails a few metres behind the avatar at pavement height.
+   */
+  private updateStreetWalk(deltaSeconds: number): void {
+    const turnRate = 2.1 * deltaSeconds;
+    let turn = this.walkTouchInput.turn;
+    if (this.keysPressed.has("a") || this.keysPressed.has("arrowleft")) turn -= 1;
+    if (this.keysPressed.has("d") || this.keysPressed.has("arrowright")) turn += 1;
+    this.walkHeading += THREE.MathUtils.clamp(turn, -1, 1) * turnRate;
+
+    let forward = this.walkTouchInput.forward;
+    if (this.keysPressed.has("w") || this.keysPressed.has("arrowup")) forward += 1;
+    if (this.keysPressed.has("s") || this.keysPressed.has("arrowdown")) forward -= 1;
+    const speed = this.keysPressed.has("shift") ? 13 : 7.5;
+    forward = THREE.MathUtils.clamp(forward, -1, 1);
+    this.walkStride = Math.abs(forward);
+
+    const dirX = Math.sin(this.walkHeading);
+    const dirZ = Math.cos(this.walkHeading);
+    this.walkPos.x += dirX * forward * speed * deltaSeconds;
+    this.walkPos.z += dirZ * forward * speed * deltaSeconds;
+    const bound = this.worldHalfBounds * 0.95;
+    this.walkPos.x = THREE.MathUtils.clamp(this.walkPos.x, -bound, bound);
+    this.walkPos.z = THREE.MathUtils.clamp(this.walkPos.z, -bound, bound);
+
+    const desiredCamX = this.walkPos.x - dirX * 13;
+    const desiredCamZ = this.walkPos.z - dirZ * 13;
+    const damping = 1 - Math.exp(-deltaSeconds * 5.5);
+    this.camera.position.x += (desiredCamX - this.camera.position.x) * damping;
+    this.camera.position.z += (desiredCamZ - this.camera.position.z) * damping;
+    this.camera.position.y +=
+      (8.2 - this.camera.position.y) * (1 - Math.exp(-deltaSeconds * 3.5));
+    this.camera.lookAt(this.walkPos.x, 2.2, this.walkPos.z);
   }
 
   private applyOrbitKeyboardNavigation(deltaSeconds: number): void {

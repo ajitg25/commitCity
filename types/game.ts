@@ -14,7 +14,7 @@ import type { ResidentAvatar } from "./resident";
 
 export type TimeOfDayMode = "day" | "sunset" | "night" | "cycle";
 
-export type CameraMode = "orbit" | "fly" | "tour";
+export type CameraMode = "orbit" | "fly" | "tour" | "walk";
 
 export interface CameraTelemetry {
   mode: CameraMode;

@@ -9,6 +9,7 @@ import {
   Building2,
   Compass,
   Crown,
+  Footprints,
   Globe2,
   MapPin,
   Minus,
@@ -31,6 +32,7 @@ import { GlobalChatButton } from "@/components/chat/GlobalChatButton";
 import { useGithubSession } from "@/components/chat/useGithubSession";
 import { TowerInspectorPanel } from "@/components/developer/TowerInspectorPanel";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
+import { AvatarPicker } from "@/components/residents/AvatarPicker";
 import { ResidentPanel } from "@/components/residents/ResidentPanel";
 import { CityLoader } from "@/components/world/CityLoader";
 import { CitySearchBox } from "@/components/search/CitySearchBox";
@@ -38,6 +40,10 @@ import type { CityCanvasHandle } from "@/components/world/CityCanvas";
 import { DISTRICT_SPECS } from "@/constants/districts";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { archetypeSpec } from "@/lib/residents/rules";
+import {
+  loadLocalAvatar,
+  localAvatarFromProfile,
+} from "@/lib/residents/local";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { triggerHaptic } from "@/lib/ux/haptics";
 import type { DeveloperProfile, TowerData } from "@/types/developer";
@@ -49,7 +55,11 @@ import type {
   HoveredTowerInfo,
   TimeOfDayMode,
 } from "@/types/game";
-import type { ResidentAvatar, ResidentProfile } from "@/types/resident";
+import type {
+  LocalAvatarConfig,
+  ResidentAvatar,
+  ResidentProfile,
+} from "@/types/resident";
 
 const LOADER_MIN_MS = 1700;
 
@@ -134,6 +144,10 @@ export function WorldExplorer({
   const [residents, setResidents] = useState<ResidentAvatar[]>([]);
   const [viewerProfile, setViewerProfile] = useState<ResidentProfile | null>(null);
   const [viewerSignedIn, setViewerSignedIn] = useState(false);
+  // Device-local avatar: every visitor can become visible, login comes later.
+  const [viewerAvatar, setViewerAvatarState] =
+    useState<LocalAvatarConfig | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const loadResidents = useCallback(async () => {
     try {
       const res = await fetch("/api/residents", { cache: "no-store" });
@@ -171,12 +185,32 @@ export function WorldExplorer({
   }, [loadResidents]);
 
   useEffect(() => {
+    setViewerAvatarState(loadLocalAvatar());
+  }, []);
+
+  // The effective avatar: the local pick wins, then a linked-GitHub profile.
+  const effectiveViewerAvatar =
+    viewerAvatar ??
+    (viewerSignedIn ? localAvatarFromProfile(viewerProfile) : null);
+
+  useEffect(() => {
+    if (!engineReady) return;
+    canvasRef.current?.setViewerAvatar(effectiveViewerAvatar);
+  }, [engineReady, effectiveViewerAvatar]);
+
+  useEffect(() => {
     if (!engineReady) return;
     canvasRef.current?.setResidents(
       residents,
       viewerSignedIn ? (viewerProfile?.username ?? null) : null,
     );
   }, [engineReady, residents, viewerSignedIn, viewerProfile]);
+
+  const handleAvatarChosen = useCallback((config: LocalAvatarConfig) => {
+    triggerHaptic("success");
+    setViewerAvatarState(config);
+    canvasRef.current?.setCameraMode("walk");
+  }, []);
 
   const handleResidentSelect = useCallback((resident: ResidentAvatar | null) => {
     triggerHaptic(resident ? "select" : "light");
@@ -432,6 +466,12 @@ export function WorldExplorer({
                   Icon: Navigation,
                   hint: "Autopilot Skyline Tour (T)",
                 },
+                {
+                  id: "walk",
+                  label: "Walk",
+                  Icon: Footprints,
+                  hint: "Street Walk as your avatar (G)",
+                },
               ] as const
             ).map(({ id, label, Icon, hint }) => (
               <button
@@ -480,16 +520,14 @@ export function WorldExplorer({
 
           <GlobalChatButton variant="world" />
 
-          {viewerSignedIn && (
-            <Link
-              href="/avatar"
-              title="Customize your resident avatar"
-              className="flex h-9 items-center gap-1.5 rounded-2xl border border-emerald-400/30 bg-[#091224]/88 px-2.5 text-[11px] font-semibold text-emerald-300 shadow-xl backdrop-blur-xl transition hover:bg-slate-800 sm:h-10 sm:px-3.5 sm:text-xs"
-            >
-              <Palette className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-              <span>Avatar</span>
-            </Link>
-          )}
+          <Link
+            href="/avatar"
+            title="Customize your street avatar"
+            className="flex h-9 items-center gap-1.5 rounded-2xl border border-emerald-400/30 bg-[#091224]/88 px-2.5 text-[11px] font-semibold text-emerald-300 shadow-xl backdrop-blur-xl transition hover:bg-slate-800 sm:h-10 sm:px-3.5 sm:text-xs"
+          >
+            <Palette className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+            <span>Avatar</span>
+          </Link>
 
           <Link
             href="/leaderboard"
@@ -504,7 +542,7 @@ export function WorldExplorer({
         </div>
       </header>
 
-      {/* Active Fly / Tour Telemetry Banner */}
+      {/* Active Fly / Tour / Walk Telemetry Banner */}
       {cameraMode !== "orbit" && (
         <div className="pointer-events-auto absolute left-1/2 top-28 z-20 flex max-w-[calc(100vw-1.5rem)] -translate-x-1/2 items-center gap-2.5 rounded-full border border-amber-400/35 bg-[#091224]/90 px-3.5 py-1.5 text-[11px] shadow-xl backdrop-blur-xl sm:top-20 sm:gap-3 sm:px-4 sm:text-xs">
           {cameraMode === "fly" ? (
@@ -518,6 +556,23 @@ export function WorldExplorer({
                 <span className="font-mono text-sky-300">
                   {telemetry.flySpeed} m/s • ALT {telemetry.altitude}m
                 </span>
+              )}
+            </>
+          ) : cameraMode === "walk" ? (
+            <>
+              <Footprints className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+              <span className="font-semibold text-emerald-200">Street Walk</span>
+              <span className="hidden text-slate-300 md:inline">
+                WASD / Arrows: Roam • A/D or ←/→: Turn • Shift: Jog
+              </span>
+              {!effectiveViewerAvatar && (
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen(true)}
+                  className="rounded-full bg-emerald-400 px-2.5 py-0.5 text-[11px] font-bold text-slate-950 hover:bg-emerald-300"
+                >
+                  Pick avatar
+                </button>
               )}
             </>
           ) : (
@@ -585,6 +640,56 @@ export function WorldExplorer({
               DN
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Touch walk pad for phones while roaming the street */}
+      {cameraMode === "walk" && (
+        <div className="pointer-events-auto absolute bottom-32 right-3 z-20 flex items-center gap-1.5 rounded-2xl border border-emerald-400/30 bg-[#091224]/90 p-2 shadow-xl backdrop-blur-xl md:hidden">
+          <button
+            type="button"
+            aria-label="Turn left"
+            onPointerDown={() => canvasRef.current?.setTouchWalkInput({ turn: -1 })}
+            onPointerUp={() => canvasRef.current?.setTouchWalkInput({ turn: 0 })}
+            onPointerLeave={() => canvasRef.current?.setTouchWalkInput({ turn: 0 })}
+            onPointerCancel={() => canvasRef.current?.setTouchWalkInput({ turn: 0 })}
+            className="rounded-xl bg-slate-800 px-3 py-2 text-[10px] font-bold text-sky-300 active:bg-sky-500 active:text-slate-950"
+          >
+            ⟲
+          </button>
+          <button
+            type="button"
+            aria-label="Walk forward"
+            onPointerDown={() => canvasRef.current?.setTouchWalkInput({ forward: 1 })}
+            onPointerUp={() => canvasRef.current?.setTouchWalkInput({ forward: 0 })}
+            onPointerLeave={() => canvasRef.current?.setTouchWalkInput({ forward: 0 })}
+            onPointerCancel={() => canvasRef.current?.setTouchWalkInput({ forward: 0 })}
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/20 text-emerald-200 active:bg-emerald-400 active:text-slate-950"
+          >
+            <ArrowUp className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="Walk backward"
+            onPointerDown={() => canvasRef.current?.setTouchWalkInput({ forward: -1 })}
+            onPointerUp={() => canvasRef.current?.setTouchWalkInput({ forward: 0 })}
+            onPointerLeave={() => canvasRef.current?.setTouchWalkInput({ forward: 0 })}
+            onPointerCancel={() => canvasRef.current?.setTouchWalkInput({ forward: 0 })}
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 text-slate-200 active:bg-sky-500 active:text-slate-950"
+          >
+            <ArrowDown className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="Turn right"
+            onPointerDown={() => canvasRef.current?.setTouchWalkInput({ turn: 1 })}
+            onPointerUp={() => canvasRef.current?.setTouchWalkInput({ turn: 0 })}
+            onPointerLeave={() => canvasRef.current?.setTouchWalkInput({ turn: 0 })}
+            onPointerCancel={() => canvasRef.current?.setTouchWalkInput({ turn: 0 })}
+            className="rounded-xl bg-slate-800 px-3 py-2 text-[10px] font-bold text-sky-300 active:bg-sky-500 active:text-slate-950"
+          >
+            ⟳
+          </button>
         </div>
       )}
 
@@ -724,20 +829,28 @@ export function WorldExplorer({
         onClose={() => setSelectedResident(null)}
       />
 
-      {/* Ghost banner: signed-out visitors stay invisible until they sign in */}
-      {!session.loading && !session.user && engineReady && (
+      {/* Avatar picker: anyone can become visible, login links later */}
+      <AvatarPicker
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        onSaved={handleAvatarChosen}
+        onSignIn={() => session.signIn("/world")}
+      />
+
+      {/* Ghost banner: visitors stay translucent until they pick an avatar */}
+      {!effectiveViewerAvatar && engineReady && (
         <div className="pointer-events-auto absolute bottom-28 left-1/2 z-20 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2.5 rounded-2xl border border-slate-300/25 bg-[#091224]/92 px-3.5 py-2 text-[11px] text-slate-300 shadow-xl backdrop-blur-xl sm:bottom-32 sm:text-xs">
           <Users className="h-4 w-4 shrink-0 text-slate-300" />
           <span className="font-semibold text-slate-200">
             You&apos;re invisible in the city
           </span>
           <span className="hidden sm:inline">
-            Nobody can see you yet — sign in with GitHub to get your avatar.
+            Pick an avatar — no sign-in needed — then roam the street.
           </span>
           <button
             type="button"
-            onClick={() => session.signIn("/world")}
-            className="rounded-full bg-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition hover:bg-white"
+            onClick={() => setPickerOpen(true)}
+            className="rounded-full bg-emerald-400 px-2.5 py-1 text-[11px] font-bold text-slate-950 transition hover:bg-emerald-300"
           >
             Become visible
           </button>

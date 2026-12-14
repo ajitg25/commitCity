@@ -12,8 +12,7 @@ import {
   getResidentProfile,
   saveResidentProfile,
 } from "@/lib/residents/store";
-import { sanitizeResidentInput } from "@/lib/residents/rules";
-import { getSignedInUser } from "@/lib/supabase/auth";
+import { sanitizeResidentInput } from "@/lib/residents/rules";import { getSignedInUser } from "@/lib/supabase/auth";
 
 export const dynamic = "force-dynamic";
 
