@@ -105,6 +105,14 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // DM rooms: check the sender is one of the two participants.
+    if (parsedRoom.kind === "dm") {
+      const me = author.github_username.toLowerCase();
+      if (me !== parsedRoom.userA && me !== parsedRoom.userB) {
+        return fail(403, "You can only send messages in your own DM rooms.");
+      }
+    }
+
     const limited = await checkRateLimit(author.github_user_id);
     if (limited) return fail(429, limited);
 

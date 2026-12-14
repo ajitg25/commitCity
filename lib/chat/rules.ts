@@ -21,11 +21,53 @@ export function towerRoom(username: string): string {
   return `tower:${username.trim().replace(/^@/, "").toLowerCase()}`;
 }
 
+/**
+ * Direct-message room between two users.
+ * The two usernames are sorted so dm:a:b and dm:b:a resolve to the same room.
+ */
+export function dmRoom(a: string, b: string): string {
+  const [x, y] = [a, b]
+    .map((u) => u.trim().replace(/^@/, "").toLowerCase())
+    .sort();
+  return `dm:${x}:${y}`;
+}
+
+/** Returns the other participant in a DM room, given the viewer's username. */
+export function dmPartnerFromRoom(room: string, myUsername: string): string | null {
+  if (!room.startsWith("dm:")) return null;
+  const parts = room.slice(3).split(":");
+  if (parts.length !== 2) return null;
+  const me = myUsername.toLowerCase();
+  if (parts[0] === me) return parts[1];
+  if (parts[1] === me) return parts[0];
+  return null;
+}
+
+/** Returns the two sorted participants for a valid dm: room, else null. */
+export function parseDmRoom(
+  room: string,
+): { kind: "dm"; userA: string; userB: string } | null {
+  if (!room.startsWith("dm:")) return null;
+  const parts = room.slice(3).split(":");
+  if (parts.length !== 2) return null;
+  const [a, b] = parts;
+  if (
+    !GITHUB_USERNAME.test(a) ||
+    !GITHUB_USERNAME.test(b) ||
+    a !== a.toLowerCase() ||
+    b !== b.toLowerCase() ||
+    a === b
+  )
+    return null;
+  return { kind: "dm", userA: a, userB: b };
+}
+
 /** Returns the tower owner's username for a tower room, or null for global/invalid. */
 export function parseRoom(
   room: string,
-): { kind: "global" } | { kind: "tower"; username: string } | null {
+): { kind: "global" } | { kind: "tower"; username: string } | { kind: "dm"; userA: string; userB: string } | null {
   if (room === GLOBAL_ROOM) return { kind: "global" };
+  if (room.startsWith("dm:")) return parseDmRoom(room);
   if (!room.startsWith("tower:")) return null;
   const username = room.slice("tower:".length);
   if (!GITHUB_USERNAME.test(username) || username !== username.toLowerCase())

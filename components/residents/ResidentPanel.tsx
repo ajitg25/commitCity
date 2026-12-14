@@ -18,9 +18,9 @@ import type { ResidentAvatar } from "@/types/resident";
 
 interface ResidentPanelProps {
   resident: ResidentAvatar | null;
-  /** Lowercase username of the signed-in viewer, or null when signed out. */
   viewerUsername: string | null;
   onClose: () => void;
+  onDm?: (username: string, avatarUrl: string | null) => void;
 }
 
 const LINK_STYLE =
@@ -35,6 +35,7 @@ export function ResidentPanel({
   resident,
   viewerUsername,
   onClose,
+  onDm,
 }: ResidentPanelProps) {
   const isViewer =
     viewerUsername !== null &&
@@ -159,8 +160,21 @@ export function ResidentPanel({
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-500/15 px-3.5 py-2.5 text-xs font-bold text-sky-200 transition hover:bg-sky-500/25"
               >
                 <MessageSquare className="h-3.5 w-3.5" />
-                Chat with @{resident.username} in City Chat
+                City Chat with @{resident.username}
               </button>
+              {!isViewer && viewerUsername && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDm?.(resident.username, resident.avatarUrl);
+                    onClose();
+                  }}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/25"
+                >
+                  <MessageSquare className="h-3.5 w-3.5" />
+                  DM @{resident.username} directly
+                </button>
+              )}
               <Link
                 href={getDeveloperYearPath(resident.username)}
                 className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/15 px-3.5 py-2.5 text-xs font-bold text-amber-200 transition hover:bg-amber-400/25"

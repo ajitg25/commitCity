@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import {
   ArrowDown,
   ArrowUp,
@@ -30,6 +31,9 @@ import {
 } from "lucide-react";
 import { GlobalChatButton } from "@/components/chat/GlobalChatButton";
 import { useGithubSession } from "@/components/chat/useGithubSession";
+import { useCityPresence } from "@/components/chat/useCityPresence";
+import { CityResidentsPanel } from "@/components/chat/CityResidentsPanel";
+import { DmDrawer } from "@/components/chat/DmDrawer";
 import { TowerInspectorPanel } from "@/components/developer/TowerInspectorPanel";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 import { AvatarPicker } from "@/components/residents/AvatarPicker";
@@ -148,6 +152,23 @@ export function WorldExplorer({
   const [viewerAvatar, setViewerAvatarState] =
     useState<LocalAvatarConfig | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+
+  // City presence — declared below after effectiveViewerAvatar is computed.
+  const [dmTarget, setDmTarget] = useState<{
+    username: string;
+    avatarUrl: string | null;
+  } | null>(null);
+
+  const handleDm = useCallback(
+    (username: string, avatarUrl: string | null) => {
+      if (!session.user) {
+        session.signIn("/world");
+        return;
+      }
+      setDmTarget({ username, avatarUrl });
+    },
+    [session],
+  );
   const loadResidents = useCallback(async () => {
     try {
       const res = await fetch("/api/residents", { cache: "no-store" });
@@ -192,6 +213,13 @@ export function WorldExplorer({
   const effectiveViewerAvatar =
     viewerAvatar ??
     (viewerSignedIn ? localAvatarFromProfile(viewerProfile) : null);
+
+  // City presence — track the viewer and get the live roster.
+  const { roster } = useCityPresence(effectiveViewerAvatar ?? null);
+  const viewerHandle =
+    viewerSignedIn
+      ? (viewerProfile?.username?.toLowerCase() ?? null)
+      : (effectiveViewerAvatar?.username?.toLowerCase() ?? null);
 
   useEffect(() => {
     if (!engineReady) return;
@@ -841,13 +869,11 @@ export function WorldExplorer({
         }}
       />
 
-      {/* Resident avatar panel */}
       <ResidentPanel
         resident={selectedResident}
-        viewerUsername={
-          viewerSignedIn ? (viewerProfile?.username?.toLowerCase() ?? null) : null
-        }
+        viewerUsername={viewerHandle}
         onClose={() => setSelectedResident(null)}
+        onDm={handleDm}
       />
 
       {/* Avatar picker: anyone can become visible, login links later */}
@@ -857,6 +883,19 @@ export function WorldExplorer({
         onSaved={handleAvatarChosen}
         onSignIn={() => session.signIn("/world")}
       />
+
+      {/* DM drawer: floating bottom-right when a conversation is open */}
+      <AnimatePresence>
+        {dmTarget && (
+          <div className="pointer-events-auto absolute bottom-4 right-4 z-40 sm:bottom-6 sm:right-6">
+            <DmDrawer
+              partnerUsername={dmTarget.username}
+              partnerAvatarUrl={dmTarget.avatarUrl}
+              onClose={() => setDmTarget(null)}
+            />
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Ghost banner: visitors stay translucent until they pick an avatar */}
       {!effectiveViewerAvatar && engineReady && (
@@ -880,8 +919,14 @@ export function WorldExplorer({
 
       {/* Responsive Bottom HUD Wrapper (Zero Overlap on Mobile & Desktop) */}
       <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-col gap-2 sm:inset-x-4 sm:bottom-4 sm:flex-row sm:items-end sm:justify-between">
-        {/* Bottom Left: District Quick-Jump & Global Ring Stats */}
+        {/* Bottom Left: District Quick-Jump & Global Ring Stats + city presence */}
         <div className="flex min-w-0 flex-col gap-2">
+          {/* Who's in the city now */}
+          <CityResidentsPanel
+            roster={roster}
+            viewerUsername={viewerHandle}
+            onDm={handleDm}
+          />
           <div className="pointer-events-auto flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-slate-400/20 bg-[#091224]/88 p-1.5 shadow-xl backdrop-blur-xl [scrollbar-width:none] sm:p-2 [&::-webkit-scrollbar]:hidden">
             <span className="flex shrink-0 items-center gap-1 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400 sm:px-2 sm:text-[11px]">
               <MapPin className="h-3 w-3 text-sky-400 sm:h-3.5 sm:w-3.5" />

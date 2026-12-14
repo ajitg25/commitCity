@@ -3,6 +3,9 @@ import {
   accountAgeDays,
   cleanMessageBody,
   containsLink,
+  dmRoom,
+  dmPartnerFromRoom,
+  parseDmRoom,
   parseRoom,
   safeNextPath,
   towerRoom,
@@ -16,6 +19,23 @@ describe("chat rooms", () => {
   it("parses global and tower rooms", () => {
     expect(parseRoom("global")).toEqual({ kind: "global" });
     expect(parseRoom("tower:sai-sahith7")).toEqual({ kind: "tower", username: "sai-sahith7" });
+  });
+
+  it("builds and parses DM rooms (participants sorted)", () => {
+    expect(dmRoom("ajitg25", "torvalds")).toBe("dm:ajitg25:torvalds");
+    expect(dmRoom("torvalds", "ajitg25")).toBe("dm:ajitg25:torvalds");
+    expect(parseRoom("dm:ajitg25:torvalds")).toEqual({
+      kind: "dm",
+      userA: "ajitg25",
+      userB: "torvalds",
+    });
+    expect(parseDmRoom("dm:same:same")).toBeNull();
+  });
+
+  it("resolves the dm partner from a room name", () => {
+    expect(dmPartnerFromRoom("dm:ajitg25:torvalds", "ajitg25")).toBe("torvalds");
+    expect(dmPartnerFromRoom("dm:ajitg25:torvalds", "torvalds")).toBe("ajitg25");
+    expect(dmPartnerFromRoom("global", "ajitg25")).toBeNull();
   });
 
   it("rejects unknown or malformed rooms", () => {
