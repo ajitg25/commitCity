@@ -1,0 +1,227 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": false,
+    "errorCount": 1,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 6 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/mascot/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "multiple_root_compositions",
+        "severity": "error",
+        "message": "Multiple root-level HTML files with data-composition-id: index.html, template.html. The runtime may discover both as entry points, causing duplicate audio playback.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "A project should have exactly one root index.html with data-composition-id. Remove or rename extra files."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 12.1,
+    "samples": [
+      0.672,
+      2.017,
+      3.361,
+      4.706,
+      6.05,
+      7.394,
+      8.739,
+      10.083,
+      11.428
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 9,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      0.672,
+      3.361,
+      6.05,
+      8.739,
+      11.428
+    ],
+    "checked": 5,
+    "passed": 5
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 1,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"The city is developing\" (4 words) is on screen 1.13 s (±0.01 s), under its 1.27 s floor: hold it about 0.5 s + 0.3 s a word (1.70 s here) before it leaves or changes; see references/motion.md.",
+        "text": "The city is developing",
+        "selector": "#p2 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 759.03,
+          "y": 400.17,
+          "width": 661.94,
+          "height": 88
+        },
+        "time": 3.173,
+        "words": 4,
+        "seconds": 1.13,
+        "floorSeconds": 1.275,
+        "measured": [
+          {
+            "time": 2.869,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 2.994,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.119,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 3.243,
+            "opacity": 1,
+            "heightPx": 88
+          },
+          {
+            "time": 3.368,
+            "opacity": 1,
+            "heightPx": 88
+          },
+          {
+            "time": 3.493,
+            "opacity": 1,
+            "heightPx": 88
+          },
+          {
+            "time": 3.618,
+            "opacity": 1,
+            "heightPx": 88
+          },
+          {
+            "time": 3.867,
+            "opacity": 1,
+            "heightPx": 88
+          },
+          {
+            "time": 3.992,
+            "opacity": 1,
+            "heightPx": 88
+          },
+          {
+            "time": 4.116,
+            "opacity": 1,
+            "heightPx": 88
+          },
+          {
+            "time": 4.241,
+            "opacity": 1,
+            "heightPx": 88
+          },
+          {
+            "time": 4.366,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.491,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 4.615,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 97
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

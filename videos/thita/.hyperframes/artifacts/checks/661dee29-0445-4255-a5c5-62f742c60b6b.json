@@ -1,0 +1,659 @@
+{
+  "ok": false,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": false,
+    "errorCount": 4,
+    "warningCount": 18,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "video_nested_in_timed_element",
+        "severity": "error",
+        "message": "<video> with data-start is nested inside <div id=\"camA\"> which also has data-start. The frame extractor resolves the video's start from its own data-start without the wrapper's offset, while visibility uses the wrapper's window, so the two disagree: the clip shows the wrong source frames and then disappears partway through its slot.",
+        "selector": "#cityA",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "A <video> takes no timing from its wrapper: time the <video> and leave the wrapper untimed (remove its data-start; it only places or animates), or move the <video> up to be a direct child of the stage."
+      },
+      {
+        "code": "video_nested_in_timed_element",
+        "severity": "error",
+        "message": "<video> with data-start is nested inside <div id=\"camB\"> which also has data-start. The frame extractor resolves the video's start from its own data-start without the wrapper's offset, while visibility uses the wrapper's window, so the two disagree: the clip shows the wrong source frames and then disappears partway through its slot.",
+        "selector": "#cityB",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "A <video> takes no timing from its wrapper: time the <video> and leave the wrapper untimed (remove its data-start; it only places or animates), or move the <video> up to be a direct child of the stage."
+      },
+      {
+        "code": "gsap_animates_clip_element",
+        "severity": "error",
+        "message": "GSAP animation sets autoAlpha on a clip element. Selector \"#mascotIn\" resolves to element <div id=\"mascotIn\" class=\"clip\">. The framework manages clip visibility, and autoAlpha writes visibility as well as opacity. Do not animate these properties on clip elements.",
+        "selector": "#mascotIn",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Remove the visibility/display/autoAlpha tween, or move the content into a child <div> and target that instead."
+      },
+      {
+        "code": "gsap_animates_clip_element",
+        "severity": "error",
+        "message": "GSAP animation sets autoAlpha on a clip element. Selector \"#search\" resolves to element <div id=\"search\" class=\"card clip\">. The framework manages clip visibility, and autoAlpha writes visibility as well as opacity. Do not animate these properties on clip elements.",
+        "selector": "#search",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Remove the visibility/display/autoAlpha tween, or move the content into a child <div> and target that instead."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 36 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into separate .html files under compositions/ and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"camA\"> is a timeline element that contains nested <video id=\"cityA\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#camA",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"camA\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"bgWrap\"> is a timeline element that contains nested <div id=\"bg\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#bgWrap",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"bgWrap\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"camB\"> is a timeline element that contains nested <video id=\"cityB\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#camB",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"camB\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"search\"> is a timeline element that contains nested <svg>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#search",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"search\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"result\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#result",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"result\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"c1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#c1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"c1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"c2\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#c2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"c2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"c3\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#c3",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"c3\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"code\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#code",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"code\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"coach\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#coach",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"coach\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"r1\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#r1",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"r1\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"r2\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#r2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"r2\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"r3\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#r3",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"r3\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"r4\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#r4",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"r4\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"lower\"> is a timeline element that contains nested <div>. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#lower",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"lower\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"mascotIn\"> is a timeline element that contains nested <div id=\"mascotBob\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#mascotIn",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"mascotIn\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      },
+      {
+        "code": "nested_structure_needs_subcomposition",
+        "severity": "warning",
+        "message": "<div id=\"bubble\"> is a timeline element that contains nested <div id=\"p0\">. The timeline shows one row per top-level element, and the root composition is built only from sub-compositions.",
+        "selector": "#bubble",
+        "dataAttributes": {},
+        "sourceFile": "/Users/ajit/Documents/Github/commitCity/videos/thita/index.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move <div id=\"bubble\"> and its contents into a sub-composition file and mount it with data-composition-src."
+      }
+    ],
+    "filesScanned": 1
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 2,
+    "findings": [
+      {
+        "code": "text_box_overflow",
+        "severity": "info",
+        "time": 25.85,
+        "selector": "#code > pre:nth-of-type(1) > span:nth-of-type(5)",
+        "message": "Text extends outside its nearest visual/container box.",
+        "rect": {
+          "left": 1081.41,
+          "top": 488.78,
+          "right": 1897.44,
+          "bottom": 523.12,
+          "width": 816.03,
+          "height": 34.34
+        },
+        "containerSelector": "#code",
+        "text": "[seen[target - n], i]",
+        "fixHint": "Text is 816px x 34px inside 820px x 400px and overflows by up to 77px; widen the container to at least ~897px, or allow wrapping with max-width/fitTextFontSize.",
+        "containerRect": {
+          "left": 1000,
+          "top": 130,
+          "right": 1820,
+          "bottom": 530,
+          "width": 820,
+          "height": 400
+        },
+        "overflow": {
+          "right": 77.44
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1081.41,
+          "y": 488.78,
+          "width": 816.03,
+          "height": 34.34
+        },
+        "firstSeen": 25.85,
+        "lastSeen": 25.85,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          25.85
+        ]
+      },
+      {
+        "code": "container_overflow",
+        "severity": "info",
+        "time": 25.85,
+        "selector": "#code > pre:nth-of-type(1)",
+        "message": "Element extends outside a clipping layout container.",
+        "rect": {
+          "left": 1005,
+          "top": 197,
+          "right": 1815,
+          "bottom": 557,
+          "width": 810,
+          "height": 360
+        },
+        "containerSelector": "#code",
+        "fixHint": "Resize/reposition the child or container, or mark intentional overflow with data-layout-allow-overflow.",
+        "containerRect": {
+          "left": 1000,
+          "top": 130,
+          "right": 1820,
+          "bottom": 530,
+          "width": 820,
+          "height": 400
+        },
+        "overflow": {
+          "bottom": 27
+        },
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1005,
+          "y": 197,
+          "width": 810,
+          "height": 360
+        },
+        "firstSeen": 25.85,
+        "lastSeen": 25.85,
+        "occurrences": 1,
+        "heldMs": 0,
+        "times": [
+          25.85
+        ]
+      }
+    ],
+    "duration": 42.3,
+    "samples": [
+      2.35,
+      7.05,
+      11.75,
+      16.45,
+      21.15,
+      25.85,
+      30.55,
+      35.25,
+      39.95
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 2,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 7,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      2.35,
+      11.75,
+      21.15,
+      30.55,
+      39.95
+    ],
+    "checked": 22,
+    "passed": 22
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 2,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 2 text elements stay under it for 0.5 s or more, the smallest \"Illustrative\" at 22 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Illustrative",
+        "selector": "#illus",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 1000,
+          "y": 120,
+          "width": 175.89,
+          "height": 30
+        },
+        "time": 23.958,
+        "times": [
+          23.958,
+          24.082
+        ],
+        "fontPx": 22,
+        "floorPx": 28,
+        "seconds": 5.864,
+        "elements": [
+          {
+            "selector": "#illus",
+            "text": "Illustrative",
+            "fontPx": 22,
+            "time": 23.958,
+            "seconds": 5.864
+          },
+          {
+            "selector": "div.bar > span:nth-of-type(1)",
+            "text": "two_sum.py",
+            "fontPx": 26,
+            "time": 24.082,
+            "seconds": 5.74
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "The film's last line \"Now go get that offer.\" (5 words) is on screen 1.33 s (±0.01 s), under the 2.00 s a closing line needs: hold it about 0.5 s + 0.3 s a word and at least 2 s before the film ends; see references/motion.md.",
+        "text": "Now go get that offer.",
+        "selector": "#p15 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "index.html",
+        "bbox": {
+          "x": 439.86,
+          "y": 597.77,
+          "width": 424.27,
+          "height": 54
+        },
+        "time": 40.974,
+        "words": 5,
+        "seconds": 1.33,
+        "floorSeconds": 2,
+        "measured": [
+          {
+            "time": 40.678,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 40.803,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 40.927,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 41.052,
+            "opacity": 0.99,
+            "heightPx": 54
+          },
+          {
+            "time": 41.177,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 41.302,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 41.427,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 41.801,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 41.926,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 42.05,
+            "opacity": 1,
+            "heightPx": 54
+          },
+          {
+            "time": 42.175,
+            "opacity": 1,
+            "heightPx": 54
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.125,
+    "samples": 339
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  }
+}

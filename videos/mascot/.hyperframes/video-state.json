@@ -1,0 +1,530 @@
+{
+  "version": 1,
+  "historyId": "8df5f939-80c8-4453-9f25-6371302f29d2",
+  "currentRevision": "071d7e22-ad44-4aa1-83c1-b0836b5a5b70",
+  "pendingChanges": false,
+  "files": {
+    "AGENTS.md": {
+      "hash": "97553e61c526a0958e8fc333a25b3b87cc81796a820b9dd40a32b1581fc31013",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/97/97553e61c526a0958e8fc333a25b3b87cc81796a820b9dd40a32b1581fc31013"
+    },
+    "CLAUDE.md": {
+      "hash": "97553e61c526a0958e8fc333a25b3b87cc81796a820b9dd40a32b1581fc31013",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/97/97553e61c526a0958e8fc333a25b3b87cc81796a820b9dd40a32b1581fc31013"
+    },
+    "assets/envelope.json": {
+      "hash": "529c3d4b236a0e0c6ba6c55cf1a76c634293240271128a37c7b0ac4ee54ecfe8",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/52/529c3d4b236a0e0c6ba6c55cf1a76c634293240271128a37c7b0ac4ee54ecfe8"
+    },
+    "assets/mascot_closed.png": {
+      "hash": "c3698da30798fcc1c2778183b135dfb0035a8d179b9367b1033cf26de44c8a40",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/c3/c3698da30798fcc1c2778183b135dfb0035a8d179b9367b1033cf26de44c8a40"
+    },
+    "assets/mascot_open.png": {
+      "hash": "9304147d2f39fdc682ce4ed253b214cf61c16158bbd1d0ac9102b41389df94f5",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/93/9304147d2f39fdc682ce4ed253b214cf61c16158bbd1d0ac9102b41389df94f5"
+    },
+    "assets/narration.mp3": {
+      "hash": "02cbdc96dbd1e0696e4fd6996757302cf7fa0b903d0f80573484b02ff953a445",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/02/02cbdc96dbd1e0696e4fd6996757302cf7fa0b903d0f80573484b02ff953a445"
+    },
+    "hyperframes.json": {
+      "hash": "35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/35/35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7"
+    },
+    "index.html": {
+      "hash": "a36fc0ad5d51e9980d24e439811e4921431463f9415dae3d66ff1d18d3d097fe",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/a3/a36fc0ad5d51e9980d24e439811e4921431463f9415dae3d66ff1d18d3d097fe"
+    },
+    "meta.json": {
+      "hash": "6343014bfddf5329d58b24dd4333dd81f80d4e73f48ac8620198fa0897106b52",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/63/6343014bfddf5329d58b24dd4333dd81f80d4e73f48ac8620198fa0897106b52"
+    },
+    "package.json": {
+      "hash": "01f7b4054c82149934b9fe989d55ac15ceb394952e10d8c6223f3651f911a18f",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/01/01f7b4054c82149934b9fe989d55ac15ceb394952e10d8c6223f3651f911a18f"
+    },
+    "assets/city.mp4": {
+      "hash": "0df645394c32091257ffc8aefcba32d112299d9c37f185370a2e76dc1fc64c60",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/0d/0df645394c32091257ffc8aefcba32d112299d9c37f185370a2e76dc1fc64c60"
+    },
+    "src/build.py": {
+      "hash": "65478a4032b02ade263b8575a68b4a1708fea18dbf7b3336af6887fb469cc08d",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/65/65478a4032b02ade263b8575a68b4a1708fea18dbf7b3336af6887fb469cc08d"
+    },
+    "src/template.html": {
+      "hash": "45044f057104a38dfc383c5747cb8f22a592d4aa8f34ead40e2187c359f2b945",
+      "content": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/45/45044f057104a38dfc383c5747cb8f22a592d4aa8f34ead40e2187c359f2b945"
+    }
+  },
+  "revisions": {
+    "e5bb1452-aeb5-4bb8-bbf7-f03d410e3221": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796730478150,
+      "endedAt": 1796730478151,
+      "files": {
+        "src/build.py": {
+          "before": null,
+          "after": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/08/086a6372b7ab8a1e410a13652560f7a9d51aad5f170981dd5e1d548d05720858"
+        },
+        "src/template.html": {
+          "before": null,
+          "after": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/cb/cb67f6f2bed889a0f39ca76252c71f2fd603f48038f5ea01735d95d42702410c"
+        },
+        "template.html": {
+          "before": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/cb/cb67f6f2bed889a0f39ca76252c71f2fd603f48038f5ea01735d95d42702410c",
+          "after": null
+        }
+      }
+    },
+    "6aa61a78-2ee0-4d35-89be-ca54931cb864": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796730492824,
+      "endedAt": 1796730492826,
+      "files": {
+        "index.html": {
+          "before": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/8d/8dbca717d6567ce85680ae6dd2785a5ff66ad5421dc087647adf85f67a653a26",
+          "after": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/84/8431674683769c7ca48b329a4b8a8ebaa5e8c61876b649fcf9720b0522252a4e"
+        },
+        "src/build.py": {
+          "before": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/08/086a6372b7ab8a1e410a13652560f7a9d51aad5f170981dd5e1d548d05720858",
+          "after": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/65/65478a4032b02ade263b8575a68b4a1708fea18dbf7b3336af6887fb469cc08d"
+        },
+        "src/template.html": {
+          "before": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/cb/cb67f6f2bed889a0f39ca76252c71f2fd603f48038f5ea01735d95d42702410c",
+          "after": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/54/54a3db9f86945f60c0532784700f4eec2f62a3cd82c602e199509f2d9502dab9"
+        }
+      }
+    },
+    "071d7e22-ad44-4aa1-83c1-b0836b5a5b70": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796730569966,
+      "endedAt": 1796730570749,
+      "files": {
+        "index.html": {
+          "before": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/84/8431674683769c7ca48b329a4b8a8ebaa5e8c61876b649fcf9720b0522252a4e",
+          "after": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/a3/a36fc0ad5d51e9980d24e439811e4921431463f9415dae3d66ff1d18d3d097fe"
+        },
+        "src/template.html": {
+          "before": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/54/54a3db9f86945f60c0532784700f4eec2f62a3cd82c602e199509f2d9502dab9",
+          "after": "/Users/ajit/.cache/hyperframes/history/8df5f939-80c8-4453-9f25-6371302f29d2/blobs/45/45044f057104a38dfc383c5747cb8f22a592d4aa8f34ead40e2187c359f2b945"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": {
+      "revision": "071d7e22-ad44-4aa1-83c1-b0836b5a5b70",
+      "id": "f84a5cda-ac44-4351-8ff0-522dae53fc8f"
+    },
+    "revisions": {
+      "e5bb1452-aeb5-4bb8-bbf7-f03d410e3221": [
+        {
+          "id": "199ac765-f4ea-4fa7-8427-d8a5dfc77f4a",
+          "scope": "project",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796730483280,
+          "contentHash": "9fc87e50f289c806d67b9df4e077894bfee4f55c78a0979c2ecc8af765af8b51",
+          "revision": "e5bb1452-aeb5-4bb8-bbf7-f03d410e3221",
+          "inputFingerprint": "80117bfe7307003b85ecdd91bd217f891e36e66f39cc735b688fb367fd13ca09",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision",
+          "status": "cleaned",
+          "cleanedAfterRender": "96d83773-7a1b-4ba5-b674-9560d4938a5d"
+        }
+      ],
+      "6aa61a78-2ee0-4d35-89be-ca54931cb864": [
+        {
+          "id": "ef4d198f-46df-41d6-a8cd-9fd0b23c85ae",
+          "scope": "project",
+          "report": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/checks/ef4d198f-46df-41d6-a8cd-9fd0b23c85ae.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796730497816,
+          "contentHash": "2c13b9bf5d20bcb71a346ec6f539e57e9b9455b0cbed2394ec7b9a9568f91a7b",
+          "revision": "6aa61a78-2ee0-4d35-89be-ca54931cb864",
+          "inputFingerprint": "65fa28373fda63da7a567b4354cfc44cb9f43c96a9aab78a9d482996fbc61dfa",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "071d7e22-ad44-4aa1-83c1-b0836b5a5b70": [
+        {
+          "id": "f84a5cda-ac44-4351-8ff0-522dae53fc8f",
+          "scope": "project",
+          "report": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/checks/f84a5cda-ac44-4351-8ff0-522dae53fc8f.json",
+          "metadata": {
+            "ok": true,
+            "browserSkipped": false,
+            "options": {
+              "samples": 9,
+              "atTransitions": false,
+              "maxIssues": 80,
+              "collapseStatic": true,
+              "tolerance": 2,
+              "timeout": 45000,
+              "cache": true,
+              "contrast": true,
+              "craft": true,
+              "strict": false,
+              "snapshots": false,
+              "safeZones": [
+                "tiktok",
+                "reels",
+                "shorts"
+              ],
+              "browserGpuMode": "auto",
+              "includeUnmounted": false
+            }
+          },
+          "createdAt": 1796730576109,
+          "contentHash": "2c13b9bf5d20bcb71a346ec6f539e57e9b9455b0cbed2394ec7b9a9568f91a7b",
+          "revision": "071d7e22-ad44-4aa1-83c1-b0836b5a5b70",
+          "inputFingerprint": "c25a1f03c31b2744cc3aa49cf2c7d1be89677e087bd3ccdf168165b92dfef658",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": [
+      {
+        "id": "ef431e72-1fad-44ad-ac74-0670e05e9d99",
+        "scope": "project",
+        "report": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/checks/ef431e72-1fad-44ad-ac74-0670e05e9d99.json",
+        "metadata": {
+          "ok": false,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1796730471853,
+        "contentHash": "f39015d8d2f12bb94056e532d2ed4be627ebe8fd878fdd7c64bd296792ffe849",
+        "revision": null,
+        "inputFingerprint": "4b3973c2025fe02855ec6a51fc9768f1d2e9660c46f8cf80330661683d8f1635",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": {
+      "revision": "071d7e22-ad44-4aa1-83c1-b0836b5a5b70",
+      "id": "e0772c87-b15b-404e-bdd4-1a2f598f13f7-4"
+    },
+    "revisions": {
+      "6aa61a78-2ee0-4d35-89be-ca54931cb864": [
+        {
+          "scope": "full",
+          "id": "a8a72b3b-9be5-4d9f-abd3-3c42665b848c-0",
+          "image": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/snapshots/27dd7410-daa7-4e48-8279-abc2ed5621ea/frame-00-at-0.1s.png",
+          "time": 0.1,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796730502166,
+          "contentHash": "0a2ff9b81fbe9d966ea09857a866165f708bef19bf2f9edb63f7b46517b56683",
+          "revision": "6aa61a78-2ee0-4d35-89be-ca54931cb864",
+          "inputFingerprint": "65fa28373fda63da7a567b4354cfc44cb9f43c96a9aab78a9d482996fbc61dfa",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8a72b3b-9be5-4d9f-abd3-3c42665b848c-1",
+          "image": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/snapshots/27dd7410-daa7-4e48-8279-abc2ed5621ea/frame-01-at-1.5s.png",
+          "time": 1.5,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796730502166,
+          "contentHash": "888e199f36bb670795a7ab399b550c6d4465224108d4ad446a5754d9693eb6c6",
+          "revision": "6aa61a78-2ee0-4d35-89be-ca54931cb864",
+          "inputFingerprint": "65fa28373fda63da7a567b4354cfc44cb9f43c96a9aab78a9d482996fbc61dfa",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8a72b3b-9be5-4d9f-abd3-3c42665b848c-2",
+          "image": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/snapshots/27dd7410-daa7-4e48-8279-abc2ed5621ea/frame-02-at-5s.png",
+          "time": 5,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796730502166,
+          "contentHash": "a42e1bdf362836bb92c3a304517443bb28f43a69a4d54c09ca52d0a7ecef3934",
+          "revision": "6aa61a78-2ee0-4d35-89be-ca54931cb864",
+          "inputFingerprint": "65fa28373fda63da7a567b4354cfc44cb9f43c96a9aab78a9d482996fbc61dfa",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8a72b3b-9be5-4d9f-abd3-3c42665b848c-3",
+          "image": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/snapshots/27dd7410-daa7-4e48-8279-abc2ed5621ea/frame-03-at-8s.png",
+          "time": 8,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796730502166,
+          "contentHash": "8b858c78219221e0e2b303dbbf14b3c3852fb859fb8ccfbebfdf22dc09df655d",
+          "revision": "6aa61a78-2ee0-4d35-89be-ca54931cb864",
+          "inputFingerprint": "65fa28373fda63da7a567b4354cfc44cb9f43c96a9aab78a9d482996fbc61dfa",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8a72b3b-9be5-4d9f-abd3-3c42665b848c-4",
+          "image": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/snapshots/27dd7410-daa7-4e48-8279-abc2ed5621ea/frame-04-at-11.5s.png",
+          "time": 11.5,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796730502166,
+          "contentHash": "87230161110e4e9e56f7f1b85e89d7f29946631c31c8ad6f95f3b17ce4570ad7",
+          "revision": "6aa61a78-2ee0-4d35-89be-ca54931cb864",
+          "inputFingerprint": "65fa28373fda63da7a567b4354cfc44cb9f43c96a9aab78a9d482996fbc61dfa",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "a8a72b3b-9be5-4d9f-abd3-3c42665b848c-5",
+          "image": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/snapshots/27dd7410-daa7-4e48-8279-abc2ed5621ea/frame-05-at-11.85s.png",
+          "time": 11.85,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796730502167,
+          "contentHash": "f1a93127e8b65950354542b163d5835f330f6f6ce368925b69be35adc68bdc34",
+          "revision": "6aa61a78-2ee0-4d35-89be-ca54931cb864",
+          "inputFingerprint": "65fa28373fda63da7a567b4354cfc44cb9f43c96a9aab78a9d482996fbc61dfa",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ],
+      "071d7e22-ad44-4aa1-83c1-b0836b5a5b70": [
+        {
+          "scope": "full",
+          "id": "e0772c87-b15b-404e-bdd4-1a2f598f13f7-0",
+          "image": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/snapshots/121df439-c3ac-4f0d-85ab-2c97bbb28489/frame-00-at-1.5s.png",
+          "time": 1.5,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796730579955,
+          "contentHash": "20f15c9b199cb5041b705ead0576c016a34ef75da5c0ba258df0a9bf3051d37c",
+          "revision": "071d7e22-ad44-4aa1-83c1-b0836b5a5b70",
+          "inputFingerprint": "c25a1f03c31b2744cc3aa49cf2c7d1be89677e087bd3ccdf168165b92dfef658",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "e0772c87-b15b-404e-bdd4-1a2f598f13f7-1",
+          "image": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/snapshots/121df439-c3ac-4f0d-85ab-2c97bbb28489/frame-01-at-5s.png",
+          "time": 5,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796730579955,
+          "contentHash": "a5bbdfb6aeb9d9882cf8ffe2332387fd33b44ecef9e1500178f0e9d8fc30eb07",
+          "revision": "071d7e22-ad44-4aa1-83c1-b0836b5a5b70",
+          "inputFingerprint": "c25a1f03c31b2744cc3aa49cf2c7d1be89677e087bd3ccdf168165b92dfef658",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "e0772c87-b15b-404e-bdd4-1a2f598f13f7-2",
+          "image": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/snapshots/121df439-c3ac-4f0d-85ab-2c97bbb28489/frame-02-at-8s.png",
+          "time": 8,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796730579955,
+          "contentHash": "31e89d73332d838e549d25f761e284e57788d629e38176cff21f8d46d96a8103",
+          "revision": "071d7e22-ad44-4aa1-83c1-b0836b5a5b70",
+          "inputFingerprint": "c25a1f03c31b2744cc3aa49cf2c7d1be89677e087bd3ccdf168165b92dfef658",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "e0772c87-b15b-404e-bdd4-1a2f598f13f7-3",
+          "image": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/snapshots/121df439-c3ac-4f0d-85ab-2c97bbb28489/frame-03-at-11s.png",
+          "time": 11,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796730579955,
+          "contentHash": "378a0a503ef6d08189ceeb6e775e576934f96cfc98c7cb1b63b2bcb7b73b89f5",
+          "revision": "071d7e22-ad44-4aa1-83c1-b0836b5a5b70",
+          "inputFingerprint": "c25a1f03c31b2744cc3aa49cf2c7d1be89677e087bd3ccdf168165b92dfef658",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        },
+        {
+          "scope": "full",
+          "id": "e0772c87-b15b-404e-bdd4-1a2f598f13f7-4",
+          "image": "/Users/ajit/Documents/Github/commitCity/videos/mascot/.hyperframes/artifacts/snapshots/121df439-c3ac-4f0d-85ab-2c97bbb28489/frame-04-at-11.85s.png",
+          "time": 11.85,
+          "metadata": {
+            "width": 1920,
+            "height": 1080,
+            "zoomScale": 1,
+            "browserGpuMode": "auto",
+            "warnings": [],
+            "partial": false
+          },
+          "createdAt": 1796730579955,
+          "contentHash": "e5dc6606bf76a4a0eda8dcb4d3e22cd526a8aa02e3e5ed9f3ec0291855258675",
+          "revision": "071d7e22-ad44-4aa1-83c1-b0836b5a5b70",
+          "inputFingerprint": "c25a1f03c31b2744cc3aa49cf2c7d1be89677e087bd3ccdf168165b92dfef658",
+          "inputScope": "local-project-files",
+          "attribution": "recorded-revision"
+        }
+      ]
+    },
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "96d83773-7a1b-4ba5-b674-9560d4938a5d",
+      "completedAt": 1796730527982,
+      "output": "/Users/ajit/Documents/Github/commitCity/videos/mascot/renders/mascot-test.mp4",
+      "status": "completed",
+      "revision": "6aa61a78-2ee0-4d35-89be-ca54931cb864"
+    },
+    "retainedRevisions": [
+      "6aa61a78-2ee0-4d35-89be-ca54931cb864"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}
