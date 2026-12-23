@@ -9,6 +9,24 @@ import {
   type SnowState,
 } from "./snowfall";
 
+/** Soft round flake sprite as a tiny pure data texture (no canvas, so it also works outside a browser). */
+function createFlakeTexture(resources: ResourceManager): THREE.DataTexture {
+  const size = 16;
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const d = Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) / (size / 2);
+      const alpha = Math.max(0, Math.min(1, (1 - d) * 2.2));
+      const i = (y * size + x) * 4;
+      data[i] = data[i + 1] = data[i + 2] = 255;
+      data[i + 3] = Math.round(alpha * 255);
+    }
+  }
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  texture.needsUpdate = true;
+  return resources.trackTexture(texture);
+}
+
 /** One Points object of falling snow that stays around the camera and wraps. */
 export class FallingSnow {
   readonly points: THREE.Points;
@@ -24,8 +42,10 @@ export class FallingSnow {
     const material = resources.trackMaterial(
       new THREE.PointsMaterial({
         color: "#ffffff",
-        size: 0.55,
+        size: 0.32,
         sizeAttenuation: true,
+        map: createFlakeTexture(resources),
+        alphaTest: 0.05,
         transparent: true,
         opacity: 0.85,
         depthWrite: false,

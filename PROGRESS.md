@@ -66,13 +66,40 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
   StringLights.ts. In the generated city only the OUTER EDGE roads qualify (12 strings): inside the
   grid every same-side neighbour has a cross road between it, so those are skipped by design.
 
-## Next
-STOPPED at the Phase 3 CHECKPOINT. Exact next step: Phase 4 (not specified yet; wait for the
-user's instructions). Suggested before that: look at ?theme=christmas in a real browser
-(npm run dev) and tune christmasTheme colours by eye.
+- Phase 7 (looked at it). Falling-snow flakes are now round soft sprites (DataTexture) and smaller.
+
+## Status: FINISHED (Christmas theme complete). 113 tests pass, `npm run typecheck` clean, `npm run build` OK.
+
+## Checked by eye (demo/03-*.png, 1440x900, headless Chromium + software WebGL, overview camera only)
+- default day/night, christmas day/night. Default looks as before. Christmas: snowy ground and
+  parks, snow on roofs and trees, plaza tree visible next to the fountain, round falling flakes,
+  cold night sky, no obvious floating or clipping at that distance.
+- Console, both themes, identical: only two warnings (THREE.Clock deprecated, PCFSoftShadowMap
+  removed). No errors, and Christmas adds none.
+
+## NOT checked by eye
+- Close-ups: crown ring, hut roof snow, pine bulbs, plaza tree lights/star at night, perimeter
+  string lights, flake density. My close-up camera script did not take effect, so only unit tests
+  cover these. Brightness of the festive lights at night is untuned.
+- Reduced-motion in a real browser (unit-tested only). Other cities, mobile, real data.
+
+## How the city was loaded
+`/world` cannot show a city here: with no env/Supabase the database has no developers, so
+`TowerRenderer` crashes with an empty tower list ("Cannot read properties of undefined
+(reading 'instanceMatrix')", applyInstanceTransforms, podiumMesh never built when count is 0).
+That bug is pre-existing (same code at e9107d9), also with the default theme, and I did not fix it.
+No env files were created. For the screenshots I used a temporary page (app/zz-harness, NOT
+committed, deleted) that mounts Game with mock developers (tests/fixtures), 1 in 9 made a hut.
+Dev server stopped.
 
 ## Open problems
-- Nothing has been checked visually in a browser; all verification is unit tests + typecheck.
-- Skin tones are not in CityTheme on purpose (SKIN_TONES constant in Pedestrian.ts).
-- pedestrianColorsForSeed(seed) is a standalone stream; in the city the colour picks are
-  interleaved with other draws from one shared SeededRandom, so keep the draw order.
+- Empty-city crash above (needs a guard in TowerRenderer when towers.length is 0).
+- String lights only appear on the outer-edge roads (12 strings, 67 units long each); inside the
+  grid same-side neighbours always have a cross road between them.
+- The city has no benches; PlazaObstacles.benches is an empty hook.
+- Tests that checked `features` exactly (tests/themes.test.ts) were extended with each new switch
+  (still exact, default all false); no assertion was removed or loosened.
+- Skin tones are not in CityTheme on purpose (SKIN_TONES in Pedestrian.ts).
+- pedestrianColorsForSeed(seed) is a standalone stream; in the city colour picks are interleaved
+  with other draws from one shared SeededRandom, so keep the draw order.
+- Materials.ts / TowerLabels need `document`, so World-level tests mock them.
