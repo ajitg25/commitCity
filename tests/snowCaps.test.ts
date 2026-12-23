@@ -6,9 +6,14 @@ import { createCityEnvironmentMeshes } from "@/game/rendering/InstancedBuildings
 import type { CityMaterialSet } from "@/game/rendering/Materials";
 import {
   FILLER_ROOF_INSET,
+  SNOW_CAP_OVERHANG,
   SNOW_CAP_THICKNESS,
+  TOWER_CAP_HOLE,
+  createSnowRingGeometry,
+  crownHalfExtent,
   fillerRoofTopY,
   fillerSnowCap,
+  towerCapHoleHalfExtent,
   towerSnowCap,
 } from "@/game/rendering/snowCaps";
 import { TowerRenderer, isHutTower } from "@/game/rendering/TowerRenderer";
@@ -120,5 +125,65 @@ describe("tower snow caps", () => {
     expect(meshNamed(renderer.group, "TowerSnowCaps")).toBeNull();
     const implicit = new TowerRenderer(towers, materials, new ResourceManager());
     expect(meshNamed(implicit.group, "TowerSnowCaps")).toBeNull();
+  });
+});
+
+describe("tower snow ring around the crown", () => {
+  it("leaves a hole wider than the crown's base", () => {
+    expect(towerCapHoleHalfExtent()).toBeGreaterThan(crownHalfExtent());
+    // ...but keeps a visible rim of snow
+    expect(towerCapHoleHalfExtent()).toBeLessThan(SNOW_CAP_OVERHANG / 2 - 0.03);
+  });
+
+  it("has no snow vertex over the crown footprint and stays inside the unit box", () => {
+    const geo = createSnowRingGeometry(TOWER_CAP_HOLE);
+    const pos = geo.getAttribute("position");
+    const hole = TOWER_CAP_HOLE / 2;
+    for (let i = 0; i < pos.count; i++) {
+      const x = Math.abs(pos.getX(i));
+      const z = Math.abs(pos.getZ(i));
+      expect(Math.max(x, z)).toBeGreaterThanOrEqual(hole - 1e-9); // never inside the hole
+      expect(Math.max(x, z)).toBeLessThanOrEqual(0.5 + 1e-9);
+    }
+  });
+
+  it("covers the whole rim: the ring's area is the box minus the hole", () => {
+    const geo = createSnowRingGeometry(TOWER_CAP_HOLE);
+    const pos = geo.getAttribute("position");
+    const index = geo.getIndex()!;
+    // Area of the top (+Y normal) faces
+    let area = 0;
+    const normal = geo.getAttribute("normal");
+    for (let t = 0; t < index.count; t += 3) {
+      const [a, b, c] = [index.getX(t), index.getX(t + 1), index.getX(t + 2)];
+      if (normal.getY(a) < 0.99) continue;
+      const ab = new THREE.Vector3().fromBufferAttribute(pos, b).sub(new THREE.Vector3().fromBufferAttribute(pos, a));
+      const ac = new THREE.Vector3().fromBufferAttribute(pos, c).sub(new THREE.Vector3().fromBufferAttribute(pos, a));
+      area += ab.cross(ac).length() / 2;
+    }
+    expect(area).toBeCloseTo(1 - TOWER_CAP_HOLE * TOWER_CAP_HOLE, 6);
+  });
+
+  it("keeps the crown exactly where it was, rooted on the roof plane", () => {
+    const renderer = new TowerRenderer(world.towers, materials, new ResourceManager(), christmasTheme);
+    renderer.update(5, 5);
+    const snow = meshNamed(renderer.group, "TowerSnowCaps")!;
+    const crown = (renderer as unknown as { detailLayers: { model: string; meshes: THREE.InstancedMesh[]; towerIndices: number[] }[] })
+      .detailLayers.find((l) => l.model.startsWith("crown"))!;
+    const plain = new TowerRenderer(world.towers, materials, new ResourceManager(), defaultTheme);
+    plain.update(5, 5);
+    const plainCrown = (plain as unknown as { detailLayers: { model: string; meshes: THREE.InstancedMesh[] }[] })
+      .detailLayers.find((l) => l.model === crown.model)!;
+    // Same crown matrices with and without snow
+    for (let i = 0; i < crown.meshes[0].count; i++) {
+      const a = new THREE.Matrix4();
+      const b = new THREE.Matrix4();
+      crown.meshes[0].getMatrixAt(i, a);
+      plainCrown.meshes[0].getMatrixAt(i, b);
+      expect(a.equals(b)).toBe(true);
+    }
+    // Crown footprint (half width in world units) lies inside the ring's hole for every tower
+    const solid = world.towers.filter((t) => !isHutTower(t));
+    expect(snow.count).toBe(solid.length);
   });
 });

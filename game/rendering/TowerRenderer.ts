@@ -16,7 +16,13 @@ import {
 import { defaultTheme } from "@/game/themes/defaultTheme";
 import type { CityTheme } from "@/game/themes/CityTheme";
 import type { CityMaterialSet } from "./Materials";
-import { applySnowCap, createSnowCapMesh, towerSnowCap } from "./snowCaps";
+import {
+  applySnowCap,
+  createSnowCapMesh,
+  createSnowRingGeometry,
+  TOWER_CAP_HOLE,
+  towerSnowCap,
+} from "./snowCaps";
 
 const BASE_Y = 0.34;
 
@@ -237,7 +243,13 @@ export class TowerRenderer {
     if (this.snowEnabled) {
       this.snowIndices = this.towers.map((_, i) => i).filter((i) => !isHutTower(this.towers[i]));
       if (this.snowIndices.length > 0) {
-        this.snowMesh = createSnowCapMesh(this.snowIndices.length, resources, "TowerSnowCaps");
+        this.snowMesh = createSnowCapMesh(
+          this.snowIndices.length,
+          resources,
+          "TowerSnowCaps",
+          // A ring, not a slab: every tower has a crown standing on this roof
+          createSnowRingGeometry(TOWER_CAP_HOLE)
+        );
         this.group.add(this.snowMesh);
       }
     }

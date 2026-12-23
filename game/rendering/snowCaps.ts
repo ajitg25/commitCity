@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { ResourceManager } from "@/game/core/ResourceManager";
 
 /** Snow caps are one shared unit box, scaled per roof: centre position plus size. */
@@ -63,6 +64,52 @@ export function towerSnowCap(block: {
   };
 }
 
+/**
+ * Tower crowns stand on the upper block and are scaled to this share of its footprint
+ * (see placeCrown in TowerRenderer). Their widest part is the 1.01 wide accent band.
+ */
+export const CROWN_FOOTPRINT = 0.82;
+export const CROWN_MODEL_HALF_WIDTH = 0.505;
+/**
+ * Size of the square hole in a tower's snow ring, as a share of the cap's width. The hole is
+ * a little wider than the crown's base so the crown is never buried in snow.
+ */
+export const TOWER_CAP_HOLE = 0.8;
+
+/** Half the crown's base width, as a share of the roof block's width. */
+export function crownHalfExtent(): number {
+  return CROWN_MODEL_HALF_WIDTH * CROWN_FOOTPRINT;
+}
+
+/** Half the hole in a tower's snow ring, as a share of the roof block's width. */
+export function towerCapHoleHalfExtent(): number {
+  return (TOWER_CAP_HOLE * SNOW_CAP_OVERHANG) / 2;
+}
+
+/**
+ * A flat square ring of unit outer size (four slabs, no overlap) whose hole is `hole` wide.
+ * Scaled like the unit box, it gives a drift around the crown instead of on top of it.
+ */
+export function createSnowRingGeometry(hole: number): THREE.BufferGeometry {
+  const rim = (1 - hole) / 2;
+  const mid = hole / 2 + rim / 2;
+  const strips: [number, number, number, number][] = [
+    // [width, depth, x, z]
+    [1, rim, 0, -mid],
+    [1, rim, 0, mid],
+    [rim, hole, -mid, 0],
+    [rim, hole, mid, 0],
+  ];
+  const parts = strips.map(([w, d, x, z]) => {
+    const box = new THREE.BoxGeometry(w, 1, d);
+    box.translate(x, 0, z);
+    return box;
+  });
+  const merged = mergeGeometries(parts, false);
+  parts.forEach((g) => g.dispose());
+  return merged;
+}
+
 export function applySnowCap(dummy: THREE.Object3D, cap: SnowCapTransform): void {
   dummy.position.set(cap.x, cap.y, cap.z);
   dummy.rotation.set(0, 0, 0);
@@ -71,8 +118,13 @@ export function applySnowCap(dummy: THREE.Object3D, cap: SnowCapTransform): void
 }
 
 /** One white InstancedMesh with `count` unit boxes; the caller places each instance. */
-export function createSnowCapMesh(count: number, resources: ResourceManager, name: string): THREE.InstancedMesh {
-  const geometry = resources.trackGeometry(new THREE.BoxGeometry(1, 1, 1));
+export function createSnowCapMesh(
+  count: number,
+  resources: ResourceManager,
+  name: string,
+  shape: THREE.BufferGeometry = new THREE.BoxGeometry(1, 1, 1)
+): THREE.InstancedMesh {
+  const geometry = resources.trackGeometry(shape);
   const material = resources.trackMaterial(
     new THREE.MeshStandardMaterial({ color: SNOW_COLOR, roughness: 0.92, metalness: 0 })
   );

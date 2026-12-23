@@ -18,6 +18,10 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
   TowerRenderer.ts, updated during the growth animation); World passes the theme to both.
   tests/snowCaps.test.ts. With defaultTheme nothing extra is built.
 
+- Phase 4a: tower snow is now a flat square ring (createSnowRingGeometry, same one instance per
+  tower and same transform as before) with a hole wider than the crown's base (TOWER_CAP_HOLE,
+  CROWN_FOOTPRINT in snowCaps.ts), so the crown is not buried. The crown was not moved.
+
 ## Next
 STOPPED at the Phase 3 CHECKPOINT. Exact next step: Phase 4 (not specified yet; wait for the
 user's instructions). Suggested before that: look at ?theme=christmas in a real browser
@@ -26,8 +30,6 @@ user's instructions). Suggested before that: look at ?theme=christmas in a real 
 ## Open problems
 - Hut towers (developers with 0 public commits) get no snow cap: their roof is a pitched model
   from game/assets/hutModels.ts, not a flat block, so a flat box would float or clip.
-- Tower caps are 8% wider than the upper block and sit under the crown model's base
-  (crown starts at the same plane), so the crown's first 0.14 units are buried in snow.
 - Nothing has been checked visually in a browser; all verification is unit tests + typecheck.
 - Skin tones are not in CityTheme on purpose (SKIN_TONES constant in Pedestrian.ts).
 - pedestrianColorsForSeed(seed) is a standalone stream; in the city the colour picks are
