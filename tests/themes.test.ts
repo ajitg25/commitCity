@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import look from "@/tests/fixtures/defaultLook.json";
 import { defaultTheme } from "@/game/themes/defaultTheme";
+import { christmasTheme } from "@/game/themes/christmasTheme";
+import { getTheme } from "@/game/themes";
+import { SKIN_TONES } from "@/game/entities/Pedestrian";
 import { resolveTheme } from "@/game/themes/resolveTheme";
 
 describe("defaultTheme", () => {
@@ -34,5 +37,24 @@ describe("resolveTheme", () => {
     expect(resolveTheme(at(7, 1), christmas)).toBe("christmas");
     expect(resolveTheme(at(12, 25), normal)).toBe("default");
     expect(resolveTheme(at(12, 25), new URLSearchParams("theme=bogus"))).toBe("christmas");
+  });
+});
+
+describe("christmasTheme", () => {
+  it("is colder, snowier and warmer-lit than the default, with hats and snow on", () => {
+    expect(getTheme("christmas")).toBe(christmasTheme);
+    expect(getTheme("default")).toBe(defaultTheme);
+    expect(christmasTheme.name).toBe("christmas");
+    expect(christmasTheme.features).toEqual({ santaHats: true, snowCaps: true });
+    expect(christmasTheme.materials.ground.color).not.toBe(defaultTheme.materials.ground.color);
+    expect(christmasTheme.materials.parkGrass.color).not.toBe(defaultTheme.materials.parkGrass.color);
+    expect(christmasTheme.lighting.fog.color).not.toBe(defaultTheme.lighting.fog.color);
+    expect(christmasTheme.lighting.dayTop).not.toBe(defaultTheme.lighting.dayTop);
+    expect(christmasTheme.materials.lampBulb.emissive).not.toBe(defaultTheme.materials.lampBulb.emissive);
+  });
+
+  it("has no skin tones to change", () => {
+    expect(Object.keys(christmasTheme.pedestrian)).not.toContain("skin");
+    expect(SKIN_TONES).toEqual(look.pedestrian.skin);
   });
 });

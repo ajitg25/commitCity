@@ -11,7 +11,7 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
   tests/themes.test.ts covers defaultTheme == fixture and resolveTheme.
 
 ## Next
-Phase 3: christmasTheme + getTheme("christmas"), Santa hats, snow caps.
+Phase 3 (in progress): christmasTheme done; Santa hats, then snow caps (filler roofs, towers).
 
 ## Open problems
 - getTheme() still always returns defaultTheme until christmasTheme exists.
