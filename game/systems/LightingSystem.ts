@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { defaultTheme } from "@/game/themes/defaultTheme";
+import type { CityTheme, LightingLook } from "@/game/themes/CityTheme";
 import type { CityMaterialSet } from "@/game/rendering/Materials";
 import type { WorldEnvironment } from "@/game/world/Environment";
 
@@ -11,33 +13,54 @@ export class LightingSystem {
   readonly hemiLight: THREE.HemisphereLight;
   readonly ambientLight: THREE.AmbientLight;
 
-  private dayTop = new THREE.Color("#2563eb");
-  private dayHorizon = new THREE.Color("#dbeafe");
-  private sunsetTop = new THREE.Color("#312e81");
-  private sunsetHorizon = new THREE.Color("#fb923c");
-  private nightTop = new THREE.Color("#030712");
-  private nightHorizon = new THREE.Color("#0f172a");
+  private readonly look: LightingLook;
+
+  private dayTop: THREE.Color;
+  private dayHorizon: THREE.Color;
+  private sunsetTop: THREE.Color;
+  private sunsetHorizon: THREE.Color;
+  private nightTop: THREE.Color;
+  private nightHorizon: THREE.Color;
 
   private currentTop = new THREE.Color();
   private currentHorizon = new THREE.Color();
 
-  private daySun = new THREE.Color("#fffbeb");
-  private sunsetSun = new THREE.Color("#fb923c");
-  private nightMoon = new THREE.Color("#93c5fd");
+  private daySun: THREE.Color;
+  private sunsetSun: THREE.Color;
+  private nightMoon: THREE.Color;
 
-  private dayWater = new THREE.Color("#0e7490");
-  private sunsetWater = new THREE.Color("#1e3a5f");
-  private nightWater = new THREE.Color("#08162b");
+  private dayWater: THREE.Color;
+  private sunsetWater: THREE.Color;
+  private nightWater: THREE.Color;
 
-  constructor(scene: THREE.Scene, worldSize: number) {
-    this.ambientLight = new THREE.AmbientLight("#ffffff", 0.45);
+  constructor(scene: THREE.Scene, worldSize: number, theme: CityTheme = defaultTheme) {
+    const look = theme.lighting;
+    this.look = look;
+    this.dayTop = new THREE.Color(look.dayTop);
+    this.dayHorizon = new THREE.Color(look.dayHorizon);
+    this.sunsetTop = new THREE.Color(look.sunsetTop);
+    this.sunsetHorizon = new THREE.Color(look.sunsetHorizon);
+    this.nightTop = new THREE.Color(look.nightTop);
+    this.nightHorizon = new THREE.Color(look.nightHorizon);
+    this.daySun = new THREE.Color(look.daySun);
+    this.sunsetSun = new THREE.Color(look.sunsetSun);
+    this.nightMoon = new THREE.Color(look.nightMoon);
+    this.dayWater = new THREE.Color(look.dayWater);
+    this.sunsetWater = new THREE.Color(look.sunsetWater);
+    this.nightWater = new THREE.Color(look.nightWater);
+
+    this.ambientLight = new THREE.AmbientLight(look.ambient.color, look.ambient.intensity);
     scene.add(this.ambientLight);
 
-    this.hemiLight = new THREE.HemisphereLight("#bae6fd", "#334155", 0.78);
+    this.hemiLight = new THREE.HemisphereLight(
+      look.hemisphere.sky,
+      look.hemisphere.ground,
+      look.hemisphere.intensity
+    );
     this.hemiLight.position.set(0, 140, 0);
     scene.add(this.hemiLight);
 
-    this.sunLight = new THREE.DirectionalLight("#fffbeb", 1.9);
+    this.sunLight = new THREE.DirectionalLight(look.sun.color, look.sun.intensity);
     this.sunLight.position.set(125, 165, 95);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.width = 2048;
@@ -53,7 +76,7 @@ export class LightingSystem {
     this.sunLight.shadow.bias = -0.00035;
     scene.add(this.sunLight);
 
-    scene.fog = new THREE.FogExp2("#dbeafe", 0.00115);
+    scene.fog = new THREE.FogExp2(look.fog.color, look.fog.density);
   }
 
   applyTimeOfDay(
@@ -62,6 +85,7 @@ export class LightingSystem {
     materials: CityMaterialSet,
     environment?: WorldEnvironment
   ): void {
+    const look = this.look;
     const t = ((timeOfDay % 1) + 1) % 1;
     const sunElevation = Math.sin((t - 0.25) * Math.PI * 2);
     const sunAzimuth = (t - 0.25) * Math.PI * 2;
@@ -99,9 +123,9 @@ export class LightingSystem {
         0,
         0.9
       );
-      environment.cloudMaterial.emissiveIntensity = THREE.MathUtils.lerp(0.02, 0.3, dayFactor);
+      environment.cloudMaterial.emissiveIntensity = THREE.MathUtils.lerp(look.cloudEmissive.night, look.cloudEmissive.day, dayFactor);
       environment.cloudMaterial.color
-        .set("#ffffff")
+        .set(this.look.cloudBase)
         .lerp(this.sunsetSun, sunsetBand * 0.45);
       environment.waterMaterial.color
         .copy(this.nightWater)
@@ -111,23 +135,49 @@ export class LightingSystem {
 
     if (scene.fog instanceof THREE.FogExp2) {
       scene.fog.color.copy(this.currentHorizon);
-      scene.fog.density = THREE.MathUtils.lerp(0.00145, 0.00095, dayFactor);
+      scene.fog.density = THREE.MathUtils.lerp(look.fog.nightDensity, look.fog.dayDensity, dayFactor);
     }
 
     this.sunLight.color
       .copy(this.nightMoon)
       .lerp(this.daySun, dayFactor)
       .lerp(this.sunsetSun, sunsetBand * 0.78);
-    this.sunLight.intensity = THREE.MathUtils.lerp(0.5, 1.95, dayFactor);
-    this.hemiLight.intensity = THREE.MathUtils.lerp(0.36, 0.82, dayFactor);
-    this.ambientLight.intensity = THREE.MathUtils.lerp(0.28, 0.45, dayFactor);
+    this.sunLight.intensity = THREE.MathUtils.lerp(look.sunIntensity.night, look.sunIntensity.day, dayFactor);
+    this.hemiLight.intensity = THREE.MathUtils.lerp(look.hemiIntensity.night, look.hemiIntensity.day, dayFactor);
+    this.ambientLight.intensity = THREE.MathUtils.lerp(look.ambientIntensity.night, look.ambientIntensity.day, dayFactor);
 
-    materials.towerFacade.emissiveIntensity = THREE.MathUtils.lerp(0.18, 1.25, nightFactor);
-    materials.fillerFacade.emissiveIntensity = THREE.MathUtils.lerp(0.08, 0.9, nightFactor);
-    materials.lampBulb.emissiveIntensity = THREE.MathUtils.lerp(0.2, 2.5, nightFactor);
-    materials.towerAccent.emissiveIntensity = THREE.MathUtils.lerp(0.5, 1.6, nightFactor);
-    materials.towerDetailAccent.emissiveIntensity = THREE.MathUtils.lerp(0.25, 1.1, nightFactor);
-    materials.towerDetailGlow.color.setScalar(THREE.MathUtils.lerp(0.7, 1.5, nightFactor));
-    materials.vehicleHeadlight.emissiveIntensity = THREE.MathUtils.lerp(0.4, 2.4, nightFactor);
+    materials.towerFacade.emissiveIntensity = THREE.MathUtils.lerp(
+      look.emissive.towerFacade.day,
+      look.emissive.towerFacade.night,
+      nightFactor
+    );
+    materials.fillerFacade.emissiveIntensity = THREE.MathUtils.lerp(
+      look.emissive.fillerFacade.day,
+      look.emissive.fillerFacade.night,
+      nightFactor
+    );
+    materials.lampBulb.emissiveIntensity = THREE.MathUtils.lerp(
+      look.emissive.lampBulb.day,
+      look.emissive.lampBulb.night,
+      nightFactor
+    );
+    materials.towerAccent.emissiveIntensity = THREE.MathUtils.lerp(
+      look.emissive.towerAccent.day,
+      look.emissive.towerAccent.night,
+      nightFactor
+    );
+    materials.towerDetailAccent.emissiveIntensity = THREE.MathUtils.lerp(
+      look.emissive.towerDetailAccent.day,
+      look.emissive.towerDetailAccent.night,
+      nightFactor
+    );
+    materials.towerDetailGlow.color.setScalar(
+      THREE.MathUtils.lerp(look.emissive.towerDetailGlow.day, look.emissive.towerDetailGlow.night, nightFactor)
+    );
+    materials.vehicleHeadlight.emissiveIntensity = THREE.MathUtils.lerp(
+      look.emissive.vehicleHeadlight.day,
+      look.emissive.vehicleHeadlight.night,
+      nightFactor
+    );
   }
 }
