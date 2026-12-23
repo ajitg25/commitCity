@@ -84,7 +84,12 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
   screen's CSS helicopter is unchanged. Checked by eye: close up by day and night on a temporary page, and
   from the overview at night; the bells have not been listened to.
 
-## Status: FINISHED (Christmas theme complete). 124 tests pass, `npm run typecheck` clean. `npm run build` was last run before the night lights and the sleigh.
+- Christmas edition of the website: lib/season/christmas.ts marks <html data-season="christmas"> before first
+  paint (same rule as resolveTheme, tests/season.test.ts). CSS in app/globals.css shows the .xmas-* pieces:
+  hat on the wordmark, header lights, home badge and button (components/season/Christmas.tsx), loader sleigh.
+  The Christmas city opens at night. Checked by eye: home, world, leaderboard, loader, phone, default theme.
+
+## Status: FINISHED. 125 tests pass, `npm run typecheck` clean, `npm run build` OK.
 
 ## Checked by eye (demo/03-*.png, 1440x900, headless Chromium + software WebGL, overview camera only)
 - default day/night, christmas day/night. Default looks as before. Christmas: snowy ground and

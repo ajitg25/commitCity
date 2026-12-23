@@ -283,3 +283,65 @@ summary:active,
   .cc-marquee { overflow-x: auto; }
   .cc-marquee-track { animation: none; }
 }
+
+/* Christmas edition. lib/season/christmas.ts sets data-season on <html> before first paint. */
+.xmas-block,
+.xmas-flex,
+.xmas-inline,
+.xmas-svg,
+.xmas-hat {
+  display: none;
+}
+[data-season="christmas"] .xmas-block,
+[data-season="christmas"] .xmas-hat {
+  display: block;
+}
+[data-season="christmas"] .xmas-flex {
+  display: flex;
+}
+[data-season="christmas"] .xmas-inline,
+[data-season="christmas"] .xmas-svg {
+  display: inline;
+}
+[data-season="christmas"] .xmas-hide {
+  display: none;
+}
+
+.xmas-hat {
+  position: absolute;
+  left: -0.3em;
+  top: -0.54em;
+  width: 1.05em;
+  max-width: none;
+  transform: rotate(-14deg);
+}
+
+[data-season="christmas"] .xmas-headline {
+  background-image: linear-gradient(90deg, #ff8a80, #ffd98a 55%, #a7f3c8);
+}
+[data-season="christmas"] .xmas-cta {
+  background-color: #c8172a;
+  color: #fff;
+  box-shadow: 0 10px 15px -3px rgb(200 23 42 / 0.3);
+}
+[data-season="christmas"] .xmas-cta:hover {
+  background-color: #de2438;
+}
+
+@keyframes xmas-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+.xmas-bulb {
+  animation: xmas-twinkle 3.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb {
+    animation: none;
+  }
+}

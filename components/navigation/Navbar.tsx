@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BarChart3, Building2, Globe2, Mail, Trophy } from "lucide-react";
 import { GlobalChatButton } from "@/components/chat/GlobalChatButton";
+import { LightString, Wordmark } from "@/components/season/Christmas";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
 
 interface NavbarProps {
@@ -52,7 +53,7 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
 
   return (
     <header
-      className={`z-30 w-full overflow-x-hidden border-b border-slate-400/15 ${
+      className={`z-30 relative w-full overflow-x-clip border-b border-slate-400/15 ${
         transparent
           ? "bg-slate-950/65 backdrop-blur-md"
           : "bg-[#081022]/90 backdrop-blur-md"
@@ -67,10 +68,11 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
           </div>
           <div className="leading-tight">
             <span className="block text-sm font-bold tracking-tight text-white sm:text-base">
-              Gitropolis
+              <Wordmark />
             </span>
             <span className="hidden text-[10px] font-medium uppercase tracking-widest text-sky-300/80 sm:block">
-              2026 Edition
+              <span className="xmas-hide">2026 Edition</span>
+              <span className="xmas-inline text-amber-200">Christmas Edition</span>
             </span>
           </div>
         </Link>
@@ -111,6 +113,7 @@ export function Navbar({ activeRoute = "home", transparent = false }: NavbarProp
           </Link>
         </nav>
       </div>
+      <LightString />
     </header>
   );
 }

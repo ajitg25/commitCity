@@ -9,6 +9,7 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from "@/lib/seo/site";
+import { SEASON_SCRIPT } from "@/lib/season/christmas";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -73,7 +74,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SEASON_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-[#070d1a] text-slate-50 antialiased selection:bg-sky-500/30 selection:text-sky-100">
         <NavigationFeedbackProvider>{children}</NavigationFeedbackProvider>
         <Analytics />

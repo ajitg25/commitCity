@@ -7,7 +7,7 @@ import {
   useRef,
 } from "react";
 import { Game } from "@/game/core/Game";
-import { resolveTheme } from "@/game/themes";
+import { isChristmasPage } from "@/lib/season/christmas";
 import type { TowerData } from "@/types/developer";
 import type {
   CameraMode,
@@ -85,6 +85,8 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
       const container = containerRef.current;
       if (!container) return;
 
+      // Date and ?theme= link pick the look; the same mark drives the Christmas page styles
+      const theme = isChristmasPage() ? "christmas" : "default";
       const game = new Game(container, worldData, {
         onTowerSelect: (tower) => callbacksRef.current.onTowerSelect?.(tower),
         onTowerHover: (info) => callbacksRef.current.onTowerHover?.(info),
@@ -94,9 +96,10 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
         onTelemetry: (telemetry) =>
           callbacksRef.current.onTelemetry?.(telemetry),
       },
-      // Date and ?theme= link pick the look; read here because this only runs in the browser
-      { theme: resolveTheme(new Date(), new URLSearchParams(window.location.search)) }
+      { theme }
       );
+      // Christmas opens at night, when the lights and the tree show best
+      if (theme === "christmas") game.setTimeMode("night");
       gameRef.current = game;
       loadedWorldRef.current = worldData;
       callbacksRef.current.onReady?.();

@@ -28,6 +28,8 @@ import {
 import { GlobalChatButton } from "@/components/chat/GlobalChatButton";
 import { TowerInspectorPanel } from "@/components/developer/TowerInspectorPanel";
 import { PendingLinkIcon } from "@/components/navigation/LinkPendingIndicator";
+import { Wordmark } from "@/components/season/Christmas";
+import { isChristmasPage } from "@/lib/season/christmas";
 import { CityLoader } from "@/components/world/CityLoader";
 import { CitySearchBox } from "@/components/search/CitySearchBox";
 import type { CityCanvasHandle } from "@/components/world/CityCanvas";
@@ -299,7 +301,11 @@ export function WorldExplorer({
         onPerkHover={setHoveredPerk}
         onCameraModeChange={setCameraMode}
         onTelemetry={setTelemetry}
-        onReady={() => setEngineReady(true)}
+        onReady={() => {
+          setEngineReady(true);
+          // The Christmas city opens at night (CityCanvas), so show that button as the active one
+          if (isChristmasPage()) setTimeMode("night");
+        }}
       />
 
       {/* Loading screen stays up until the 3D world has drawn its first frame, then fades out */}
@@ -319,11 +325,12 @@ export function WorldExplorer({
             </div>
             <div className="hidden sm:block">
               <span className="block text-sm font-bold leading-none text-white">
-                Gitropolis
+                <Wordmark />
               </span>
               <span className="flex items-center gap-1 text-[10px] font-medium text-sky-300">
                 <Globe2 className="h-2.5 w-2.5" />
-                Global 2026
+                <span className="xmas-hide">Global 2026</span>
+                <span className="xmas-inline text-amber-200">Christmas 2026</span>
               </span>
             </div>
           </Link>

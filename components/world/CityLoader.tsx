@@ -55,10 +55,27 @@ export function CityLoader({ fading = false }: { fading?: boolean }) {
         <rect x="0" y="0" width="300" height="170" fill="url(#cl-glow)" />
 
         {/* helicopter */}
-        <g className="cl-heli">
+        <g className="cl-heli xmas-hide">
           <rect x="0" y="0" width="16" height="6" rx="3" fill="#fbbf24" />
           <rect x="-9" y="1.5" width="10" height="2" fill="#fbbf24" />
           <rect x="1" y="-4" width="14" height="1.6" rx="0.8" fill="#cbd5e1" className="cl-rotor" />
+        </g>
+
+        {/* Santa's sleigh and three reindeer, at Christmas */}
+        <g className="cl-heli xmas-svg">
+          <path d="M-12-5h3l2 5h10l3-5h2l-2 9h-15Z" fill="#d6202c" />
+          <path d="M-13 7h19q3 0 3-3" fill="none" stroke="#f2b632" strokeWidth="1.300" />
+          <circle cx="-2" cy="-4" r="3" fill="#d6202c" />
+          <circle cx="-1.500" cy="-7.500" r="1.900" fill="#f5d0b0" />
+          <path d="M-4-8.500h5l-3.500-4.500Z" fill="#d6202c" />
+          <path d="M6-1h34" stroke="#f2b632" strokeWidth="0.600" />
+          {[16, 27, 38].map((x) => (
+            <g key={x} fill="#b98256" stroke="#b98256" strokeLinecap="round">
+              <ellipse cx={x} cy="0" rx="4" ry="1.900" stroke="none" />
+              <path d={`M${x + 3}-.5l2.500-4M${x - 3} 1l-2 4M${x - 2} 1l0 4M${x + 2} 1l3 3.500M${x + 5}-5l-1.500-3M${x + 5}-5l1-3`} fill="none" strokeWidth="1" />
+              <circle cx={x + 6.300} cy="-4.300" r={x === 38 ? 1.300 : 0.800} fill={x === 38 ? "#ff3b30" : "#b98256"} stroke="none" />
+            </g>
+          ))}
         </g>
 
         {TOWERS.map((tower, i) => (
@@ -86,6 +103,7 @@ export function CityLoader({ fading = false }: { fading?: boolean }) {
                 style={{ animationDelay: `${cell.delay}s` }}
               />
             ))}
+            <rect className="cl-crown xmas-svg" x={tower.x - 1} y={GROUND - tower.h - 2} width={tower.w + 2} height="4" rx="2" fill="#f8fafc" />
             {"crown" in tower && tower.crown && (
               <polygon
                 className="cl-crown"
@@ -99,7 +117,8 @@ export function CityLoader({ fading = false }: { fading?: boolean }) {
       </svg>
 
       <p className="text-sm font-medium tracking-wide text-slate-300">
-        Building Gitropolis
+        <span className="xmas-hide">Building</span>
+        <span className="xmas-inline">Decorating</span> Gitropolis
         <span className="cl-dots" aria-hidden="true">
           <span>.</span>
           <span>.</span>

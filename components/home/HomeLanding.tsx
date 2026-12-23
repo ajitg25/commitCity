@@ -12,6 +12,7 @@ import {
   Loader2,
   MessagesSquare,
   Search,
+  Snowflake,
   Sparkles,
   Trophy,
   Users,
@@ -111,7 +112,11 @@ export function HomeLanding({
 
         <main className="mx-auto flex min-h-[calc(100vh-3.5rem)] w-full max-w-7xl flex-col justify-center px-4 py-10 sm:px-6 xl:flex-row xl:items-center xl:justify-between xl:gap-10">
           <div className="pointer-events-auto max-w-2xl space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/12 px-3.5 py-1 text-xs font-semibold text-sky-300 backdrop-blur-md">
+            <div className="xmas-flex w-fit items-center gap-2 rounded-full bg-[#b3121d] px-3.5 py-1 text-xs font-semibold text-white">
+              <Snowflake className="h-3.5 w-3.5" />
+              <span>Gitropolis Christmas Edition, until 6 January</span>
+            </div>
+            <div className="xmas-hide inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/12 px-3.5 py-1 text-xs font-semibold text-sky-300 backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5" />
               <span>
                 Free 2026 Coding Recap &amp; Persistent 3D Developer City
@@ -121,7 +126,7 @@ export function HomeLanding({
             <div className="space-y-3">
               <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
                 GitHub Wrapped 2026
-                <span className="mt-1 block bg-gradient-to-r from-sky-300 via-cyan-200 to-amber-300 bg-clip-text text-3xl text-transparent sm:text-5xl">
+                <span className="xmas-headline mt-1 block bg-gradient-to-r from-sky-300 via-cyan-200 to-amber-300 bg-clip-text text-3xl text-transparent sm:text-5xl">
                   Your Year in Code, Built Into a City.
                 </span>
               </h1>
@@ -182,12 +187,13 @@ export function HomeLanding({
                 onClick={() =>
                   trackWorldExploration("explore_world", "home_hero")
                 }
-                className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/25 transition hover:bg-amber-300"
+                className="xmas-cta inline-flex items-center gap-2 rounded-xl bg-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-amber-500/25 transition hover:bg-amber-300"
               >
                 <PendingLinkIcon>
                   <Compass className="h-4 w-4" />
                 </PendingLinkIcon>
-                <span>Explore Global World</span>
+                <span className="xmas-hide">Explore Global World</span>
+                <span className="xmas-inline">Visit the Christmas City</span>
               </Link>
 
               <Link

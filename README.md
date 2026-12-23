@@ -181,3 +181,9 @@ gitropolis/
 - `npm run start` — Start production server
 - `npm run typecheck` — Run TypeScript type checking (`tsc --noEmit`)
 - `npm test` — Run Vitest test suite (`vitest run`)
+
+---
+
+## License
+
+Open source under the [MIT License](LICENSE). Music credit: [public/audio/CREDITS.md](public/audio/CREDITS.md).
