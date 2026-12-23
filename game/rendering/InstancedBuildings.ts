@@ -3,7 +3,10 @@ import { DISTRICT_SPECS } from "@/constants/districts";
 import { createFountainModel, createStreetlightModel } from "@/game/assets/natureModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import type { CityWorldData } from "@/types/game";
+import { defaultTheme } from "@/game/themes/defaultTheme";
+import type { CityTheme } from "@/game/themes/CityTheme";
 import type { CityMaterialSet } from "./Materials";
+import { applySnowCap, createSnowCapMesh, fillerSnowCap } from "./snowCaps";
 
 /** Top surface of the asphalt base box (-0.02 centre, 0.18 tall). */
 const ROAD_TOP_Y = 0.07;
@@ -32,7 +35,8 @@ const STREETLIGHT_BASE_Y = 0.3;
 export function createCityEnvironmentMeshes(
   world: CityWorldData,
   materials: CityMaterialSet,
-  resources: ResourceManager
+  resources: ResourceManager,
+  theme: CityTheme = defaultTheme
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = "CityEnvironment";
@@ -267,6 +271,17 @@ export function createCityEnvironmentMeshes(
 
     group.add(bodyMesh);
     group.add(roofMesh);
+
+    // Christmas: one instanced snow cap per roof
+    if (theme.features.snowCaps) {
+      const snowMesh = createSnowCapMesh(world.fillerBuildings.length, resources, "FillerSnowCaps");
+      world.fillerBuildings.forEach((b, i) => {
+        applySnowCap(dummy, fillerSnowCap(b));
+        snowMesh.setMatrixAt(i, dummy.matrix);
+      });
+      snowMesh.instanceMatrix.needsUpdate = true;
+      group.add(snowMesh);
+    }
   }
 
   return group;
