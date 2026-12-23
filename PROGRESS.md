@@ -40,6 +40,11 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
   ThemeFeatures got a new `fallingSnow` switch; the two exact `features` assertions in
   tests/themes.test.ts were extended with the new key (still exact, default all false).
 
+- Phase 6a: tree snow (feature `treeSnow`). game/rendering/treeSnow.ts copies the foliage's
+  upward-facing triangles (normal.y >= 0.35) pushed 0.045 along their normals, so it has the exact
+  foliage shape for oak, pine and voxel. One InstancedMesh per variant ("TreeSnow:<variant>") reusing
+  the foliage matrices. createInstancedTrees(trees, materials, resources, theme) takes the theme.
+
 ## Next
 STOPPED at the Phase 3 CHECKPOINT. Exact next step: Phase 4 (not specified yet; wait for the
 user's instructions). Suggested before that: look at ?theme=christmas in a real browser

@@ -270,5 +270,5 @@ export const defaultTheme: CityTheme = {
     pants: ["#1e293b", "#334155", "#1e3a8a", "#44403c", "#78716c", "#3f3f46"],
     hair: ["#1f1a17", "#3b2a20", "#6b4423", "#a9743a", "#d9b86c", "#8a8a8a", "#9b2c2c"],
   },
-  features: { santaHats: false, snowCaps: false, fallingSnow: false },
+  features: { santaHats: false, snowCaps: false, fallingSnow: false, treeSnow: false },
 };

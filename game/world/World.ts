@@ -57,7 +57,8 @@ export class World {
     const treeGroup = createInstancedTrees(
       worldData.trees,
       this.materials,
-      this.resources
+      this.resources,
+      theme
     );
     this.root.add(treeGroup);
 

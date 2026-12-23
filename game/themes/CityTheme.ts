@@ -88,6 +88,8 @@ export interface ThemeFeatures {
   snowCaps: boolean;
   /** Build the falling snow that follows the camera. */
   fallingSnow: boolean;
+  /** Build instanced snow on the foliage of every tree. */
+  treeSnow: boolean;
 }
 
 export interface CityTheme {

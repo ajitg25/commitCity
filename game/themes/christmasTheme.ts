@@ -50,5 +50,5 @@ export const christmasTheme: CityTheme = {
     seawall: { ...defaultTheme.environment.seawall, color: "#b4c0cf" },
     hillColors: ["#e4ecf5", "#d5e0ee", "#c9d8e8", "#eaf0f7"],
   },
-  features: { santaHats: true, snowCaps: true, fallingSnow: true },
+  features: { santaHats: true, snowCaps: true, fallingSnow: true, treeSnow: true },
 };

@@ -16,7 +16,7 @@ describe("defaultTheme", () => {
   });
 
   it("builds no hats or snow caps", () => {
-    expect(defaultTheme.features).toEqual({ santaHats: false, snowCaps: false, fallingSnow: false });
+    expect(defaultTheme.features).toEqual({ santaHats: false, snowCaps: false, fallingSnow: false, treeSnow: false });
   });
 });
 
@@ -45,7 +45,7 @@ describe("christmasTheme", () => {
     expect(getTheme("christmas")).toBe(christmasTheme);
     expect(getTheme("default")).toBe(defaultTheme);
     expect(christmasTheme.name).toBe("christmas");
-    expect(christmasTheme.features).toEqual({ santaHats: true, snowCaps: true, fallingSnow: true });
+    expect(christmasTheme.features).toEqual({ santaHats: true, snowCaps: true, fallingSnow: true, treeSnow: true });
     expect(christmasTheme.materials.ground.color).not.toBe(defaultTheme.materials.ground.color);
     expect(christmasTheme.materials.parkGrass.color).not.toBe(defaultTheme.materials.parkGrass.color);
     expect(christmasTheme.lighting.fog.color).not.toBe(defaultTheme.lighting.fog.color);

@@ -2,7 +2,11 @@ import * as THREE from "three";
 import { createTreeModel, type TreeVariant } from "@/game/assets/natureModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import type { TreeInstanceData } from "@/types/city";
+import { defaultTheme } from "@/game/themes/defaultTheme";
+import type { CityTheme } from "@/game/themes/CityTheme";
 import type { CityMaterialSet } from "./Materials";
+import { createSnowCapMesh } from "./snowCaps";
+import { createTreeSnowGeometry } from "./treeSnow";
 
 /** Lifts the model slightly so the root flare sits in the ground, not on it. */
 const TREE_GROUND_SINK = 0.1;
@@ -17,7 +21,8 @@ const VARIANTS: TreeVariant[] = ["oak", "pine", "voxel"];
 export function createInstancedTrees(
   trees: TreeInstanceData[],
   materials: CityMaterialSet,
-  resources: ResourceManager
+  resources: ResourceManager,
+  theme: CityTheme = defaultTheme
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = "InstancedTrees";
@@ -64,6 +69,23 @@ export function createInstancedTrees(
     if (foliageMesh.instanceColor) foliageMesh.instanceColor.needsUpdate = true;
     group.add(trunkMesh);
     group.add(foliageMesh);
+
+    // Christmas: snow on the upward-facing foliage, instanced with the same transforms
+    if (theme.features.treeSnow) {
+      const snowMesh = createSnowCapMesh(
+        variantTrees.length,
+        resources,
+        `TreeSnow:${variant}`,
+        createTreeSnowGeometry(model.foliage)
+      );
+      snowMesh.receiveShadow = true;
+      variantTrees.forEach((tree, i) => {
+        foliageMesh.getMatrixAt(i, dummy.matrix);
+        snowMesh.setMatrixAt(i, dummy.matrix);
+      });
+      snowMesh.instanceMatrix.needsUpdate = true;
+      group.add(snowMesh);
+    }
   }
 
   return group;
