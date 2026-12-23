@@ -45,7 +45,8 @@ export class World {
     const envGroup = createCityEnvironmentMeshes(
       worldData,
       this.materials,
-      this.resources
+      this.resources,
+      theme
     );
     this.root.add(envGroup);
 
@@ -59,7 +60,8 @@ export class World {
     this.towerRenderer = new TowerRenderer(
       worldData.towers,
       this.materials,
-      this.resources
+      this.resources,
+      theme
     );
     this.root.add(this.towerRenderer.group);
 

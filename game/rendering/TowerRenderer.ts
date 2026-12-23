@@ -13,7 +13,10 @@ import {
   getTowerSummitPosition,
   type TopTenMarkerEntry,
 } from "./CrownMarker";
+import { defaultTheme } from "@/game/themes/defaultTheme";
+import type { CityTheme } from "@/game/themes/CityTheme";
 import type { CityMaterialSet } from "./Materials";
+import { applySnowCap, createSnowCapMesh, towerSnowCap } from "./snowCaps";
 
 const BASE_Y = 0.34;
 
@@ -49,6 +52,30 @@ function crownHeight(tower: TowerData): number {
   return CROWN_HEIGHT[crownModel(tower)];
 }
 
+/** Vertical split of a tower into podium, shaft and upper block at the given growth. */
+export function towerSlices(tower: TowerData, growth: number) {
+  const h = Math.max(2.2, tower.sceneHeight * growth);
+  const podiumH = Math.min(3.4, Math.max(0.65, h * 0.13));
+  const bodyRatio = tower.tier === 1 ? 0.72 : tower.tier === 2 ? 0.56 : 0.56;
+  const bodyH = Math.max(0.9, (h - podiumH) * bodyRatio);
+  const upperH = Math.max(0.55, h - podiumH - bodyH);
+  return { h, podiumH, bodyH, upperH };
+}
+
+/** Footprint and roof height of a tower's upper block, where its snow cap rests. */
+export function towerRoofBlock(tower: TowerData, growth: number) {
+  const { podiumH, bodyH, upperH } = towerSlices(tower, growth);
+  const { offsetX, offsetZ } = shaftOffset(tower);
+  const setback = tower.tier >= 4 ? 0.62 : tower.tier >= 2 ? 0.72 : 0.8;
+  return {
+    x: tower.worldX + offsetX,
+    z: tower.worldZ + offsetZ,
+    topY: BASE_Y + podiumH + bodyH + upperH,
+    width: tower.width * setback,
+    depth: tower.depth * setback,
+  };
+}
+
 /** One Blender-authored part placed on a subset of towers (body + tinted accent + glow). */
 interface DetailLayer {
   model: TowerModelName;
@@ -79,6 +106,10 @@ export class TowerRenderer {
   private hutMesh: THREE.InstancedMesh | null = null;
   private hutGlowMesh: THREE.InstancedMesh | null = null;
   private hutIndices: number[] = [];
+  /** One thin white box per non-hut tower; null unless the theme turns snow caps on. */
+  private snowMesh: THREE.InstancedMesh | null = null;
+  private snowIndices: number[] = [];
+  private snowEnabled: boolean;
 
   private boxIndices: number[] = [];
   private octIndices: number[] = [];
@@ -97,9 +128,11 @@ export class TowerRenderer {
   constructor(
     towers: TowerData[],
     materials: CityMaterialSet,
-    resources: ResourceManager
+    resources: ResourceManager,
+    theme: CityTheme = defaultTheme
   ) {
     this.towers = towers;
+    this.snowEnabled = theme.features.snowCaps;
     this.group.name = "DeveloperTowers";
 
     const boxGeo = resources.trackGeometry(new THREE.BoxGeometry(1, 1, 1));
@@ -200,6 +233,14 @@ export class TowerRenderer {
       this.upperMesh.setColorAt(i, color);
 
     });
+
+    if (this.snowEnabled) {
+      this.snowIndices = this.towers.map((_, i) => i).filter((i) => !isHutTower(this.towers[i]));
+      if (this.snowIndices.length > 0) {
+        this.snowMesh = createSnowCapMesh(this.snowIndices.length, resources, "TowerSnowCaps");
+        this.group.add(this.snowMesh);
+      }
+    }
 
     this.hutIndices = hutIds;
     this.boxIndices = boxIds;
@@ -418,12 +459,7 @@ export class TowerRenderer {
 
   /** Vertical split of a tower into podium, shaft and upper block at the given growth. */
   private towerSlices(tower: TowerData, growth: number) {
-    const h = Math.max(2.2, tower.sceneHeight * growth);
-    const podiumH = Math.min(3.4, Math.max(0.65, h * 0.13));
-    const bodyRatio = tower.tier === 1 ? 0.72 : tower.tier === 2 ? 0.56 : 0.56;
-    const bodyH = Math.max(0.9, (h - podiumH) * bodyRatio);
-    const upperH = Math.max(0.55, h - podiumH - bodyH);
-    return { h, podiumH, bodyH, upperH };
+    return towerSlices(tower, growth);
   }
 
   private applyInstanceTransforms(growth: number): void {
@@ -527,6 +563,14 @@ export class TowerRenderer {
         this.haloMesh!.setMatrixAt(localIdx, dummy.matrix);
       });
       this.haloMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    if (this.snowMesh) {
+      this.snowIndices.forEach((towerIdx, localIdx) => {
+        applySnowCap(dummy, towerSnowCap(towerRoofBlock(this.towers[towerIdx], growth)));
+        this.snowMesh!.setMatrixAt(localIdx, dummy.matrix);
+      });
+      this.snowMesh.instanceMatrix.needsUpdate = true;
     }
 
     for (const layer of this.detailLayers) {
