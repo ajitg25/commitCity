@@ -7,6 +7,7 @@ import {
   useRef,
 } from "react";
 import { Game } from "@/game/core/Game";
+import { resolveTheme } from "@/game/themes";
 import type { TowerData } from "@/types/developer";
 import type {
   CameraMode,
@@ -92,7 +93,10 @@ export const CityCanvas = forwardRef<CityCanvasHandle, CityCanvasProps>(
           callbacksRef.current.onCameraModeChange?.(mode),
         onTelemetry: (telemetry) =>
           callbacksRef.current.onTelemetry?.(telemetry),
-      });
+      },
+      // Date and ?theme= link pick the look; read here because this only runs in the browser
+      { theme: resolveTheme(new Date(), new URLSearchParams(window.location.search)) }
+      );
       gameRef.current = game;
       loadedWorldRef.current = worldData;
       callbacksRef.current.onReady?.();
