@@ -1,0 +1,9 @@
+Voice: ElevenLabs "Gitropolis Mascot" (eleven_v4)
+
+It's Christmas in Gitropolis!
+The whole site is dressed up. There are lights along the top, and Gitropolis has its own Santa hat.
+Step into the city... and it's snowing.
+There's a big tree by the fountain, and lights in the parks.
+Look up, and you'll see Santa and his reindeer, flying over your tower!
+Search your GitHub name to find your tower in the snow. It's free, with no login.
+The Christmas edition is open until the sixth of January. Merry Christmas!
