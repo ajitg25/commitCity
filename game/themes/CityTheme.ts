@@ -94,6 +94,8 @@ export interface ThemeFeatures {
   treeLights: boolean;
   /** Build the one large decorated tree in the public square. */
   plazaTree: boolean;
+  /** Build sagging instanced string lights between neighbouring streetlights. */
+  stringLights: boolean;
 }
 
 /** Christmas lights: palette and how bright they are by day and at night. Used only when a light feature is on. */

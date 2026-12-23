@@ -59,6 +59,13 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
   Built by World via createPlazaTree. NOTE: the city has no benches at all (only a code comment
   mentions them), so `benches` in PlazaObstacles is an empty hook.
 
+- Phase 6d: string lights (feature `stringLights`). Pure maths in stringLightsLayout.ts: same side
+  of the same road line, consecutive, <= 70 apart (lit segments alternate, so same-side neighbours are
+  67 apart), segment must not touch any road rect or building footprint; parabola sag (0.35..1.4),
+  bulbs every ~1.6 units from the pole tops (y 4.2). One InstancedMesh "StringLights" built by
+  StringLights.ts. In the generated city only the OUTER EDGE roads qualify (12 strings): inside the
+  grid every same-side neighbour has a cross road between it, so those are skipped by design.
+
 ## Next
 STOPPED at the Phase 3 CHECKPOINT. Exact next step: Phase 4 (not specified yet; wait for the
 user's instructions). Suggested before that: look at ?theme=christmas in a real browser

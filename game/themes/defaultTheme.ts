@@ -277,5 +277,5 @@ export const defaultTheme: CityTheme = {
     starDay: 0.5,
     starNight: 2.2,
   },
-  features: { santaHats: false, snowCaps: false, fallingSnow: false, treeSnow: false, treeLights: false, plazaTree: false },
+  features: { santaHats: false, snowCaps: false, fallingSnow: false, treeSnow: false, treeLights: false, plazaTree: false, stringLights: false },
 };
