@@ -31,6 +31,15 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
   Environment.ts, so an unset MaterialLook field is never passed to three.js (tests/materialLook.test.ts).
   Note: Materials.ts itself needs `document` (canvas window textures), so it is not unit-tested in node.
 
+- Phase 5: falling snow. Pure maths in game/rendering/snowfall.ts (MAX_SNOW_FLAKES 4000,
+  wrapAround, createSnowState, stepSnow; own seeded stream, no shared RNG draws), one Points object
+  in game/rendering/FallingSnow.ts. World builds it only when features.fallingSnow; World.update takes
+  `view {focus, reducedMotion}`; Game passes the camera position and the live
+  `prefers-reduced-motion` media query. Reduced motion: no falling or sway, but flakes still re-wrap
+  around the camera. tests/fallingSnow.test.ts (mocks Materials/TowerLabels because node has no canvas).
+  ThemeFeatures got a new `fallingSnow` switch; the two exact `features` assertions in
+  tests/themes.test.ts were extended with the new key (still exact, default all false).
+
 ## Next
 STOPPED at the Phase 3 CHECKPOINT. Exact next step: Phase 4 (not specified yet; wait for the
 user's instructions). Suggested before that: look at ?theme=christmas in a real browser

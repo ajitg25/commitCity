@@ -86,6 +86,8 @@ export interface ThemeFeatures {
   santaHats: boolean;
   /** Build instanced snow caps on filler roofs and towers. */
   snowCaps: boolean;
+  /** Build the falling snow that follows the camera. */
+  fallingSnow: boolean;
 }
 
 export interface CityTheme {

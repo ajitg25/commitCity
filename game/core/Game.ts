@@ -64,6 +64,10 @@ export class Game {
   private timeMode: TimeOfDayMode = GAME_CONFIG.initialTimeMode;
   private timeOfDay: number = GAME_CONFIG.initialTimeOfDay;
   private disposed = false;
+  private reducedMotionQuery: MediaQueryList | null =
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
 
   constructor(
     container: HTMLElement,
@@ -240,6 +244,11 @@ export class Game {
     }
   }
 
+  /** True when the visitor has asked their system for less movement. */
+  private prefersReducedMotion(): boolean {
+    return this.reducedMotionQuery?.matches ?? false;
+  }
+
   private startLoop(): void {
     const tick = () => {
       if (this.disposed) return;
@@ -259,7 +268,10 @@ export class Game {
         );
       }
 
-      this.activeWorld?.update(delta, elapsed);
+      this.activeWorld?.update(delta, elapsed, {
+        focus: this.cameraManager.camera.position,
+        reducedMotion: this.prefersReducedMotion(),
+      });
       this.cameraManager.update(delta);
       if (this.activeWorld) {
         this.audioSystem.updateHelicopter(

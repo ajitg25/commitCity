@@ -8,6 +8,8 @@ import { VehicleSystem } from "@/game/entities/Vehicle";
 import { createCityEnvironmentMeshes } from "@/game/rendering/InstancedBuildings";
 import { createInstancedTrees } from "@/game/rendering/InstancedTrees";
 import { createCityMaterials, type CityMaterialSet } from "@/game/rendering/Materials";
+import { FallingSnow } from "@/game/rendering/FallingSnow";
+import { MAX_SNOW_FLAKES } from "@/game/rendering/snowfall";
 import { TowerLabels } from "@/game/rendering/TowerLabels";
 import { TowerRenderer } from "@/game/rendering/TowerRenderer";
 import { defaultTheme } from "@/game/themes/defaultTheme";
@@ -29,6 +31,8 @@ export class World {
   readonly pedestrians: PedestrianSystem;
   readonly founderBlimp: FounderBlimp;
   readonly cityHelicopter: CityHelicopter;
+  /** Only built when the theme turns falling snow on. */
+  readonly fallingSnow: FallingSnow | null = null;
 
   constructor(worldData: CityWorldData, theme: CityTheme = defaultTheme) {
     this.root.name = `CityWorld:${worldData.config.id}`;
@@ -90,15 +94,33 @@ export class World {
 
     this.cityHelicopter = new CityHelicopter(worldData, this.resources);
     this.root.add(this.cityHelicopter.group);
+
+    if (theme.features.fallingSnow) {
+      // Starts around the overview camera; Game keeps it centred on the camera from then on
+      this.fallingSnow = new FallingSnow(this.resources, MAX_SNOW_FLAKES, { x: 0, y: 40, z: 0 });
+      this.root.add(this.fallingSnow.points);
+    }
   }
 
-  update(deltaSeconds: number, elapsedSeconds: number): void {
+  /**
+   * `view.focus` is where the camera is, so snow falls around it wherever it goes;
+   * `view.reducedMotion` freezes the snow for visitors who ask for less movement.
+   */
+  update(
+    deltaSeconds: number,
+    elapsedSeconds: number,
+    view: { focus: THREE.Vector3; reducedMotion: boolean } = {
+      focus: new THREE.Vector3(0, 40, 0),
+      reducedMotion: false,
+    }
+  ): void {
     this.environment.update(deltaSeconds);
     this.towerRenderer.update(deltaSeconds, elapsedSeconds);
     this.vehicles.update(deltaSeconds);
     this.pedestrians.update(deltaSeconds);
     this.founderBlimp.update(deltaSeconds, elapsedSeconds);
     this.cityHelicopter.update(deltaSeconds, elapsedSeconds);
+    this.fallingSnow?.update(deltaSeconds, elapsedSeconds, view.focus, !view.reducedMotion);
   }
 
   dispose(): void {
