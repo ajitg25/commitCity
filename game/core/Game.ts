@@ -5,6 +5,9 @@ import { SceneManager } from "@/game/core/SceneManager";
 import { AudioSystem } from "@/game/systems/AudioSystem";
 import { InteractionSystem } from "@/game/systems/InteractionSystem";
 import { LightingSystem } from "@/game/systems/LightingSystem";
+import { defaultTheme } from "@/game/themes/defaultTheme";
+import { getTheme } from "@/game/themes";
+import type { CityTheme, ThemeName } from "@/game/themes";
 import { World } from "@/game/world/World";
 import type { TowerData } from "@/types/developer";
 import type {
@@ -15,6 +18,11 @@ import type {
   HoveredTowerInfo,
   TimeOfDayMode,
 } from "@/types/game";
+
+export interface GameOptions {
+  /** Which look to build the city with. Defaults to the normal city. */
+  theme?: ThemeName;
+}
 
 export interface GameCallbacks {
   onTowerSelect?: (tower: TowerData | null) => void;
@@ -46,6 +54,7 @@ export class Game {
   private helicopterHovered = false;
   private activeWorld: World | null = null;
   private callbacks: GameCallbacks;
+  private theme: CityTheme;
 
   private rafId: number | null = null;
   private clock = new THREE.Clock();
@@ -59,9 +68,11 @@ export class Game {
   constructor(
     container: HTMLElement,
     initialWorld: CityWorldData,
-    callbacks: GameCallbacks = {}
+    callbacks: GameCallbacks = {},
+    options: GameOptions = {}
   ) {
     this.container = container;
+    this.theme = options.theme ? getTheme(options.theme) : defaultTheme;
     this.callbacks = callbacks;
 
     this.sceneManager = new SceneManager(container);
@@ -77,7 +88,8 @@ export class Game {
 
     this.lightingSystem = new LightingSystem(
       this.sceneManager.scene,
-      initialWorld.worldSize
+      initialWorld.worldSize,
+      this.theme
     );
 
     this.interactionSystem = new InteractionSystem(
@@ -148,7 +160,7 @@ export class Game {
       this.activeWorld = null;
     }
 
-    const nextWorld = new World(worldData);
+    const nextWorld = new World(worldData, this.theme);
     this.activeWorld = nextWorld;
     this.sceneManager.scene.add(nextWorld.root);
     this.interactionSystem.setTowerRenderer(nextWorld.towerRenderer);

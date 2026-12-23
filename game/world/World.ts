@@ -10,6 +10,8 @@ import { createInstancedTrees } from "@/game/rendering/InstancedTrees";
 import { createCityMaterials, type CityMaterialSet } from "@/game/rendering/Materials";
 import { TowerLabels } from "@/game/rendering/TowerLabels";
 import { TowerRenderer } from "@/game/rendering/TowerRenderer";
+import { defaultTheme } from "@/game/themes/defaultTheme";
+import type { CityTheme } from "@/game/themes/CityTheme";
 import { WorldEnvironment } from "@/game/world/Environment";
 import type { CityWorldData } from "@/types/game";
 
@@ -28,14 +30,15 @@ export class World {
   readonly founderBlimp: FounderBlimp;
   readonly cityHelicopter: CityHelicopter;
 
-  constructor(worldData: CityWorldData) {
+  constructor(worldData: CityWorldData, theme: CityTheme = defaultTheme) {
     this.root.name = `CityWorld:${worldData.config.id}`;
-    this.materials = createCityMaterials(this.resources);
+    this.materials = createCityMaterials(this.resources, theme);
 
     this.environment = new WorldEnvironment(
       worldData.worldSize,
       worldData.config.seed,
-      this.resources
+      this.resources,
+      theme
     );
     this.root.add(this.environment.group);
 
@@ -75,7 +78,8 @@ export class World {
       worldData,
       GAME_CONFIG.traffic.pedestrianCount,
       this.materials,
-      this.resources
+      this.resources,
+      theme
     );
     this.root.add(this.pedestrians.group);
 
