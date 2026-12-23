@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { FestiveMaterials } from "./festiveLights";
 import { lookParams } from "@/game/themes/materialLook";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import { defaultTheme } from "@/game/themes/defaultTheme";
@@ -37,6 +38,8 @@ export interface CityMaterialSet {
   vehicleDetails: THREE.MeshStandardMaterial;
   fountainStone: THREE.MeshStandardMaterial;
   fountainSpray: THREE.MeshStandardMaterial;
+  /** Christmas lights and star; only created (by getFestiveMaterials) when the theme needs them. */
+  festive?: FestiveMaterials;
 }
 
 /**

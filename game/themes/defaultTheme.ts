@@ -270,5 +270,12 @@ export const defaultTheme: CityTheme = {
     pants: ["#1e293b", "#334155", "#1e3a8a", "#44403c", "#78716c", "#3f3f46"],
     hair: ["#1f1a17", "#3b2a20", "#6b4423", "#a9743a", "#d9b86c", "#8a8a8a", "#9b2c2c"],
   },
-  features: { santaHats: false, snowCaps: false, fallingSnow: false, treeSnow: false },
+  festive: {
+    palette: ["#ff3b30", "#ffcc33", "#3aa0ff", "#35d07f", "#ff6bd6"],
+    lightDay: 0.55,
+    lightNight: 1.45,
+    starDay: 0.5,
+    starNight: 2.2,
+  },
+  features: { santaHats: false, snowCaps: false, fallingSnow: false, treeSnow: false, treeLights: false },
 };

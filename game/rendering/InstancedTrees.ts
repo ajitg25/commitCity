@@ -5,11 +5,13 @@ import type { TreeInstanceData } from "@/types/city";
 import { defaultTheme } from "@/game/themes/defaultTheme";
 import type { CityTheme } from "@/game/themes/CityTheme";
 import type { CityMaterialSet } from "./Materials";
+import { createBulbGeometry, getFestiveMaterials, setBulbColor } from "./festiveLights";
+import { pineLightPlacements } from "./pineLights";
 import { createSnowCapMesh } from "./snowCaps";
 import { createTreeSnowGeometry } from "./treeSnow";
 
 /** Lifts the model slightly so the root flare sits in the ground, not on it. */
-const TREE_GROUND_SINK = 0.1;
+export const TREE_GROUND_SINK = 0.1;
 
 const VARIANTS: TreeVariant[] = ["oak", "pine", "voxel"];
 
@@ -85,6 +87,32 @@ export function createInstancedTrees(
       });
       snowMesh.instanceMatrix.needsUpdate = true;
       group.add(snowMesh);
+    }
+
+    // Christmas: small coloured bulbs on the pines, brightened at night by LightingSystem
+    if (variant === "pine" && theme.features.treeLights) {
+      const lights = pineLightPlacements(variantTrees, model.foliage, TREE_GROUND_SINK, undefined, theme.festive.palette.length);
+      if (lights.length > 0) {
+        const bulbs = new THREE.InstancedMesh(
+          createBulbGeometry(resources),
+          getFestiveMaterials(materials, resources).lights,
+          lights.length
+        );
+        bulbs.name = "PineLights";
+        const treeById = new Map(variantTrees.map((t) => [t.id, t]));
+        lights.forEach((light, i) => {
+          const tree = treeById.get(light.treeId)!;
+          dummy.position.copy(light.world);
+          dummy.rotation.set(0, tree.rotationY, 0);
+          dummy.scale.setScalar(tree.scale);
+          dummy.updateMatrix();
+          bulbs.setMatrixAt(i, dummy.matrix);
+          setBulbColor(bulbs, i, theme.festive.palette, light.colorIndex);
+        });
+        bulbs.instanceMatrix.needsUpdate = true;
+        if (bulbs.instanceColor) bulbs.instanceColor.needsUpdate = true;
+        group.add(bulbs);
+      }
     }
   }
 

@@ -90,6 +90,17 @@ export interface ThemeFeatures {
   fallingSnow: boolean;
   /** Build instanced snow on the foliage of every tree. */
   treeSnow: boolean;
+  /** Build small coloured instanced lights on the pine trees. */
+  treeLights: boolean;
+}
+
+/** Christmas lights: palette and how bright they are by day and at night. Used only when a light feature is on. */
+export interface FestiveLook {
+  palette: string[];
+  lightDay: number;
+  lightNight: number;
+  starDay: number;
+  starNight: number;
 }
 
 export interface CityTheme {
@@ -99,4 +110,5 @@ export interface CityTheme {
   environment: EnvironmentLook;
   pedestrian: PedestrianLook;
   features: ThemeFeatures;
+  festive: FestiveLook;
 }

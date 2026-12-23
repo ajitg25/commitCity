@@ -33,8 +33,11 @@ export class LightingSystem {
   private sunsetWater: THREE.Color;
   private nightWater: THREE.Color;
 
+  private festive: CityTheme["festive"];
+
   constructor(scene: THREE.Scene, worldSize: number, theme: CityTheme = defaultTheme) {
     const look = theme.lighting;
+    this.festive = theme.festive;
     this.look = look;
     this.dayTop = new THREE.Color(look.dayTop);
     this.dayHorizon = new THREE.Color(look.dayHorizon);
@@ -174,6 +177,11 @@ export class LightingSystem {
     materials.towerDetailGlow.color.setScalar(
       THREE.MathUtils.lerp(look.emissive.towerDetailGlow.day, look.emissive.towerDetailGlow.night, nightFactor)
     );
+    if (materials.festive) {
+      const f = this.festive;
+      materials.festive.lights.color.setScalar(THREE.MathUtils.lerp(f.lightDay, f.lightNight, nightFactor));
+      materials.festive.star.emissiveIntensity = THREE.MathUtils.lerp(f.starDay, f.starNight, nightFactor);
+    }
     materials.vehicleHeadlight.emissiveIntensity = THREE.MathUtils.lerp(
       look.emissive.vehicleHeadlight.day,
       look.emissive.vehicleHeadlight.night,

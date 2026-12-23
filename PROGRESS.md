@@ -45,6 +45,13 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
   foliage shape for oak, pine and voxel. One InstancedMesh per variant ("TreeSnow:<variant>") reusing
   the foliage matrices. createInstancedTrees(trees, materials, resources, theme) takes the theme.
 
+- Phase 6b: pine lights (feature `treeLights`). game/rendering/pineLights.ts picks 9 bulb spots per
+  pine on the foliage's visible faces (area-weighted, 0.07 off the surface, own seeded stream per tree
+  id). One InstancedMesh "PineLights" with per-instance palette colours. Shared festive materials
+  (game/rendering/festiveLights.ts, `materials.festive`, created lazily, never with defaultTheme);
+  LightingSystem scales them day -> night using `theme.festive` (new CityTheme.festive block:
+  palette, lightDay/lightNight, starDay/starNight; kept outside `lighting` so the locked fixture is untouched).
+
 ## Next
 STOPPED at the Phase 3 CHECKPOINT. Exact next step: Phase 4 (not specified yet; wait for the
 user's instructions). Suggested before that: look at ?theme=christmas in a real browser
