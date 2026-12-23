@@ -1,5 +1,12 @@
 import * as THREE from "three";
 import { ResourceManager } from "@/game/core/ResourceManager";
+import { defaultTheme } from "@/game/themes/defaultTheme";
+import type {
+  CityTheme,
+  MaterialLook,
+  ThemeMaterialName,
+  WindowTextureLook,
+} from "@/game/themes/CityTheme";
 
 export interface CityMaterialSet {
   ground: THREE.MeshStandardMaterial;
@@ -35,7 +42,10 @@ export interface CityMaterialSet {
  * Generates a crisp architectural curtain-wall & window facade texture with
  * floor spandrel bands, vertical mullions, and warm/cool emissive night lighting.
  */
-function createWindowTextures(resources: ResourceManager): {
+function createWindowTextures(
+  resources: ResourceManager,
+  t: WindowTextureLook
+): {
   map: THREE.CanvasTexture;
   emissiveMap: THREE.CanvasTexture;
 } {
@@ -54,10 +64,10 @@ function createWindowTextures(resources: ResourceManager): {
 
   if (cCtx && eCtx) {
     // Clean architectural concrete / mullion frame (light neutral so instanceColor tints cleanly)
-    cCtx.fillStyle = "#e2e8f0";
+    cCtx.fillStyle = t.frame;
     cCtx.fillRect(0, 0, width, height);
 
-    eCtx.fillStyle = "#000000";
+    eCtx.fillStyle = t.emissiveBlack;
     eCtx.fillRect(0, 0, width, height);
 
     const cols = 6;
@@ -69,7 +79,7 @@ function createWindowTextures(resources: ResourceManager): {
 
     for (let r = 0; r < rows; r += 1) {
       // Horizontal floor spandrel band
-      cCtx.fillStyle = "rgba(15, 23, 42, 0.16)";
+      cCtx.fillStyle = t.spandrel;
       cCtx.fillRect(0, r * cellH, width, 3);
 
       for (let c = 0; c < cols; c += 1) {
@@ -83,15 +93,15 @@ function createWindowTextures(resources: ResourceManager): {
         const isWarm = hash < 8;
 
         // Subtle glass gradient feel
-        cCtx.fillStyle = isLit ? "#93c5fd" : "#1e293b";
+        cCtx.fillStyle = isLit ? t.litGlass : t.unlitGlass;
         cCtx.fillRect(x, y, w, h);
 
         // Sky reflection streak across top of pane
-        cCtx.fillStyle = "rgba(255, 255, 255, 0.24)";
+        cCtx.fillStyle = t.skyStreak;
         cCtx.fillRect(x, y, w, 3);
 
         if (isLit) {
-          eCtx.fillStyle = isWarm ? "#fde68a" : "#bae6fd";
+          eCtx.fillStyle = isWarm ? t.emissiveWarm : t.emissiveCool;
           eCtx.fillRect(x, y, w, h);
         }
       }
@@ -112,246 +122,75 @@ function createWindowTextures(resources: ResourceManager): {
   return { map, emissiveMap };
 }
 
-export function createCityMaterials(resources: ResourceManager): CityMaterialSet {
-  const { map: windowMap, emissiveMap: windowEmissive } = createWindowTextures(resources);
+/** Only the fields a theme actually sets, so three.js never sees `undefined`. */
+function lookParams(look: MaterialLook) {
+  const params: Record<string, unknown> = {};
+  if (look.color !== undefined) params.color = look.color;
+  if (look.roughness !== undefined) params.roughness = look.roughness;
+  if (look.metalness !== undefined) params.metalness = look.metalness;
+  if (look.emissive !== undefined) params.emissive = new THREE.Color(look.emissive);
+  if (look.emissiveIntensity !== undefined) params.emissiveIntensity = look.emissiveIntensity;
+  if (look.opacity !== undefined) params.opacity = look.opacity;
+  return params;
+}
 
-  const ground = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#4d8b55",
-      roughness: 0.95,
-      metalness: 0.02,
-    })
+export function createCityMaterials(
+  resources: ResourceManager,
+  theme: CityTheme = defaultTheme
+): CityMaterialSet {
+  const { map: windowMap, emissiveMap: windowEmissive } = createWindowTextures(
+    resources,
+    theme.materials.windowTexture
   );
 
-  const road = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#1e293b",
-      roughness: 0.85,
-      metalness: 0.06,
-    })
-  );
+  /** A standard material whose theme-driven values come from `theme.materials[name]`. */
+  const std = (
+    name: ThemeMaterialName,
+    extra: THREE.MeshStandardMaterialParameters = {}
+  ) =>
+    resources.trackMaterial(
+      new THREE.MeshStandardMaterial({
+        ...lookParams(theme.materials[name]),
+        ...extra,
+      })
+    );
 
-  const roadMarking = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#f1f5f9",
-      roughness: 0.68,
-      metalness: 0.05,
-      // Pull paint toward the camera in depth so it never z-fights with the asphalt,
-      // even far away where depth precision is lowest
-      polygonOffset: true,
-      polygonOffsetFactor: -2,
-      polygonOffsetUnits: -2,
-    })
-  );
-
-  const sidewalk = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      roughness: 0.84,
-      metalness: 0.05,
-    })
-  );
-
-  const parkGrass = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#4ea864",
-      roughness: 0.9,
-      metalness: 0.0,
-    })
-  );
-
-  const plazaStone = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#cbd5e1",
-      roughness: 0.72,
-      metalness: 0.1,
-    })
-  );
-
-  const water = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#38bdf8",
-      roughness: 0.18,
-      metalness: 0.4,
-      emissive: new THREE.Color("#0284c7"),
-      emissiveIntensity: 0.25,
-    })
-  );
-
-  const fillerFacade = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      map: windowMap,
-      emissive: new THREE.Color("#fde68a"),
-      emissiveMap: windowEmissive,
-      emissiveIntensity: 0.12,
-      roughness: 0.75,
-      metalness: 0.12,
-    })
-  );
-
-  const towerPodium = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      roughness: 0.6,
-      metalness: 0.2,
-    })
-  );
-
-  const towerFacade = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      map: windowMap,
-      emissive: new THREE.Color("#fef08a"),
-      emissiveMap: windowEmissive,
-      emissiveIntensity: 0.2,
-      roughness: 0.45,
-      metalness: 0.32,
-    })
-  );
-
-  const towerGlass = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      map: windowMap,
-      emissive: new THREE.Color("#bae6fd"),
-      emissiveMap: windowEmissive,
-      emissiveIntensity: 0.24,
-      roughness: 0.24,
-      metalness: 0.54,
-    })
-  );
-
-  const towerCrown = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      roughness: 0.38,
-      metalness: 0.42,
-    })
-  );
-
-  const towerAccent = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      emissive: new THREE.Color("#ffffff"),
-      emissiveIntensity: 0.65,
-      roughness: 0.25,
-      metalness: 0.45,
-    })
-  );
-
-  const towerDetail = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.55,
-      metalness: 0.22,
-    })
-  );
-
-  const towerDetailAccent = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      emissive: new THREE.Color("#ffffff"),
-      emissiveIntensity: 0.3,
-      roughness: 0.3,
-      metalness: 0.4,
-    })
-  );
+  const ground = std("ground");
+  const road = std("road");
+  const roadMarking = std("roadMarking", {
+    // Pull paint toward the camera in depth so it never z-fights with the asphalt,
+    // even far away where depth precision is lowest
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
+  const sidewalk = std("sidewalk");
+  const parkGrass = std("parkGrass");
+  const plazaStone = std("plazaStone");
+  const water = std("water");
+  const fillerFacade = std("fillerFacade", { map: windowMap, emissiveMap: windowEmissive });
+  const towerPodium = std("towerPodium");
+  const towerFacade = std("towerFacade", { map: windowMap, emissiveMap: windowEmissive });
+  const towerGlass = std("towerGlass", { map: windowMap, emissiveMap: windowEmissive });
+  const towerCrown = std("towerCrown");
+  const towerAccent = std("towerAccent");
+  const towerDetail = std("towerDetail", { vertexColors: true });
+  const towerDetailAccent = std("towerDetailAccent", { vertexColors: true });
 
   const towerDetailGlow = resources.trackMaterial(
     new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false })
   );
 
-  const treeTrunk = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#784c2a",
-      roughness: 0.9,
-    })
-  );
-
-  const treeFoliage = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      vertexColors: true,
-      roughness: 0.8,
-      metalness: 0.02,
-      flatShading: true,
-    })
-  );
-
-  const poleMetal = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      vertexColors: true,
-      roughness: 0.5,
-      metalness: 0.3,
-    })
-  );
-
-  const lampBulb = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#fef3c7",
-      emissive: new THREE.Color("#fbbf24"),
-      emissiveIntensity: 0.25,
-      roughness: 0.25,
-    })
-  );
-
-  const vehicleBody = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      roughness: 0.38,
-      metalness: 0.35,
-    })
-  );
-
-  const vehicleHeadlight = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#fef9c3",
-      emissive: new THREE.Color("#fef08a"),
-      emissiveIntensity: 0.5,
-      roughness: 0.2,
-    })
-  );
-
-  const pedestrianBody = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      vertexColors: true,
-      roughness: 0.68,
-      metalness: 0.05,
-    })
-  );
-
-  const vehicleDetails = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      vertexColors: true,
-      roughness: 0.5,
-      metalness: 0.2,
-    })
-  );
-
-  const fountainStone = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#ffffff",
-      vertexColors: true,
-      roughness: 0.72,
-      metalness: 0.08,
-    })
-  );
-
-  const fountainSpray = resources.trackMaterial(
-    new THREE.MeshStandardMaterial({
-      color: "#e0f2fe",
-      roughness: 0.15,
-      metalness: 0.1,
-      emissive: new THREE.Color("#7dd3fc"),
-      emissiveIntensity: 0.35,
-      transparent: true,
-      opacity: 0.85,
-    })
-  );
+  const treeTrunk = std("treeTrunk");
+  const treeFoliage = std("treeFoliage", { vertexColors: true, flatShading: true });
+  const poleMetal = std("poleMetal", { vertexColors: true });
+  const lampBulb = std("lampBulb");
+  const vehicleBody = std("vehicleBody");
+  const vehicleHeadlight = std("vehicleHeadlight");
+  const pedestrianBody = std("pedestrianBody", { vertexColors: true });
+  const vehicleDetails = std("vehicleDetails", { vertexColors: true });
+  const fountainStone = std("fountainStone", { vertexColors: true });
+  const fountainSpray = std("fountainSpray", { transparent: true });
 
   return {
     ground,
