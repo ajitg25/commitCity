@@ -181,6 +181,9 @@ export class LightingSystem {
       const f = this.festive;
       materials.festive.lights.color.setScalar(THREE.MathUtils.lerp(f.lightDay, f.lightNight, nightFactor));
       materials.festive.star.emissiveIntensity = THREE.MathUtils.lerp(f.starDay, f.starNight, nightFactor);
+      for (const glow of materials.festive.glows ?? []) {
+        glow.uniforms.uStrength.value = THREE.MathUtils.lerp(f.glowDay, f.glowNight, nightFactor);
+      }
     }
     materials.vehicleHeadlight.emissiveIntensity = THREE.MathUtils.lerp(
       look.emissive.vehicleHeadlight.day,

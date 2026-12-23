@@ -68,7 +68,14 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
 
 - Phase 7 (looked at it). Falling-snow flakes are now round soft sprites (DataTexture) and smaller.
 
-## Status: FINISHED (Christmas theme complete). 113 tests pass, `npm run typecheck` clean, `npm run build` OK.
+- Night lights (after the InstaBox run, on a laptop with real data): the bulbs were 1-2 pixels wide from
+  the overview camera, so they could not be seen. game/rendering/festiveGlow.ts adds one additive Points
+  halo per light group, built from the bulbs' own positions and colours, never smaller than 5 CSS pixels.
+  World calls addFestiveGlow after the lights are built; LightingSystem fades it with
+  `theme.festive.glowDay/glowNight`. tests/festiveGlow.test.ts. Checked by eye: overview and zoomed in at
+  night, overview by day, and the default theme at night (no change).
+
+## Status: FINISHED (Christmas theme complete). 117 tests pass, `npm run typecheck` clean, `npm run build` OK.
 
 ## Checked by eye (demo/03-*.png, 1440x900, headless Chromium + software WebGL, overview camera only)
 - default day/night, christmas day/night. Default looks as before. Christmas: snowy ground and
@@ -78,9 +85,7 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
   removed). No errors, and Christmas adds none.
 
 ## NOT checked by eye
-- Close-ups: crown ring, hut roof snow, pine bulbs, plaza tree lights/star at night, perimeter
-  string lights, flake density. My close-up camera script did not take effect, so only unit tests
-  cover these. Brightness of the festive lights at night is untuned.
+- Close-ups: crown ring, hut roof snow, perimeter string lights, flake density.
 - Reduced-motion in a real browser (unit-tested only). Other cities, mobile, real data.
 
 ## How the city was loaded

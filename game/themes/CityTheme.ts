@@ -105,6 +105,9 @@ export interface FestiveLook {
   lightNight: number;
   starDay: number;
   starNight: number;
+  /** Strength of the halo around each light. */
+  glowDay: number;
+  glowNight: number;
 }
 
 export interface CityTheme {

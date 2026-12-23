@@ -7,6 +7,8 @@ export interface FestiveMaterials {
   /** White unlit material; each bulb is tinted by its instance colour. */
   lights: THREE.MeshBasicMaterial;
   star: THREE.MeshStandardMaterial;
+  /** Halos around the lights, one material per light group (see festiveGlow.ts). */
+  glows?: THREE.ShaderMaterial[];
 }
 
 /**

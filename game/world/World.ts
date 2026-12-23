@@ -10,6 +10,7 @@ import { createInstancedTrees } from "@/game/rendering/InstancedTrees";
 import { createCityMaterials, type CityMaterialSet } from "@/game/rendering/Materials";
 import { createPlazaTree } from "@/game/rendering/PlazaTree";
 import { createStringLights } from "@/game/rendering/StringLights";
+import { addFestiveGlow } from "@/game/rendering/festiveGlow";
 import { FallingSnow } from "@/game/rendering/FallingSnow";
 import { MAX_SNOW_FLAKES } from "@/game/rendering/snowfall";
 import { TowerLabels } from "@/game/rendering/TowerLabels";
@@ -69,6 +70,7 @@ export class World {
 
     const stringLights = createStringLights(worldData, this.materials, this.resources, theme);
     if (stringLights) this.root.add(stringLights);
+    addFestiveGlow(this.root, this.materials, this.resources);
 
     this.towerRenderer = new TowerRenderer(
       worldData.towers,
