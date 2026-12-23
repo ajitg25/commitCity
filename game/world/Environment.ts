@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { createCloudModel, type CloudVariant } from "@/game/assets/natureModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
+import { defaultTheme } from "@/game/themes/defaultTheme";
+import type { CityTheme } from "@/game/themes/CityTheme";
 
 interface CloudData {
   variant: CloudVariant;
@@ -38,14 +40,20 @@ export class WorldEnvironment {
   private dummy = new THREE.Object3D();
   private cloudWrapBound = 420;
 
-  constructor(worldSize: number, citySeed: number, resources: ResourceManager) {
+  constructor(
+    worldSize: number,
+    citySeed: number,
+    resources: ResourceManager,
+    theme: CityTheme = defaultTheme
+  ) {
+    const look = theme.environment;
     this.group.name = "WorldEnvironment";
     const rng = new SeededRandom(hashString(`env:${citySeed}`));
 
     // 1. Atmospheric Gradient Sky Dome
     this.skyUniforms = {
-      uTopColor: { value: new THREE.Color("#38bdf8") },
-      uHorizonColor: { value: new THREE.Color("#e0f2fe") },
+      uTopColor: { value: new THREE.Color(look.skyTop) },
+      uHorizonColor: { value: new THREE.Color(look.skyHorizon) },
     };
 
     const skyGeo = resources.trackGeometry(new THREE.SphereGeometry(950, 32, 20));
@@ -92,7 +100,7 @@ export class WorldEnvironment {
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
     this.starMaterial = resources.trackMaterial(
       new THREE.PointsMaterial({
-        color: "#f8fafc",
+        color: look.star,
         size: 2.2,
         transparent: true,
         opacity: 0,
@@ -106,9 +114,9 @@ export class WorldEnvironment {
     const oceanGeo = resources.trackGeometry(new THREE.PlaneGeometry(2000, 2000));
     this.waterMaterial = resources.trackMaterial(
       new THREE.MeshStandardMaterial({
-        color: "#0e7490",
-        roughness: 0.22,
-        metalness: 0.45,
+        color: look.ocean.color,
+        roughness: look.ocean.roughness,
+        metalness: look.ocean.metalness,
       })
     );
     const ocean = new THREE.Mesh(oceanGeo, this.waterMaterial);
@@ -124,9 +132,9 @@ export class WorldEnvironment {
     );
     const seawallMat = resources.trackMaterial(
       new THREE.MeshStandardMaterial({
-        color: "#94a3b8",
-        roughness: 0.82,
-        metalness: 0.08,
+        color: look.seawall.color,
+        roughness: look.seawall.roughness,
+        metalness: look.seawall.metalness,
       })
     );
     const seawall = new THREE.Mesh(seawallGeo, seawallMat);
@@ -139,8 +147,8 @@ export class WorldEnvironment {
     );
     const grassApronMat = resources.trackMaterial(
       new THREE.MeshStandardMaterial({
-        color: "#4d8b55",
-        roughness: 0.92,
+        color: look.grassApron.color,
+        roughness: look.grassApron.roughness,
       })
     );
     const grassApron = new THREE.Mesh(grassApronGeo, grassApronMat);
@@ -152,8 +160,8 @@ export class WorldEnvironment {
     const hillGeo = resources.trackGeometry(new THREE.ConeGeometry(1, 1, 7));
     const hillMat = resources.trackMaterial(
       new THREE.MeshStandardMaterial({
-        color: "#ffffff",
-        roughness: 0.9,
+        color: look.hill.color,
+        roughness: look.hill.roughness,
         flatShading: true,
       })
     );
@@ -180,7 +188,7 @@ export class WorldEnvironment {
       this.dummy.updateMatrix();
       hillMesh.setMatrixAt(i, this.dummy.matrix);
 
-      color.set(rng.pick(["#3f7d58", "#4d8b55", "#3b6e5c", "#528c63"]));
+      color.set(rng.pick(look.hillColors));
       hillMesh.setColorAt(i, color);
     }
     hillMesh.instanceMatrix.needsUpdate = true;
@@ -191,13 +199,13 @@ export class WorldEnvironment {
     const cloudCount = 48;
     this.cloudMaterial = resources.trackMaterial(
       new THREE.MeshStandardMaterial({
-        color: "#ffffff",
+        color: look.cloud.color,
         vertexColors: true,
-        roughness: 1,
-        metalness: 0,
+        roughness: look.cloud.roughness,
+        metalness: look.cloud.metalness,
         // Self-lit a little so clouds stay bright and soft instead of grey in shade
-        emissive: new THREE.Color("#ffffff"),
-        emissiveIntensity: 0.3,
+        emissive: new THREE.Color(look.cloud.emissive),
+        emissiveIntensity: look.cloud.emissiveIntensity,
       })
     );
 
