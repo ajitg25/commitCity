@@ -75,7 +75,16 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
   `theme.festive.glowDay/glowNight`. tests/festiveGlow.test.ts. Checked by eye: overview and zoomed in at
   night, overview by day, and the default theme at night (no change).
 
-## Status: FINISHED (Christmas theme complete). 117 tests pass, `npm run typecheck` clean, `npm run build` OK.
+- Santa's sleigh (feature `santaSleigh`, after the InstaBox run): replaces the helicopter in the Christmas
+  theme only. The helicopter's path maths moved unchanged into game/entities/flightRoute.ts and both use it;
+  tests/helicopterRoute.test.ts holds positions recorded before the move. SantaSleigh.ts places each of the
+  nine reindeer on the route separately (three InstancedMesh), plus reins, lights, Rudolph's nose and a
+  sparkle trail (Points, via createGlow in festiveGlow.ts). Models: game/assets/sleighModels.ts.
+  AudioSystem plays sleigh bells made in code instead of the rotor (World.aircraftSound). The loading
+  screen's CSS helicopter is unchanged. Checked by eye: close up by day and night on a temporary page, and
+  from the overview at night; the bells have not been listened to.
+
+## Status: FINISHED (Christmas theme complete). 124 tests pass, `npm run typecheck` clean. `npm run build` was last run before the night lights and the sleigh.
 
 ## Checked by eye (demo/03-*.png, 1440x900, headless Chromium + software WebGL, overview camera only)
 - default day/night, christmas day/night. Default looks as before. Christmas: snowy ground and

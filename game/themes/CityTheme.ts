@@ -96,6 +96,8 @@ export interface ThemeFeatures {
   plazaTree: boolean;
   /** Build sagging instanced string lights between neighbouring streetlights. */
   stringLights: boolean;
+  /** Santa's sleigh flies the city route instead of the helicopter. */
+  santaSleigh: boolean;
 }
 
 /** Christmas lights: palette and how bright they are by day and at night. Used only when a light feature is on. */

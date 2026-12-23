@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { FOUNDER } from "@/constants/founder";
-import type { CityHelicopter } from "@/game/entities/CityHelicopter";
+import type { CityAircraft } from "@/game/entities/CityHelicopter";
 import type { FounderBlimp } from "@/game/entities/FounderBlimp";
 import { trackFounderProfileClick } from "@/lib/analytics/events";
 import type { TowerRenderer } from "@/game/rendering/TowerRenderer";
@@ -25,7 +25,7 @@ export class InteractionSystem {
   private camera: THREE.Camera;
   private towerRenderer: TowerRenderer | null = null;
   private founderBlimp: FounderBlimp | null = null;
-  private cityHelicopter: CityHelicopter | null = null;
+  private cityHelicopter: CityAircraft | null = null;
   private overHelicopter = false;
   private callbacks: InteractionCallbacks;
 
@@ -62,7 +62,7 @@ export class InteractionSystem {
     this.founderBlimp = blimp;
   }
 
-  setCityHelicopter(helicopter: CityHelicopter | null): void {
+  setCityHelicopter(helicopter: CityAircraft | null): void {
     this.cityHelicopter = helicopter;
     this.setOverHelicopter(false);
   }

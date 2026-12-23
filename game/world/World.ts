@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { GAME_CONFIG } from "@/config/game";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import { FounderBlimp } from "@/game/entities/FounderBlimp";
-import { CityHelicopter } from "@/game/entities/CityHelicopter";
+import { CityHelicopter, type CityAircraft } from "@/game/entities/CityHelicopter";
+import { SantaSleigh } from "@/game/entities/SantaSleigh";
 import { PedestrianSystem } from "@/game/entities/Pedestrian";
 import { VehicleSystem } from "@/game/entities/Vehicle";
 import { createCityEnvironmentMeshes } from "@/game/rendering/InstancedBuildings";
@@ -16,6 +17,7 @@ import { MAX_SNOW_FLAKES } from "@/game/rendering/snowfall";
 import { TowerLabels } from "@/game/rendering/TowerLabels";
 import { TowerRenderer } from "@/game/rendering/TowerRenderer";
 import { defaultTheme } from "@/game/themes/defaultTheme";
+import type { AircraftSound } from "@/game/systems/AudioSystem";
 import type { CityTheme } from "@/game/themes/CityTheme";
 import { WorldEnvironment } from "@/game/world/Environment";
 import type { CityWorldData } from "@/types/game";
@@ -33,7 +35,9 @@ export class World {
   readonly vehicles: VehicleSystem;
   readonly pedestrians: PedestrianSystem;
   readonly founderBlimp: FounderBlimp;
-  readonly cityHelicopter: CityHelicopter;
+  /** The helicopter, or Santa's sleigh in the Christmas theme. */
+  readonly cityHelicopter: CityAircraft;
+  readonly aircraftSound: AircraftSound;
   /** Only built when the theme turns falling snow on. */
   readonly fallingSnow: FallingSnow | null = null;
 
@@ -103,7 +107,10 @@ export class World {
     this.founderBlimp = new FounderBlimp(worldData, this.resources);
     this.root.add(this.founderBlimp.group);
 
-    this.cityHelicopter = new CityHelicopter(worldData, this.resources);
+    this.aircraftSound = theme.features.santaSleigh ? "bells" : "rotor";
+    this.cityHelicopter = theme.features.santaSleigh
+      ? new SantaSleigh(worldData, this.materials, this.resources)
+      : new CityHelicopter(worldData, this.resources);
     this.root.add(this.cityHelicopter.group);
 
     if (theme.features.fallingSnow) {

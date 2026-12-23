@@ -277,7 +277,8 @@ export class Game {
         this.audioSystem.updateHelicopter(
           this.cameraManager.camera,
           this.activeWorld.cityHelicopter.group.position,
-          this.helicopterHovered
+          this.helicopterHovered,
+          this.activeWorld.aircraftSound
         );
       }
       this.sceneManager.render(this.cameraManager.camera);

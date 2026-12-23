@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { ResourceManager } from "@/game/core/ResourceManager";
+import { getFestiveMaterials } from "./festiveLights";
 import type { CityMaterialSet } from "./Materials";
 
 /** Glow width in world units for each light group, by the name of its mesh. */
@@ -16,12 +17,13 @@ const STAR_GLOW_COLOR = "#a8671a";
 
 const VERTEX_SHADER = /* glsl */ `
   attribute vec3 glowColor;
+  attribute float glowFade;
   uniform float uSize;
   uniform float uMinPixels;
   uniform float uViewHeight;
   varying vec3 vColor;
   void main() {
-    vColor = glowColor;
+    vColor = glowColor * glowFade;
     vec4 view = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * view;
     // Test depth a little nearer the camera, so the surface a bulb sits on does not cut its glow in half
@@ -44,12 +46,12 @@ const FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
-function createGlowMaterial(size: number, resources: ResourceManager): THREE.ShaderMaterial {
+function createGlowMaterial(size: number, minPixels: number, resources: ResourceManager): THREE.ShaderMaterial {
   return resources.trackMaterial(
     new THREE.ShaderMaterial({
       uniforms: {
         uSize: { value: size },
-        uMinPixels: { value: GLOW_MIN_PIXELS },
+        uMinPixels: { value: minPixels },
         uViewHeight: { value: 900 },
         uStrength: { value: 0 },
       },
@@ -63,38 +65,62 @@ function createGlowMaterial(size: number, resources: ResourceManager): THREE.Sha
   );
 }
 
-/** One glow point per bulb of an instanced mesh (or one for a plain mesh), in the mesh's own space. */
-function createGlowPoints(mesh: THREE.Mesh, size: number, resources: ResourceManager): THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial> {
+export type GlowPoints = THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
+
+export interface GlowOptions {
+  name: string;
+  positions: THREE.Vector3[];
+  /** One colour per position. */
+  colors: THREE.Color[];
+  /** Width in world units. */
+  size: number;
+  /** Smallest width on screen, in CSS pixels. */
+  minPixels?: number;
+}
+
+/** A set of soft halos drawn as one Points object. `glowFade` (0 to 1) dims single halos. */
+export function createGlow({ name, positions, colors, size, minPixels = GLOW_MIN_PIXELS }: GlowOptions, resources: ResourceManager): GlowPoints {
+  const geometry = resources.trackGeometry(new THREE.BufferGeometry());
+  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(positions.flatMap((p) => p.toArray())), 3));
+  geometry.setAttribute("glowColor", new THREE.BufferAttribute(new Float32Array(colors.flatMap((c) => c.toArray())), 3));
+  geometry.setAttribute("glowFade", new THREE.BufferAttribute(new Float32Array(positions.length).fill(1), 1));
+
+  const material = createGlowMaterial(size, minPixels, resources);
+  const points = new THREE.Points(geometry, material);
+  points.name = name;
+  const buffer = new THREE.Vector2();
+  points.onBeforeRender = (renderer) => {
+    renderer.getDrawingBufferSize(buffer);
+    material.uniforms.uViewHeight.value = buffer.y;
+    material.uniforms.uMinPixels.value = minPixels * renderer.getPixelRatio();
+  };
+  return points;
+}
+
+/** Lets LightingSystem fade a glow between day and night. */
+export function registerGlow(glow: THREE.ShaderMaterial, materials: CityMaterialSet, resources: ResourceManager): void {
+  const festive = getFestiveMaterials(materials, resources);
+  (festive.glows ??= []).push(glow);
+}
+
+/** One halo per bulb of an instanced mesh (or one for a plain mesh), in the mesh's own space. */
+function glowForMesh(mesh: THREE.Mesh, size: number, resources: ResourceManager): GlowPoints {
   const instanced = mesh instanceof THREE.InstancedMesh ? mesh : null;
-  const count = instanced ? instanced.count : 1;
-  const positions = new Float32Array(count * 3);
-  const colors = new Float32Array(count * 3);
+  const positions: THREE.Vector3[] = [];
+  const colors: THREE.Color[] = [];
   const matrix = new THREE.Matrix4();
-  const position = new THREE.Vector3();
-  const color = new THREE.Color(STAR_GLOW_COLOR);
-  for (let i = 0; i < count; i += 1) {
+  for (let i = 0; i < (instanced?.count ?? 1); i += 1) {
+    const position = new THREE.Vector3();
+    const color = new THREE.Color(STAR_GLOW_COLOR);
     if (instanced) {
       instanced.getMatrixAt(i, matrix);
       position.setFromMatrixPosition(matrix);
       if (instanced.instanceColor) instanced.getColorAt(i, color);
     }
-    position.toArray(positions, i * 3);
-    color.toArray(colors, i * 3);
+    positions.push(position);
+    colors.push(color);
   }
-  const geometry = resources.trackGeometry(new THREE.BufferGeometry());
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute("glowColor", new THREE.BufferAttribute(colors, 3));
-
-  const material = createGlowMaterial(size, resources);
-  const points = new THREE.Points(geometry, material);
-  points.name = `${mesh.name}Glow`;
-  const buffer = new THREE.Vector2();
-  points.onBeforeRender = (renderer) => {
-    renderer.getDrawingBufferSize(buffer);
-    material.uniforms.uViewHeight.value = buffer.y;
-    material.uniforms.uMinPixels.value = GLOW_MIN_PIXELS * renderer.getPixelRatio();
-  };
-  return points;
+  return createGlow({ name: `${mesh.name}Glow`, positions, colors, size }, resources);
 }
 
 /**
@@ -103,13 +129,11 @@ function createGlowPoints(mesh: THREE.Mesh, size: number, resources: ResourceMan
  */
 export function addFestiveGlow(root: THREE.Object3D, materials: CityMaterialSet, resources: ResourceManager): void {
   if (!materials.festive) return;
-  const glows: THREE.ShaderMaterial[] = [];
   for (const [name, size] of Object.entries(GLOW_SIZES)) {
     const mesh = root.getObjectByName(name);
     if (!(mesh instanceof THREE.Mesh)) continue;
-    const points = createGlowPoints(mesh, size, resources);
+    const points = glowForMesh(mesh, size, resources);
     mesh.add(points);
-    glows.push(points.material);
+    registerGlow(points.material, materials, resources);
   }
-  materials.festive.glows = glows;
 }

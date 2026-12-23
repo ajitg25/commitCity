@@ -15,6 +15,9 @@ const smooth = (edge0: number, edge1: number, x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
+/** What the aircraft on the city route sounds like. */
+export type AircraftSound = "rotor" | "bells";
+
 interface HelicopterVoice {
   ctx: AudioContext;
   out: GainNode;
@@ -108,7 +111,7 @@ export class AudioSystem {
    * Made in code (no sound file). Costs one distance check per frame; the audio graph is idle
    * and suspended the rest of the time.
    */
-  updateHelicopter(camera: THREE.PerspectiveCamera, position: THREE.Vector3, hovered: boolean): void {
+  updateHelicopter(camera: THREE.PerspectiveCamera, position: THREE.Vector3, hovered: boolean, sound: AircraftSound = "rotor"): void {
     if (this.disposed) return;
     this.heliOffset.subVectors(position, camera.position);
     const distance = this.heliOffset.length();
@@ -129,7 +132,7 @@ export class AudioSystem {
     this.heliIdleSince = 0;
     if (typeof navigator !== "undefined" && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
 
-    const voice = this.heli ?? this.buildHelicopter();
+    const voice = this.heli ?? (sound === "bells" ? this.buildBells() : this.buildHelicopter());
     if (!voice) return;
     if (voice.ctx.state === "suspended") void voice.ctx.resume();
 
@@ -196,6 +199,42 @@ export class AudioSystem {
     noise.start();
     thump.start();
     beat.start();
+
+    this.heli = { ctx, out, pan };
+    return this.heli;
+  }
+
+  /** Sleigh bells: a two-second loop of soft jingles in a trotting rhythm, made in code. */
+  private buildBells(): HelicopterVoice | null {
+    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return null;
+    const ctx = new Ctor();
+    const rate = ctx.sampleRate;
+    const length = rate * 2;
+    const buffer = ctx.createBuffer(1, length, rate);
+    const data = buffer.getChannelData(0);
+    const partials = [2637, 3520, 4186, 5274, 6645];
+    for (let hit = 0; hit < 8; hit += 1) {
+      const start = Math.floor((hit / 8) * length);
+      const loud = hit % 2 === 0 ? 0.075 : 0.045;
+      partials.forEach((frequency, k) => {
+        const detune = 1 + ((hit * 7 + k * 3) % 5) * 0.006;
+        const decay = 9 + k * 3;
+        for (let i = 0; i < rate * 0.6; i += 1) {
+          const time = i / rate;
+          // Wraps round the loop, so the last jingle rings into the first
+          data[(start + i) % length] += loud * Math.min(1, time * 400) * Math.exp(-time * decay) * Math.sin(2 * Math.PI * frequency * detune * time);
+        }
+      });
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const out = ctx.createGain();
+    out.gain.value = 0;
+    const pan = ctx.createStereoPanner();
+    source.connect(out).connect(pan).connect(ctx.destination);
+    source.start();
 
     this.heli = { ctx, out, pan };
     return this.heli;

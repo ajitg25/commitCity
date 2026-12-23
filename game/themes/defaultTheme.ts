@@ -279,5 +279,5 @@ export const defaultTheme: CityTheme = {
     glowDay: 0.12,
     glowNight: 1,
   },
-  features: { santaHats: false, snowCaps: false, fallingSnow: false, treeSnow: false, treeLights: false, plazaTree: false, stringLights: false },
+  features: { santaHats: false, snowCaps: false, fallingSnow: false, treeSnow: false, treeLights: false, plazaTree: false, stringLights: false, santaSleigh: false },
 };
