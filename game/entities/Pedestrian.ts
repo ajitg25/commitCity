@@ -24,7 +24,7 @@ const STRIDE_RATE = 3.4;
 const LEG_SWING = 0.6;
 const ARM_SWING = 0.5;
 
-const SHIRT_COLORS = [
+export const SHIRT_COLORS = [
   "#f8fafc",
   "#fde047",
   "#60a5fa",
@@ -37,7 +37,7 @@ const SHIRT_COLORS = [
   "#64748b",
 ] as const;
 
-const PANTS_COLORS = [
+export const PANTS_COLORS = [
   "#1e293b",
   "#334155",
   "#1e3a8a",
@@ -46,7 +46,7 @@ const PANTS_COLORS = [
   "#3f3f46",
 ] as const;
 
-const SKIN_TONES = [
+export const SKIN_TONES = [
   "#f5d0b0",
   "#e8b48a",
   "#d29a6a",
@@ -55,7 +55,7 @@ const SKIN_TONES = [
   "#52331f",
 ] as const;
 
-const HAIR_COLORS = [
+export const HAIR_COLORS = [
   "#1f1a17",
   "#3b2a20",
   "#6b4423",
@@ -64,6 +64,31 @@ const HAIR_COLORS = [
   "#8a8a8a",
   "#9b2c2c",
 ] as const;
+
+export interface PedestrianColors {
+  shirt: string;
+  skin: string;
+  hair: string;
+  pants: string;
+}
+
+/**
+ * Picks one person's colours. The draw order (shirt, skin, hair, pants) is part of
+ * the look: the city's single random stream continues after it, so never reorder.
+ */
+export function pickPedestrianColors(rng: SeededRandom): PedestrianColors {
+  return {
+    shirt: rng.pick(SHIRT_COLORS),
+    skin: rng.pick(SKIN_TONES),
+    hair: rng.pick(HAIR_COLORS),
+    pants: rng.pick(PANTS_COLORS),
+  };
+}
+
+/** Same choice from a bare seed, for tests and tools. */
+export function pedestrianColorsForSeed(seed: number | string): PedestrianColors {
+  return pickPedestrianColors(new SeededRandom(seed));
+}
 
 /**
  * Lightweight instanced pedestrians strolling along block perimeters and parks.
@@ -131,10 +156,11 @@ export class PedestrianSystem {
         stridePhase: rng.range(0, Math.PI * 2),
       });
 
-      shirt.set(rng.pick(SHIRT_COLORS));
-      skin.set(rng.pick(SKIN_TONES));
-      hair.set(rng.pick(HAIR_COLORS));
-      pants.set(rng.pick(PANTS_COLORS));
+      const picked = pickPedestrianColors(rng);
+      shirt.set(picked.shirt);
+      skin.set(picked.skin);
+      hair.set(picked.hair);
+      pants.set(picked.pants);
 
       this.torsoMesh.setColorAt(i, shirt);
       this.headMesh.setColorAt(i, skin);
