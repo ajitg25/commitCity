@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { PERSON_JOINTS, createPersonModel } from "@/game/assets/trafficModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
+import { defaultTheme } from "@/game/themes/defaultTheme";
+import type { CityTheme, PedestrianLook } from "@/game/themes/CityTheme";
 import type { CityMaterialSet } from "@/game/rendering/Materials";
 import type { CityWorldData } from "@/types/game";
 
@@ -24,28 +26,6 @@ const STRIDE_RATE = 3.4;
 const LEG_SWING = 0.6;
 const ARM_SWING = 0.5;
 
-export const SHIRT_COLORS = [
-  "#f8fafc",
-  "#fde047",
-  "#60a5fa",
-  "#f472b6",
-  "#4ade80",
-  "#fb923c",
-  "#a78bfa",
-  "#ef4444",
-  "#14b8a6",
-  "#64748b",
-] as const;
-
-export const PANTS_COLORS = [
-  "#1e293b",
-  "#334155",
-  "#1e3a8a",
-  "#44403c",
-  "#78716c",
-  "#3f3f46",
-] as const;
-
 export const SKIN_TONES = [
   "#f5d0b0",
   "#e8b48a",
@@ -55,15 +35,11 @@ export const SKIN_TONES = [
   "#52331f",
 ] as const;
 
-export const HAIR_COLORS = [
-  "#1f1a17",
-  "#3b2a20",
-  "#6b4423",
-  "#a9743a",
-  "#d9b86c",
-  "#8a8a8a",
-  "#9b2c2c",
-] as const;
+/** Today's palettes live in defaultTheme; these names stay for tests and tools. */
+export const SHIRT_COLORS = defaultTheme.pedestrian.shirt;
+export const PANTS_COLORS = defaultTheme.pedestrian.pants;
+export const HAIR_COLORS = defaultTheme.pedestrian.hair;
+const DEFAULT_PALETTE: PedestrianLook = defaultTheme.pedestrian;
 
 export interface PedestrianColors {
   shirt: string;
@@ -76,12 +52,15 @@ export interface PedestrianColors {
  * Picks one person's colours. The draw order (shirt, skin, hair, pants) is part of
  * the look: the city's single random stream continues after it, so never reorder.
  */
-export function pickPedestrianColors(rng: SeededRandom): PedestrianColors {
+export function pickPedestrianColors(
+  rng: SeededRandom,
+  palette: PedestrianLook = DEFAULT_PALETTE
+): PedestrianColors {
   return {
-    shirt: rng.pick(SHIRT_COLORS),
-    skin: rng.pick(SKIN_TONES),
-    hair: rng.pick(HAIR_COLORS),
-    pants: rng.pick(PANTS_COLORS),
+    shirt: rng.pick(palette.shirt),
+    skin: rng.pick(SKIN_TONES), // skin tones never change in any theme
+    hair: rng.pick(palette.hair),
+    pants: rng.pick(palette.pants),
   };
 }
 
@@ -114,7 +93,8 @@ export class PedestrianSystem {
     world: CityWorldData,
     count: number,
     materials: CityMaterialSet,
-    resources: ResourceManager
+    resources: ResourceManager,
+    theme: CityTheme = defaultTheme
   ) {
     this.group.name = "Pedestrians";
     const rng = new SeededRandom(
@@ -156,7 +136,7 @@ export class PedestrianSystem {
         stridePhase: rng.range(0, Math.PI * 2),
       });
 
-      const picked = pickPedestrianColors(rng);
+      const picked = pickPedestrianColors(rng, theme.pedestrian);
       shirt.set(picked.shirt);
       skin.set(picked.skin);
       hair.set(picked.hair);
