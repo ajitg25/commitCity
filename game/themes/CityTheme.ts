@@ -92,6 +92,8 @@ export interface ThemeFeatures {
   treeSnow: boolean;
   /** Build small coloured instanced lights on the pine trees. */
   treeLights: boolean;
+  /** Build the one large decorated tree in the public square. */
+  plazaTree: boolean;
 }
 
 /** Christmas lights: palette and how bright they are by day and at night. Used only when a light feature is on. */

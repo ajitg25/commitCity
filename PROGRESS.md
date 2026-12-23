@@ -52,6 +52,13 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
   LightingSystem scales them day -> night using `theme.festive` (new CityTheme.festive block:
   palette, lightDay/lightNight, starDay/starNight; kept outside `lighting` so the locked fixture is untouched).
 
+- Phase 6c: plaza tree (feature `plazaTree`). Pure placement in game/rendering/plazaTreeLayout.ts
+  (placePlazaTree: ring search around the fountain, keeps >= 0.7 from the fountain basin (r 4.65),
+  inside the lawn, away from benches and the other trees; no randomness). Meshes in PlazaTree.ts:
+  trunk, one InstancedMesh of 4 cone tiers, one InstancedMesh of 64 bulbs, a gold extruded star.
+  Built by World via createPlazaTree. NOTE: the city has no benches at all (only a code comment
+  mentions them), so `benches` in PlazaObstacles is an empty hook.
+
 ## Next
 STOPPED at the Phase 3 CHECKPOINT. Exact next step: Phase 4 (not specified yet; wait for the
 user's instructions). Suggested before that: look at ?theme=christmas in a real browser

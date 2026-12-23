@@ -8,6 +8,7 @@ import { VehicleSystem } from "@/game/entities/Vehicle";
 import { createCityEnvironmentMeshes } from "@/game/rendering/InstancedBuildings";
 import { createInstancedTrees } from "@/game/rendering/InstancedTrees";
 import { createCityMaterials, type CityMaterialSet } from "@/game/rendering/Materials";
+import { createPlazaTree } from "@/game/rendering/PlazaTree";
 import { FallingSnow } from "@/game/rendering/FallingSnow";
 import { MAX_SNOW_FLAKES } from "@/game/rendering/snowfall";
 import { TowerLabels } from "@/game/rendering/TowerLabels";
@@ -61,6 +62,9 @@ export class World {
       theme
     );
     this.root.add(treeGroup);
+
+    const plazaTree = createPlazaTree(worldData, this.materials, this.resources, theme);
+    if (plazaTree) this.root.add(plazaTree);
 
     this.towerRenderer = new TowerRenderer(
       worldData.towers,
