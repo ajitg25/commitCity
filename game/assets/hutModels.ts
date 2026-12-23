@@ -17,6 +17,19 @@ export const HUT_MODEL_HEIGHT = 0.8;
 /** House width relative to the plot footprint. */
 export const HUT_PLOT_RATIO = 1.25;
 
+/**
+ * Gable roof of the hut in model space: two slopes meeting at a ridge along X.
+ * Checked against hutModels.json in tests/snowCaps.test.ts.
+ */
+export const HUT_ROOF = {
+  /** Half the roof length along the ridge (X). */
+  halfLength: 0.46,
+  /** Z of the eaves, either side of the ridge. */
+  eaveZ: 0.37,
+  eaveY: 0.47,
+  ridgeY: 0.77,
+} as const;
+
 export interface HutModelGeometry {
   hut: THREE.BufferGeometry;
   glow: THREE.BufferGeometry;

@@ -19,6 +19,7 @@ import type { CityMaterialSet } from "./Materials";
 import {
   applySnowCap,
   createSnowCapMesh,
+  createHutSnowGeometry,
   createSnowRingGeometry,
   TOWER_CAP_HOLE,
   towerSnowCap,
@@ -111,6 +112,8 @@ export class TowerRenderer {
   private detailLayers: DetailLayer[] = [];
   private hutMesh: THREE.InstancedMesh | null = null;
   private hutGlowMesh: THREE.InstancedMesh | null = null;
+  /** Snow lying on each hut's pitched roof; shares the hut's instance matrices. */
+  private hutSnowMesh: THREE.InstancedMesh | null = null;
   private hutIndices: number[] = [];
   /** One thin white box per non-hut tower; null unless the theme turns snow caps on. */
   private snowMesh: THREE.InstancedMesh | null = null;
@@ -293,6 +296,16 @@ export class TowerRenderer {
       );
       this.hutGlowMesh.userData.resolveIndex = (id: number) => this.hutIndices[id];
       this.group.add(this.hutGlowMesh);
+
+      if (this.snowEnabled) {
+        this.hutSnowMesh = createSnowCapMesh(
+          hutIds.length,
+          resources,
+          "HutSnowCaps",
+          createHutSnowGeometry()
+        );
+        this.group.add(this.hutSnowMesh);
+      }
     }
 
     if (boxIds.length > 0) {
@@ -529,7 +542,9 @@ export class TowerRenderer {
         dummy.updateMatrix();
         this.hutMesh!.setMatrixAt(localIdx, dummy.matrix);
         this.hutGlowMesh!.setMatrixAt(localIdx, dummy.matrix);
+        this.hutSnowMesh?.setMatrixAt(localIdx, dummy.matrix);
       });
+      if (this.hutSnowMesh) this.hutSnowMesh.instanceMatrix.needsUpdate = true;
       this.hutMesh.instanceMatrix.needsUpdate = true;
       this.hutGlowMesh.instanceMatrix.needsUpdate = true;
     }

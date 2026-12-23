@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
+import { HUT_ROOF, createHutModel } from "@/game/assets/hutModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import { generateCityWorld } from "@/game/generation/CityGenerator";
 import { createCityEnvironmentMeshes } from "@/game/rendering/InstancedBuildings";
@@ -9,10 +10,12 @@ import {
   SNOW_CAP_OVERHANG,
   SNOW_CAP_THICKNESS,
   TOWER_CAP_HOLE,
+  createHutSnowGeometry,
   createSnowRingGeometry,
   crownHalfExtent,
   fillerRoofTopY,
   fillerSnowCap,
+  hutSnowProfile,
   towerCapHoleHalfExtent,
   towerSnowCap,
 } from "@/game/rendering/snowCaps";
@@ -185,5 +188,87 @@ describe("tower snow ring around the crown", () => {
     // Crown footprint (half width in world units) lies inside the ring's hole for every tower
     const solid = world.towers.filter((t) => !isHutTower(t));
     expect(snow.count).toBe(solid.length);
+  });
+});
+
+describe("hut snow", () => {
+  const huts = world.towers.map((t, i) =>
+    i < 3 ? { ...t, developer: { ...t.developer, publicCommits: 0 } } : t
+  );
+
+  /** Signed height above the roof plane of the slope that contains (z, y) side `side`. */
+  const slope = (side: 1 | -1) => {
+    const run = HUT_ROOF.eaveZ;
+    const rise = HUT_ROOF.ridgeY - HUT_ROOF.eaveY;
+    const len = Math.hypot(run, rise);
+    const n = new THREE.Vector2((side * rise) / len, run / len);
+    const origin = new THREE.Vector2(0, HUT_ROOF.ridgeY);
+    return (z: number, y: number) => n.dot(new THREE.Vector2(z, y).sub(origin));
+  };
+
+  it("uses roof numbers that match the hut model", () => {
+    const { hut } = createHutModel();
+    const pos = hut.getAttribute("position");
+    const nrm = hut.getAttribute("normal");
+    let roofVerts = 0;
+    for (let i = 0; i < pos.count; i++) {
+      if (nrm.getY(i) > 0.5 && nrm.getY(i) < 0.99) {
+        roofVerts++;
+        expect(Math.abs(pos.getX(i))).toBeCloseTo(HUT_ROOF.halfLength, 6);
+        expect([HUT_ROOF.ridgeY, HUT_ROOF.eaveY].some((y) => Math.abs(pos.getY(i) - y) < 1e-6)).toBe(true);
+        // On the roof plane of its slope
+        const side = nrm.getZ(i) > 0 ? 1 : -1;
+        expect(slope(side)(pos.getZ(i), pos.getY(i))).toBeCloseTo(0, 5);
+      }
+    }
+    expect(roofVerts).toBe(12);
+  });
+
+  it("never dips below the roof and sits on it along both slopes", () => {
+    const profile = hutSnowProfile();
+    const lowers = profile.slice(0, 3);
+    const uppers = profile.slice(3);
+    for (const [z, y] of lowers) {
+      expect(Math.abs(slope(z >= 0 ? 1 : -1)(z, y))).toBeLessThan(1e-9);
+    }
+    for (const [z, y] of uppers) {
+      const side = z >= 0 ? 1 : -1;
+      expect(slope(side)(z, y)).toBeGreaterThan(0.04); // above the roof, not inside it
+    }
+    // The ridge cap clears both slopes
+    expect(slope(1)(0, profile[4][1])).toBeGreaterThan(0);
+    expect(slope(-1)(0, profile[4][1])).toBeGreaterThan(0);
+  });
+
+  it("keeps every snow vertex above or on the roof and within the roof's length", () => {
+    const geo = createHutSnowGeometry();
+    const pos = geo.getAttribute("position");
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      expect(Math.abs(x)).toBeLessThanOrEqual(HUT_ROOF.halfLength + 0.0101);
+      expect(Math.abs(z)).toBeLessThanOrEqual(HUT_ROOF.eaveZ + 0.05);
+      // Roof height at this z; snow is never lower
+      const roofY = HUT_ROOF.ridgeY - (Math.abs(z) / HUT_ROOF.eaveZ) * (HUT_ROOF.ridgeY - HUT_ROOF.eaveY);
+      if (Math.abs(z) <= HUT_ROOF.eaveZ) expect(y).toBeGreaterThanOrEqual(roofY - 1e-6);
+    }
+  });
+
+  it("builds one snow instance per hut, with the hut's own matrix, and none by default", () => {
+    const renderer = new TowerRenderer(huts, materials, new ResourceManager(), christmasTheme);
+    const snow = meshNamed(renderer.group, "HutSnowCaps")!;
+    const hutMesh = (renderer as unknown as { hutMesh: THREE.InstancedMesh }).hutMesh;
+    expect(snow.count).toBe(3);
+    for (const stage of [0, 1]) {
+      if (stage) renderer.update(5, 5); // grown
+      for (let i = 0; i < 3; i++) {
+        const a = new THREE.Matrix4();
+        const b = new THREE.Matrix4();
+        snow.getMatrixAt(i, a);
+        hutMesh.getMatrixAt(i, b);
+        expect(a.equals(b)).toBe(true);
+      }
+    }
+    const plain = new TowerRenderer(huts, materials, new ResourceManager(), defaultTheme);
+    expect(meshNamed(plain.group, "HutSnowCaps")).toBeNull();
   });
 });

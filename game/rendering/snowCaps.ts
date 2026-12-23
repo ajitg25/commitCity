@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { HUT_ROOF } from "@/game/assets/hutModels";
 import type { ResourceManager } from "@/game/core/ResourceManager";
 
 /** Snow caps are one shared unit box, scaled per roof: centre position plus size. */
@@ -132,4 +133,46 @@ export function createSnowCapMesh(
   mesh.name = name;
   mesh.receiveShadow = true;
   return mesh;
+}
+
+/** How far the hut's snow rises above its roof, in hut model units (the roof is 0.8 high). */
+export const HUT_SNOW_THICKNESS = 0.05;
+/** The snow runs a hair past the gable ends so it never z-fights with the end walls. */
+export const HUT_SNOW_END_OVERHANG = 0.01;
+
+/**
+ * Cross-section (z, y) of the snow on the hut's gable roof, as a closed polygon. The lower edge
+ * follows the roof exactly (eave, ridge, eave); the upper edge is the same line pushed
+ * `thickness` along each slope's normal, so the snow lies on the roof and never dips into it.
+ */
+export function hutSnowProfile(thickness: number = HUT_SNOW_THICKNESS): [number, number][] {
+  const { eaveZ, eaveY, ridgeY } = HUT_ROOF;
+  const run = eaveZ;
+  const rise = ridgeY - eaveY;
+  const len = Math.hypot(run, rise);
+  // Outward normal of the +Z slope in (z, y); the -Z slope mirrors it
+  const nz = rise / len;
+  const ny = run / len;
+  const ridgeLift = thickness / ny; // vertical offset of the ridge line
+  return [
+    [-eaveZ, eaveY],
+    [0, ridgeY],
+    [eaveZ, eaveY],
+    [eaveZ + thickness * nz, eaveY + thickness * ny],
+    [0, ridgeY + ridgeLift],
+    [-eaveZ - thickness * nz, eaveY + thickness * ny],
+  ];
+}
+
+/** Hut-space geometry for the snow on the pitched roof; share the hut's instance matrices. */
+export function createHutSnowGeometry(): THREE.BufferGeometry {
+  const profile = hutSnowProfile();
+  const shape = new THREE.Shape(profile.map(([z, y]) => new THREE.Vector2(z, y)));
+  const length = (HUT_ROOF.halfLength + HUT_SNOW_END_OVERHANG) * 2;
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
+  // Shape is drawn in (z, y) and extruded along its own z; turn that into (x along the ridge)
+  geometry.rotateY(-Math.PI / 2); // shape x -> world z, extrusion -> world x
+  geometry.translate(length / 2, 0, 0);
+  geometry.computeVertexNormals();
+  return geometry;
 }
