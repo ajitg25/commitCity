@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { PERSON_JOINTS, createPersonModel } from "@/game/assets/trafficModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
+import { createSantaHatGeometry } from "@/game/entities/santaHat";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
 import { defaultTheme } from "@/game/themes/defaultTheme";
 import type { CityTheme, PedestrianLook } from "@/game/themes/CityTheme";
@@ -79,6 +80,8 @@ export class PedestrianSystem {
   private torsoMesh: THREE.InstancedMesh;
   private headMesh: THREE.InstancedMesh;
   private hairMesh: THREE.InstancedMesh;
+  /** One Santa hat per person, sharing the head transform. Null unless the theme turns hats on. */
+  readonly hatMesh: THREE.InstancedMesh | null = null;
   /** Two instances per person: index 2i is left, 2i + 1 is right. */
   private legMesh: THREE.InstancedMesh;
   private armMesh: THREE.InstancedMesh;
@@ -117,6 +120,9 @@ export class PedestrianSystem {
     this.hairMesh = make(model.hair, count);
     this.legMesh = make(model.legs, count * 2);
     this.armMesh = make(model.arms, count * 2);
+    if (theme.features.santaHats) {
+      this.hatMesh = make(createSantaHatGeometry(), count);
+    }
 
     const shirt = new THREE.Color();
     const skin = new THREE.Color();
@@ -218,6 +224,7 @@ export class PedestrianSystem {
       this.torsoMesh.setMatrixAt(i, this.base.matrix);
       this.headMesh.setMatrixAt(i, this.base.matrix);
       this.hairMesh.setMatrixAt(i, this.base.matrix);
+      this.hatMesh?.setMatrixAt(i, this.base.matrix);
 
       const { hipX, hipY, shoulderX, shoulderY } = PERSON_JOINTS;
       this.setLimb(this.legMesh, i * 2, -hipX, hipY, swing * LEG_SWING);
@@ -232,5 +239,11 @@ export class PedestrianSystem {
     this.hairMesh.instanceMatrix.needsUpdate = true;
     this.legMesh.instanceMatrix.needsUpdate = true;
     this.armMesh.instanceMatrix.needsUpdate = true;
+    if (this.hatMesh) this.hatMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Head instances, exposed so tests can check other parts follow them. */
+  get heads(): THREE.InstancedMesh {
+    return this.headMesh;
   }
 }
