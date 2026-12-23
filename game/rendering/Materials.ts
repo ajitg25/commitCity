@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { lookParams } from "@/game/themes/materialLook";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import { defaultTheme } from "@/game/themes/defaultTheme";
 import type {
@@ -120,18 +121,6 @@ function createWindowTextures(
   emissiveMap.colorSpace = THREE.SRGBColorSpace;
 
   return { map, emissiveMap };
-}
-
-/** Only the fields a theme actually sets, so three.js never sees `undefined`. */
-function lookParams(look: MaterialLook) {
-  const params: Record<string, unknown> = {};
-  if (look.color !== undefined) params.color = look.color;
-  if (look.roughness !== undefined) params.roughness = look.roughness;
-  if (look.metalness !== undefined) params.metalness = look.metalness;
-  if (look.emissive !== undefined) params.emissive = new THREE.Color(look.emissive);
-  if (look.emissiveIntensity !== undefined) params.emissiveIntensity = look.emissiveIntensity;
-  if (look.opacity !== undefined) params.opacity = look.opacity;
-  return params;
 }
 
 export function createCityMaterials(

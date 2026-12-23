@@ -27,6 +27,10 @@ Branch: instabox-demo/christmas. Never push. Run `npm test` and `npm run typeche
   instanced with the hut's own matrices (so it follows growth and rotation). HUT_ROOF in
   hutModels.ts holds the roof numbers; a test checks them against hutModels.json.
 
+- Phase 4c: lookParams moved to game/themes/materialLook.ts and now used by Materials.ts and
+  Environment.ts, so an unset MaterialLook field is never passed to three.js (tests/materialLook.test.ts).
+  Note: Materials.ts itself needs `document` (canvas window textures), so it is not unit-tested in node.
+
 ## Next
 STOPPED at the Phase 3 CHECKPOINT. Exact next step: Phase 4 (not specified yet; wait for the
 user's instructions). Suggested before that: look at ?theme=christmas in a real browser
@@ -37,5 +41,3 @@ user's instructions). Suggested before that: look at ?theme=christmas in a real 
 - Skin tones are not in CityTheme on purpose (SKIN_TONES constant in Pedestrian.ts).
 - pedestrianColorsForSeed(seed) is a standalone stream; in the city the colour picks are
   interleaved with other draws from one shared SeededRandom, so keep the draw order.
-- MaterialLook fields are optional in the type; a theme that omits e.g. roughness for an
-  ocean/seawall material would pass undefined to three.js (warning only).

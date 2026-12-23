@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { createCloudModel, type CloudVariant } from "@/game/assets/natureModels";
 import { ResourceManager } from "@/game/core/ResourceManager";
 import { SeededRandom, hashString } from "@/game/core/SeededRandom";
+import { lookParams } from "@/game/themes/materialLook";
 import { defaultTheme } from "@/game/themes/defaultTheme";
 import type { CityTheme } from "@/game/themes/CityTheme";
 
@@ -113,11 +114,7 @@ export class WorldEnvironment {
     // 3. Expansive Coastal Ocean Plane
     const oceanGeo = resources.trackGeometry(new THREE.PlaneGeometry(2000, 2000));
     this.waterMaterial = resources.trackMaterial(
-      new THREE.MeshStandardMaterial({
-        color: look.ocean.color,
-        roughness: look.ocean.roughness,
-        metalness: look.ocean.metalness,
-      })
+      new THREE.MeshStandardMaterial(lookParams(look.ocean))
     );
     const ocean = new THREE.Mesh(oceanGeo, this.waterMaterial);
     ocean.rotation.x = -Math.PI / 2;
@@ -131,11 +128,7 @@ export class WorldEnvironment {
       new THREE.BoxGeometry(islandSize, 2.3, islandSize)
     );
     const seawallMat = resources.trackMaterial(
-      new THREE.MeshStandardMaterial({
-        color: look.seawall.color,
-        roughness: look.seawall.roughness,
-        metalness: look.seawall.metalness,
-      })
+      new THREE.MeshStandardMaterial(lookParams(look.seawall))
     );
     const seawall = new THREE.Mesh(seawallGeo, seawallMat);
     seawall.position.y = -1.25;
@@ -146,10 +139,7 @@ export class WorldEnvironment {
       new THREE.BoxGeometry(islandSize - 4, 0.3, islandSize - 4)
     );
     const grassApronMat = resources.trackMaterial(
-      new THREE.MeshStandardMaterial({
-        color: look.grassApron.color,
-        roughness: look.grassApron.roughness,
-      })
+      new THREE.MeshStandardMaterial(lookParams(look.grassApron))
     );
     const grassApron = new THREE.Mesh(grassApronGeo, grassApronMat);
     grassApron.position.y = -0.18;
@@ -159,11 +149,7 @@ export class WorldEnvironment {
     // 5. Distant Stylized Coastal Hills / Neighboring Islands around the bay
     const hillGeo = resources.trackGeometry(new THREE.ConeGeometry(1, 1, 7));
     const hillMat = resources.trackMaterial(
-      new THREE.MeshStandardMaterial({
-        color: look.hill.color,
-        roughness: look.hill.roughness,
-        flatShading: true,
-      })
+      new THREE.MeshStandardMaterial({ ...lookParams(look.hill), flatShading: true })
     );
     const islandCount = 26;
     const hillMesh = new THREE.InstancedMesh(hillGeo, hillMat, islandCount);
@@ -199,13 +185,9 @@ export class WorldEnvironment {
     const cloudCount = 48;
     this.cloudMaterial = resources.trackMaterial(
       new THREE.MeshStandardMaterial({
-        color: look.cloud.color,
-        vertexColors: true,
-        roughness: look.cloud.roughness,
-        metalness: look.cloud.metalness,
         // Self-lit a little so clouds stay bright and soft instead of grey in shade
-        emissive: new THREE.Color(look.cloud.emissive),
-        emissiveIntensity: look.cloud.emissiveIntensity,
+        ...lookParams(look.cloud),
+        vertexColors: true,
       })
     );
 
