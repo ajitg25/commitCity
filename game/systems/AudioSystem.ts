@@ -4,6 +4,8 @@ const STORAGE_KEY = "gitropolis:sound-muted";
 const MUSIC_SRC = "/audio/city-beats.m4a";
 const MUSIC_VOLUME = 0.3;
 const FADE_SECONDS = 2.5;
+/** Events browsers accept as permission to start sound. pointerup/touchend/click cover phones, where pointerdown does not count. */
+const UNLOCK_EVENTS = ["pointerdown", "pointerup", "touchend", "click", "keydown"] as const;
 /** Helicopter is heard when the camera is within this range of it, or when the pointer is over it. */
 const HELI_NEAR = 25;
 const HELI_FAR = 70;
@@ -44,9 +46,15 @@ export class AudioSystem {
     } catch {
       this.muted = false;
     }
-    window.addEventListener("pointerdown", this.unlock);
-    window.addEventListener("keydown", this.unlock);
+    for (const name of UNLOCK_EVENTS) window.addEventListener(name, this.unlock);
     document.addEventListener("visibilitychange", this.handleVisibility);
+    // Try right away: some browsers allow sound on load (e.g. Chrome for frequent visitors).
+    // If blocked, the first tap, click or key press starts it.
+    this.play();
+  }
+
+  private removeUnlockListeners(): void {
+    for (const name of UNLOCK_EVENTS) window.removeEventListener(name, this.unlock);
   }
 
   isMuted(): boolean {
@@ -70,8 +78,6 @@ export class AudioSystem {
 
   private unlock = (): void => {
     if (this.disposed || this.muted) return;
-    window.removeEventListener("pointerdown", this.unlock);
-    window.removeEventListener("keydown", this.unlock);
     this.play();
   };
 
@@ -83,9 +89,16 @@ export class AudioSystem {
       audio.volume = 0;
       this.audio = audio;
     }
-    void this.audio.play().then(() => this.fadeTo(MUSIC_VOLUME)).catch(() => {
-      /* still blocked: the next click will try again */
-    });
+    void this.audio
+      .play()
+      .then(() => {
+        // Only stop listening once the music is really playing
+        this.removeUnlockListeners();
+        this.fadeTo(MUSIC_VOLUME);
+      })
+      .catch(() => {
+        /* still blocked: the unlock listeners stay, so the next tap or key press tries again */
+      });
   }
 
   private fadeTo(target: number, done?: () => void): void {
@@ -248,8 +261,7 @@ export class AudioSystem {
 
   dispose(): void {
     this.disposed = true;
-    window.removeEventListener("pointerdown", this.unlock);
-    window.removeEventListener("keydown", this.unlock);
+    this.removeUnlockListeners();
     document.removeEventListener("visibilitychange", this.handleVisibility);
     if (this.fadeTimer !== null) window.clearInterval(this.fadeTimer);
     this.audio?.pause();
